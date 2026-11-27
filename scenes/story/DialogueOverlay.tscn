@@ -1,0 +1,110 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/DialogueOverlay.gd" id="1"]
+
+[node name="DialogueOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.1, 0.88)
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -230.0
+mouse_filter = 2
+
+[node name="PortraitPanel" type="PanelContainer" parent="Stage"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -220.0
+offset_right = 150.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Stage/PortraitPanel"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExprLabel" type="Label" parent="Stage/PortraitPanel"]
+layout_mode = 2
+size_flags_vertical = 8
+horizontal_alignment = 1
+text = "CALME"
+
+[node name="DialogueBox" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -224.0
+offset_right = -48.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="DialogueBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="DialogueBox/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SpeakerName" type="Label" parent="DialogueBox/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Séraphine Valmont"
+
+[node name="SpeakerTitle" type="Label" parent="DialogueBox/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "— La Relieuse de Cendres"
+
+[node name="BodyText" type="RichTextLabel" parent="DialogueBox/VBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 18
+text = "..."
+
+[node name="ChoicesBox" type="VBoxContainer" parent="DialogueBox/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MiniActionBtn" type="Button" parent="DialogueBox/VBox"]
+visible = false
+layout_mode = 2
+text = "Action Mnésique"
+
+[node name="NextHint" type="Label" parent="DialogueBox/VBox"]
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 13
+text = "Continuer"

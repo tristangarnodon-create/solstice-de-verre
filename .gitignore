@@ -12,6 +12,7 @@ builds/*.aab
 builds/*.ipa
 builds/windows/*
 builds/android/*
+builds/ios/*
 !builds/**/.gitkeep
 *.keystore
 *.jks

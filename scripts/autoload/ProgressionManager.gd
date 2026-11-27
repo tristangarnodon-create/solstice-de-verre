@@ -1,2 +1,415 @@
 extends Node
-# Remplacé en Phase 4
+## État global du joueur : monnaies, roster des 24 personnages, Constellations C0->C6,
+## Éveil, Reliques, Éclats de Mémoire, progression des 4 Actes, Affinité, Cycle Jour/Heure Blanche et Endgame.
+
+signal state_changed
+signal currency_changed
+
+var state: Dictionary = {}
+var current_act: int:
+	get:
+		return int(state.get("current_act", 1))
+
+
+func _ready() -> void:
+	if SaveManager.has_save():
+		var loaded := SaveManager.load_game()
+		if not loaded.is_empty():
+			state = loaded
+			_migrate_state_defaults()
+			return
+	init_new_game()
+
+
+func init_new_game() -> void:
+	state = {
+		"pearls": 1920, # Assez pour 12 tirages initiaux dès l'arrivée au Hub après l'intro
+		"silver_shards": 60,
+		"mnemonic_ink": 40,
+		"current_act": 1,
+		"completed_chapters": [],
+		"completed_affinity": [],
+		"collected_secrets": [],
+		"affinity_points": {},
+		"active_team": ["seraphine"],
+		"owned_chars": {},
+		"memory_inventory": [
+			{"uid": "mem_init_1", "set_id": "set_fil_argent", "slot": "Fragment", "level": 1, "atk_flat": 18, "hp_flat": 80},
+			{"uid": "mem_init_2", "set_id": "set_fil_argent", "slot": "Sceau", "level": 1, "atk_flat": 12, "hp_flat": 120},
+		],
+		"gacha": {
+			"ssr_pity": 0,
+			"sr_pity": 0,
+			"spark": {},
+			"history": [],
+		},
+		"is_white_hour": true,
+		"endgame": {
+			"rift_best_floor": 0,
+			"boss_ranks": {},
+		},
+		"tutorial_done": false,
+		"selected_district": "grande_verriere",
+	}
+	# Séraphine Valmont offerte dès le début
+	_ensure_char_owned("seraphine")
+	save_now()
+	state_changed.emit()
+
+
+func _migrate_state_defaults() -> void:
+	if not state.has("owned_chars") or not state["owned_chars"].has("seraphine"):
+		_ensure_char_owned("seraphine")
+	if not state.has("active_team") or state["active_team"].is_empty():
+		state["active_team"] = ["seraphine"]
+	if not state.has("endgame"):
+		state["endgame"] = {"rift_best_floor": 0, "boss_ranks": {}}
+	if not state.has("gacha"):
+		state["gacha"] = {"ssr_pity": 0, "sr_pity": 0, "spark": {}, "history": []}
+
+
+func save_now() -> void:
+	SaveManager.save_game(state)
+
+
+func _ensure_char_owned(char_id: String) -> Dictionary:
+	var owned: Dictionary = state["owned_chars"]
+	if not owned.has(char_id):
+		owned[char_id] = {
+			"level": 1,
+			"awakening": 0,
+			"constellation": 0,
+			"relic_level": 1,
+			"relic_refine": 0,
+			"memories": {"Fragment": "", "Sceau": "", "Pendule": "", "Écho": ""},
+		}
+	return owned[char_id]
+
+
+func is_char_owned(char_id: String) -> bool:
+	return state.get("owned_chars", {}).has(char_id)
+
+
+func get_char_progress(char_id: String) -> Dictionary:
+	return state.get("owned_chars", {}).get(char_id, {})
+
+
+func grant_character_pull(char_id: String) -> Dictionary:
+	var owned: Dictionary = state["owned_chars"]
+	var is_new := not owned.has(char_id)
+	var bonus_shards := 0
+	if is_new:
+		_ensure_char_owned(char_id)
+		if state["active_team"].size() < 4 and not (char_id in state["active_team"]):
+			state["active_team"].append(char_id)
+		bonus_shards = 5
+	else:
+		var prog: Dictionary = owned[char_id]
+		var c_lvl := int(prog.get("constellation", 0))
+		if c_lvl < 6:
+			prog["constellation"] = c_lvl + 1
+			bonus_shards = 15
+		else:
+			bonus_shards = 60 # Doublon au-delà de C6 -> Éclats d'Argent massifs
+
+	add_silver_shards(bonus_shards)
+	state_changed.emit()
+	return {
+		"is_new": is_new,
+		"constellation": int(owned[char_id]["constellation"]),
+		"bonus_shards": bonus_shards,
+	}
+
+
+func get_effective_stats(char_id: String) -> Dictionary:
+	var base_char := GameData.get_character(char_id)
+	if base_char.is_empty():
+		return {"hp": 1000, "atk": 120, "def": 80, "spd": 1.0, "crit_rate": 0.08, "crit_dmg": 1.5}
+	var st: Dictionary = base_char["stats"]
+	var prog := get_char_progress(char_id)
+	var lvl: int = int(prog.get("level", 1))
+	var awk: int = int(prog.get("awakening", 0))
+	var const_lvl: int = int(prog.get("constellation", 0))
+	var rel_lvl: int = int(prog.get("relic_level", 1))
+
+	var awk_mult: float = 1.0 + awk * float(base_char.get("awakening_bonus_per_rank", 0.10))
+	var lvl_mult: float = 1.0 + float(lvl - 1) * 0.045
+	var c_mult: float = 1.0 + float(const_lvl) * 0.04
+
+	var relic: Dictionary = GameData.relics_by_owner.get(char_id, {})
+	var relic_atk: float = float(relic.get("base_atk", 30)) + float(rel_lvl - 1) * float(relic.get("atk_per_level", 6))
+
+	var mem_atk := 0.0
+	var mem_hp := 0.0
+	var mem_sets := {}
+	var equipped: Dictionary = prog.get("memories", {})
+	for slot in equipped.keys():
+		var uid: String = equipped[slot]
+		if uid == "":
+			continue
+		for m in state.get("memory_inventory", []):
+			if m["uid"] == uid:
+				mem_atk += float(m.get("atk_flat", 0)) * (1.0 + 0.15 * float(m.get("level", 1) - 1))
+				mem_hp += float(m.get("hp_flat", 0)) * (1.0 + 0.15 * float(m.get("level", 1) - 1))
+				var sid: String = m.get("set_id", "")
+				mem_sets[sid] = int(mem_sets.get(sid, 0)) + 1
+
+	var set_atk_pct := 0.18 if int(mem_sets.get("set_fil_argent", 0)) >= 2 else 0.0
+	var set_crit_pct := 0.12 if int(mem_sets.get("set_cendre_aube", 0)) >= 2 else 0.0
+	var set_hp_pct := 0.15 if int(mem_sets.get("set_porcelaine", 0)) >= 2 else 0.0
+
+	var hp_val := int((float(st["hp"]) * lvl_mult * awk_mult * c_mult + mem_hp) * (1.0 + set_hp_pct))
+	var atk_val := int(((float(st["atk"]) * lvl_mult * awk_mult * c_mult) + relic_atk + mem_atk) * (1.0 + set_atk_pct))
+	var def_val := int(float(st["def"]) * lvl_mult * awk_mult * c_mult)
+
+	return {
+		"hp": hp_val,
+		"atk": atk_val,
+		"def": def_val,
+		"spd": float(st["spd"]),
+		"crit_rate": float(st["crit_rate"]) + set_crit_pct,
+		"crit_dmg": float(st["crit_dmg"]),
+		"constellation": const_lvl,
+		"awakening": awk,
+		"level": lvl,
+		"active_sets": mem_sets,
+	}
+
+
+# --- Monnaies & Pity ---
+func add_pearls(amount: int) -> void:
+	state["pearls"] = max(0, int(state.get("pearls", 0)) + amount)
+	currency_changed.emit()
+
+
+func spend_pearls(amount: int) -> bool:
+	var cur := int(state.get("pearls", 0))
+	if cur < amount:
+		return false
+	state["pearls"] = cur - amount
+	currency_changed.emit()
+	return true
+
+
+func add_silver_shards(amount: int) -> void:
+	state["silver_shards"] = max(0, int(state.get("silver_shards", 0)) + amount)
+	currency_changed.emit()
+
+
+func add_mnemonic_ink(amount: int) -> void:
+	state["mnemonic_ink"] = max(0, int(state.get("mnemonic_ink", 0)) + amount)
+	currency_changed.emit()
+
+
+func get_ssr_pity() -> int:
+	return int(state["gacha"].get("ssr_pity", 0))
+
+
+func set_ssr_pity(v: int) -> void:
+	state["gacha"]["ssr_pity"] = v
+
+
+func get_sr_pity() -> int:
+	return int(state["gacha"].get("sr_pity", 0))
+
+
+func set_sr_pity(v: int) -> void:
+	state["gacha"]["sr_pity"] = v
+
+
+func get_spark_points(banner_id: String) -> int:
+	return int(state["gacha"]["spark"].get(banner_id, 0))
+
+
+func add_spark_points(banner_id: String, delta: int) -> void:
+	var cur := get_spark_points(banner_id)
+	state["gacha"]["spark"][banner_id] = max(0, cur + delta)
+
+
+func record_gacha_history(banner_id: String, char_id: String, rarity: String) -> void:
+	var hist: Array = state["gacha"].get("history", [])
+	hist.push_front({"banner": banner_id, "char_id": char_id, "rarity": rarity})
+	if hist.size() > 60:
+		hist.resize(60)
+	state["gacha"]["history"] = hist
+
+
+# --- Améliorations & Équipe ---
+func level_up_character(char_id: String) -> bool:
+	if not is_char_owned(char_id):
+		return false
+	var prog := get_char_progress(char_id)
+	var lvl := int(prog.get("level", 1))
+	if lvl >= 60:
+		return false
+	var cost := 8 + lvl * 2
+	if int(state.get("mnemonic_ink", 0)) < cost:
+		return false
+	state["mnemonic_ink"] = int(state["mnemonic_ink"]) - cost
+	prog["level"] = lvl + 1
+	save_now()
+	state_changed.emit()
+	currency_changed.emit()
+	return true
+
+
+func awaken_character(char_id: String) -> bool:
+	if not is_char_owned(char_id):
+		return false
+	var prog := get_char_progress(char_id)
+	var awk := int(prog.get("awakening", 0))
+	if awk >= 5:
+		return false
+	var cost := 20 + awk * 15
+	if int(state.get("silver_shards", 0)) < cost:
+		return false
+	state["silver_shards"] = int(state["silver_shards"]) - cost
+	prog["awakening"] = awk + 1
+	save_now()
+	state_changed.emit()
+	currency_changed.emit()
+	return true
+
+
+func upgrade_relic(char_id: String) -> bool:
+	if not is_char_owned(char_id):
+		return false
+	var prog := get_char_progress(char_id)
+	var rl := int(prog.get("relic_level", 1))
+	if rl >= 40:
+		return false
+	var cost := 12 + rl * 3
+	if int(state.get("silver_shards", 0)) < cost:
+		return false
+	state["silver_shards"] = int(state["silver_shards"]) - cost
+	prog["relic_level"] = rl + 1
+	save_now()
+	state_changed.emit()
+	currency_changed.emit()
+	return true
+
+
+func toggle_team_member(char_id: String) -> void:
+	if not is_char_owned(char_id):
+		return
+	var team: Array = state["active_team"]
+	if char_id in team:
+		if team.size() > 1:
+			team.erase(char_id)
+	elif team.size() < 4:
+		team.append(char_id)
+	save_now()
+	state_changed.emit()
+
+
+func grant_memory_shard(set_id: String = "") -> Dictionary:
+	var sets := GameData.memory_sets
+	if sets.is_empty():
+		return {}
+	if set_id == "":
+		set_id = sets[randi() % sets.size()]["id"]
+	var slots := ["Fragment", "Sceau", "Pendule", "Écho"]
+	var slot: String = slots[randi() % slots.size()]
+	var item := {
+		"uid": "mem_%d_%d" % [Time.get_unix_time_from_system(), randi() % 99999],
+		"set_id": set_id,
+		"slot": slot,
+		"level": 1,
+		"atk_flat": randi_range(14, 28),
+		"hp_flat": randi_range(60, 140),
+	}
+	state["memory_inventory"].append(item)
+	save_now()
+	return item
+
+
+func equip_memory(char_id: String, uid: String) -> void:
+	if not is_char_owned(char_id):
+		return
+	for m in state.get("memory_inventory", []):
+		if m["uid"] == uid:
+			var slot: String = m["slot"]
+			state["owned_chars"][char_id]["memories"][slot] = uid
+			save_now()
+			state_changed.emit()
+			return
+
+
+# --- Histoire, Affinité & Endgame ---
+func add_affinity(char_id: String, pts: int) -> void:
+	var ap: Dictionary = state["affinity_points"]
+	ap[char_id] = int(ap.get(char_id, 0)) + pts
+	save_now()
+	state_changed.emit()
+
+
+func complete_chapter(chapter_id: String) -> void:
+	var comp: Array = state["completed_chapters"]
+	if not (chapter_id in comp):
+		comp.append(chapter_id)
+		var ch := GameData.get_chapter(chapter_id)
+		add_pearls(int(ch.get("reward_pearls", 240)))
+		add_mnemonic_ink(int(ch.get("reward_ink", 20)))
+		for uid in ch.get("unlock_chars", []):
+			if not is_char_owned(uid):
+				_ensure_char_owned(uid)
+				if state["active_team"].size() < 4:
+					state["active_team"].append(uid)
+		_recompute_act()
+		save_now()
+		state_changed.emit()
+
+
+func _recompute_act() -> void:
+	var comp: Array = state["completed_chapters"]
+	var act := 1
+	if "act1_ch4" in comp:
+		act = 2
+	if "act2_ch4" in comp:
+		act = 3
+	if "act3_ch4" in comp:
+		act = 4
+	state["current_act"] = act
+
+
+func complete_affinity_quest(char_id: String) -> void:
+	var comp: Array = state["completed_affinity"]
+	if not (char_id in comp):
+		comp.append(char_id)
+		add_pearls(160)
+		add_affinity(char_id, 40)
+		save_now()
+		state_changed.emit()
+
+
+func collect_secret(secret_name: String) -> bool:
+	var sec: Array = state["collected_secrets"]
+	if secret_name in sec:
+		return false
+	sec.append(secret_name)
+	add_pearls(80)
+	add_silver_shards(10)
+	save_now()
+	state_changed.emit()
+	return true
+
+
+func record_boss_rank(boss_id: String, rank: String) -> void:
+	var order := {"B": 1, "A": 2, "S": 3, "SS": 4, "SSS": 5}
+	var ranks: Dictionary = state["endgame"]["boss_ranks"]
+	var prev: String = ranks.get(boss_id, "")
+	if int(order.get(rank, 0)) > int(order.get(prev, 0)):
+		ranks[boss_id] = rank
+		add_pearls(200)
+		save_now()
+		state_changed.emit()
+
+
+func record_rift_floor(floor_num: int) -> void:
+	if floor_num > int(state["endgame"].get("rift_best_floor", 0)):
+		state["endgame"]["rift_best_floor"] = floor_num
+	add_pearls(60 + floor_num * 15)
+	add_mnemonic_ink(12)
+	grant_memory_shard()
+	save_now()
+	state_changed.emit()

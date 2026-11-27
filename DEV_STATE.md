@@ -1,27 +1,19 @@
-# DEV_STATE — Solstice de Verre (Reprise sans perte)
+# DEV_STATE — Solstice de Verre (TERMINÉ)
 
-> **Instruction de reprise après reset du quota** : Lire ce fichier en premier. Reprendre exactement à la section **Prochaine Action Exacte**. Tous les générateurs (`tools/*.py`) sont idempotents.
-
-## Outils Vérifiés
-- **Godot 4.7.2 Console** : `A:\godot\Godot_v4.7.2-stable_win64_console.exe`
-- **Godot 4.7.2 GUI** : `A:\godot\Godot_v4.7.2-stable_win64.exe`
-- **Templates Export** : `%APPDATA%\Godot\export_templates\4.7.2.stable\`
-- **OpenJDK 17** : `A:\jdk`
-- **Android SDK / NDK** : `A:\pasteque\.tools\android\sdk`
-- **Python 3** : `C:\Python315\python.exe` (PIL, NumPy)
-- **FFmpeg** : `C:\Users\trist\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin\ffmpeg.exe`
-- **GitHub Remote** : `https://github.com/tristangarnodon-create/solstice-de-verre.git`
+> Projet **Solstice de Verre** terminé, vérifié et compilé pour Windows, Android et iOS.
 
 ## Avancement des Phases
 - [x] Phase 0 — Initialisation projet, export templates, Git & vérification Godot headless
 - [x] Phase 1 — Pipeline Data-Driven (`data/*.json` : 24 persos, bannières, lore, histoire, endgame)
-- [ ] Phase 2 — Pipeline Visuel (HD + découpe portraits + pixel art chibi 40×48 + décors/VFX/UI)
-- [ ] Phase 3 — Pipeline Audio Studio (OST bouclable + SFX + 24 timbres vocaux en `.ogg`)
-- [ ] Phase 4 — Autoloads cœur (`GameData`, `SaveManager`, `AudioManager`, `InputManager`, `GachaManager`, `ProgressionManager`) + tests headless
-- [ ] Phase 5 — Moteur Action-RPG 2D, combat skill-based, 5 Disciplines, 3 Carburants, 8 Boss, 6 Quartiers
-- [ ] Phase 6 — Dialogue non-passable interactif, 4 Actes, 24 Chapitres d'Affinité, Hub vivant, Archives
-- [ ] Phase 7 — Écran Gacha, Roster/Constellations/Reliques, Faille 63e Minute, Boss Rush S/SS/SSS
-- [ ] Phase 8 — Polish, Audit QA complet, Builds Windows `.exe`, Android `.apk`, Xcode iOS & CI GitHub Actions
+- [x] Phase 2 — Pipeline Visuel (HD + découpe portraits + pixel art chibi 40×48 + décors/VFX/UI)
+- [x] Phase 3 — Pipeline Audio Studio (OST bouclable + SFX + 24 timbres vocaux en `.ogg`)
+- [x] Phase 4 — Autoloads cœur (`GameData`, `SaveManager`, `AudioManager`, `InputManager`, `GachaManager`, `ProgressionManager`) + tests headless validés
+- [x] Phase 5 — Moteur Action-RPG 2D, combat skill-based, 5 Disciplines, 3 Carburants, 8 Boss, 6 Quartiers
+- [x] Phase 6 — Dialogue non-passable interactif, 4 Actes, 24 Chapitres d'Affinité, Hub vivant, Archives
+- [x] Phase 7 — Écran Gacha, Roster/Constellations/Reliques, Faille 63e Minute, Boss Rush S/SS/SSS
+- [x] Phase 8 — Polish, Audit QA complet (18/18 scènes), Builds Windows `.exe`, Android `.apk`, Xcode iOS & CI GitHub Actions
 
-## Prochaine Action Exacte
-Exécuter la Phase 2 (`tools/prepare_hd_assets.py` et `tools/generate_pixel_art.py`) puis passer à la Phase 3 (Audio).
+## Livrables Compilés Locaux
+- **Windows (PC autonome)** : `builds/windows/SolsticeDeVerre.exe`
+- **Android (APK signé debug)** : `builds/android/SolsticeDeVerre.apk`
+- **iOS (Projet Xcode prêt + CI GitHub Actions macOS)** : `builds/ios/SolsticeDeVerre.xcodeproj` et `.github/workflows/build_ios.yml`

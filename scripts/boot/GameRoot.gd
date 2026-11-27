@@ -1,0 +1,177 @@
+extends Control
+## Orchestrateur principal du jeu reliant Hub, Campagne, Quartiers, Combat,
+## Dialogue non-passable, Gacha, Roster, Faille 63e Minute, Boss Rush, Archives et Paramètres.
+
+@onready var stage: Node = $Stage
+@onready var dialogue: Control = $DialogueLayer/DialogueOverlay
+
+var _active_screen: Node = null
+var _pending_chapter: Dictionary = {}
+var _combat_context: String = "" # "chapter" | "rift" | "boss_rush" | "patrol"
+
+var _scenes := {
+	"hub": preload("res://scenes/hub/LivingHub.tscn"),
+	"campaign": preload("res://scenes/story/CampaignScreen.tscn"),
+	"districts": preload("res://scenes/world/DistrictMap.tscn"),
+	"combat": preload("res://scenes/combat/CombatArena.tscn"),
+	"gacha": preload("res://scenes/gacha/GachaScreen.tscn"),
+	"roster": preload("res://scenes/roster/RosterScreen.tscn"),
+	"rift": preload("res://scenes/endgame/RiftRoguelite.tscn"),
+	"boss_rush": preload("res://scenes/endgame/BossRush.tscn"),
+	"archives": preload("res://scenes/ui/ArchivesScreen.tscn"),
+	"settings": preload("res://scenes/ui/SettingsScreen.tscn"),
+}
+
+
+func _ready() -> void:
+	dialogue.visible = false
+	# Si le premier chapitre n'est pas encore terminé, lancer directement l'introduction narrative!
+	if not ("act1_ch1" in ProgressionManager.state.get("completed_chapters", [])):
+		var ch1 := GameData.get_chapter("act1_ch1")
+		if not ch1.is_empty():
+			_show_hub()
+			_run_chapter(ch1)
+			return
+	_show_hub()
+
+
+func _swap_screen(key: String) -> Node:
+	if _active_screen and is_instance_valid(_active_screen):
+		_active_screen.queue_free()
+	var inst: Node = _scenes[key].instantiate()
+	stage.add_child(inst)
+	_active_screen = inst
+	return inst
+
+
+func _show_hub() -> void:
+	var hub := _swap_screen("hub")
+	hub.open_campaign.connect(_show_campaign)
+	hub.open_districts.connect(_show_districts)
+	hub.open_gacha.connect(_show_gacha)
+	hub.open_roster.connect(_show_roster)
+	hub.open_rift.connect(_show_rift)
+	hub.open_boss_rush.connect(_show_boss_rush)
+	hub.open_archives.connect(_show_archives)
+	hub.open_settings.connect(_show_settings)
+	hub.start_affinity_dialogue.connect(_run_affinity_chapter)
+
+
+func _show_campaign() -> void:
+	var camp := _swap_screen("campaign")
+	camp.back_to_hub.connect(_show_hub)
+	camp.launch_chapter.connect(_run_chapter)
+
+
+func _show_districts() -> void:
+	var dist := _swap_screen("districts")
+	dist.exit_to_hub.connect(_show_hub)
+	dist.start_patrol_combat.connect(func(cfg):
+		_combat_context = "patrol"
+		_start_combat(cfg)
+	)
+
+
+func _show_gacha() -> void:
+	var g := _swap_screen("gacha")
+	g.back_to_hub.connect(_show_hub)
+
+
+func _show_roster() -> void:
+	var r := _swap_screen("roster")
+	r.back_to_hub.connect(_show_hub)
+
+
+func _show_rift() -> void:
+	var rf := _swap_screen("rift")
+	rf.back_to_hub.connect(_show_hub)
+	rf.launch_rift_combat.connect(func(cfg):
+		_combat_context = "rift"
+		_start_combat(cfg)
+	)
+
+
+func _show_boss_rush() -> void:
+	var br := _swap_screen("boss_rush")
+	br.back_to_hub.connect(_show_hub)
+	br.launch_boss.connect(func(cfg):
+		_combat_context = "boss_rush"
+		_start_combat(cfg)
+	)
+
+
+func _show_archives() -> void:
+	var ar := _swap_screen("archives")
+	ar.back_to_hub.connect(_show_hub)
+
+
+func _show_settings() -> void:
+	var st := _swap_screen("settings")
+	st.back_to_hub.connect(_show_hub)
+
+
+func _run_chapter(ch: Dictionary) -> void:
+	_pending_chapter = ch
+	var lines: Array = ch.get("dialogue", [])
+	for conn in dialogue.sequence_finished.get_connections():
+		dialogue.sequence_finished.disconnect(conn["callable"])
+	dialogue.sequence_finished.connect(_on_chapter_dialogue_done, CONNECT_ONE_SHOT)
+	dialogue.start_dialogue(lines)
+
+
+func _on_chapter_dialogue_done() -> void:
+	var ch := _pending_chapter
+	var combat_cfg: Variant = ch.get("combat", null)
+	if combat_cfg is Dictionary and not combat_cfg.is_empty():
+		var cfg: Dictionary = combat_cfg.duplicate(true)
+		cfg["district"] = ch.get("district", "pont_brise")
+		_combat_context = "chapter"
+		_start_combat(cfg)
+	else:
+		ProgressionManager.complete_chapter(ch["id"])
+		_show_campaign()
+
+
+func _run_affinity_chapter(char_id: String) -> void:
+	var q: Dictionary = GameData.affinity_quests.get(char_id, {})
+	if q.is_empty():
+		return
+	for conn in dialogue.sequence_finished.get_connections():
+		dialogue.sequence_finished.disconnect(conn["callable"])
+	dialogue.sequence_finished.connect(func():
+		ProgressionManager.complete_affinity_quest(char_id)
+		_show_hub()
+	, CONNECT_ONE_SHOT)
+	dialogue.start_dialogue(q.get("dialogue", []))
+
+
+func _start_combat(cfg: Dictionary) -> void:
+	var arena := _swap_screen("combat")
+	arena.start_encounter(cfg)
+	arena.combat_finished.connect(func(victory: bool, stats: Dictionary):
+		if _combat_context == "chapter":
+			if victory and not _pending_chapter.is_empty():
+				ProgressionManager.complete_chapter(_pending_chapter["id"])
+			_show_campaign()
+		elif _combat_context == "rift":
+			if victory:
+				var rf := _swap_screen("rift")
+				rf.back_to_hub.connect(_show_hub)
+				rf.launch_rift_combat.connect(func(ncfg):
+					_combat_context = "rift"
+					_start_combat(ncfg)
+				)
+				rf.advance_after_victory()
+			else:
+				_show_rift()
+		elif _combat_context == "boss_rush":
+			if victory:
+				ProgressionManager.record_boss_rank(cfg.get("boss_rush_id", ""), stats.get("rank", "B"))
+			_show_boss_rush()
+		else:
+			if victory:
+				ProgressionManager.add_pearls(80)
+				ProgressionManager.add_mnemonic_ink(15)
+				ProgressionManager.save_now()
+			_show_districts()
+	)

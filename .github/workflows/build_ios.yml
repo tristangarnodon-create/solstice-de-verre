@@ -1,0 +1,57 @@
+name: Build iOS (Solstice de Verre)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'project.godot'
+      - 'scenes/**'
+      - 'scripts/**'
+      - 'data/**'
+      - 'export_presets.cfg'
+      - '.github/workflows/build_ios.yml'
+
+jobs:
+  build_ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.7.2 & Export Templates
+        run: |
+          GODOT_VER="4.7.2-stable"
+          curl -L -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_macos.universal.zip"
+          unzip -q godot.zip
+          mv Godot.app /Applications/Godot.app
+
+          curl -L -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz"
+          mkdir -p ~/Library/Application\ Support/Godot/export_templates/4.7.2.stable
+          unzip -q templates.tpz -d /tmp/tpl
+          mv /tmp/tpl/templates/* ~/Library/Application\ Support/Godot/export_templates/4.7.2.stable/
+
+      - name: Import project & Export Xcode iOS project
+        run: |
+          mkdir -p builds/ios
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --import --quit
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" "builds/ios/SolsticeDeVerre.xcodeproj"
+
+      - name: Build Unsigned .ipa (AltStore / Sideloadly ready)
+        run: |
+          cd builds/ios
+          xcodebuild -project SolsticeDeVerre.xcodeproj \
+            -scheme SolsticeDeVerre \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build_out clean build
+          mkdir -p Payload
+          cp -R build_out/Build/Products/Release-iphoneos/SolsticeDeVerre.app Payload/
+          zip -r -q SolsticeDeVerre-unsigned.ipa Payload
+
+      - name: Upload iOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SolsticeDeVerre-iOS-Unsigned-IPA
+          path: builds/ios/SolsticeDeVerre-unsigned.ipa

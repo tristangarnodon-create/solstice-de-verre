@@ -1,2 +1,126 @@
 extends Node
-# Remplacé en Phase 4
+## Gestionnaire de sauvegarde locale sécurisée avec checksum SHA-256, backup et export/import Base64.
+
+const SAVE_PATH := "user://save_slot_1.dat"
+const BACKUP_PATH := "user://save_slot_1.bak"
+const SETTINGS_PATH := "user://settings.json"
+const SAVE_SALT := "SOLSTICE_DE_VERRE_03H59_VAL_DORPHEE"
+const SAVE_VERSION := 1
+
+var settings: Dictionary = {
+	"music_volume": 0.78,
+	"sfx_volume": 0.85,
+	"voice_volume": 0.80,
+	"quality_mode": "high", # "high" ou "eco" (garantit 30+ FPS partout)
+	"touch_opacity": 0.72,
+	"touch_scale": 1.0,
+	"fullscreen": false,
+}
+
+
+func _ready() -> void:
+	load_settings()
+
+
+func save_settings() -> void:
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(settings, "\t"))
+		f.close()
+
+
+func load_settings() -> void:
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for k in parsed.keys():
+				settings[k] = parsed[k]
+
+
+func _compute_signature(payload_json: String) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update((payload_json + "|" + SAVE_SALT).to_utf8_buffer())
+	return ctx.finish().hex_encode()
+
+
+func save_game(state: Dictionary) -> bool:
+	var wrapper := {
+		"version": SAVE_VERSION,
+		"saved_at": Time.get_unix_time_from_system(),
+		"data": state,
+	}
+	var payload := JSON.stringify(wrapper)
+	var envelope := {
+		"sig": _compute_signature(payload),
+		"payload": payload,
+	}
+	var raw := JSON.stringify(envelope)
+
+	if FileAccess.file_exists(SAVE_PATH):
+		var old_raw := FileAccess.get_file_as_string(SAVE_PATH)
+		var fb := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
+		if fb:
+			fb.store_string(old_raw)
+			fb.close()
+
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(raw)
+	f.close()
+	return true
+
+
+func load_game() -> Dictionary:
+	for path in [SAVE_PATH, BACKUP_PATH]:
+		if not FileAccess.file_exists(path):
+			continue
+		var raw := FileAccess.get_file_as_string(path)
+		var env: Variant = JSON.parse_string(raw)
+		if typeof(env) != TYPE_DICTIONARY:
+			continue
+		var payload: String = env.get("payload", "")
+		var sig: String = env.get("sig", "")
+		if payload != "" and sig == _compute_signature(payload):
+			var wrapper: Variant = JSON.parse_string(payload)
+			if typeof(wrapper) == TYPE_DICTIONARY and wrapper.has("data"):
+				return wrapper["data"]
+	return {}
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(BACKUP_PATH)
+
+
+func delete_save() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	if FileAccess.file_exists(BACKUP_PATH):
+		DirAccess.remove_absolute(BACKUP_PATH)
+
+
+func export_save_string(state: Dictionary) -> String:
+	var payload := JSON.stringify({"version": SAVE_VERSION, "data": state})
+	var env := JSON.stringify({"sig": _compute_signature(payload), "payload": payload})
+	return Marshalls.utf8_to_base64(env)
+
+
+func import_save_string(b64: String) -> Dictionary:
+	var cleaned := b64.strip_edges()
+	if cleaned == "":
+		return {}
+	var raw := Marshalls.base64_to_utf8(cleaned)
+	var env: Variant = JSON.parse_string(raw)
+	if typeof(env) != TYPE_DICTIONARY:
+		return {}
+	var payload: String = env.get("payload", "")
+	var sig: String = env.get("sig", "")
+	if payload == "" or sig != _compute_signature(payload):
+		return {}
+	var wrapper: Variant = JSON.parse_string(payload)
+	if typeof(wrapper) == TYPE_DICTIONARY and wrapper.has("data"):
+		var data: Dictionary = wrapper["data"]
+		save_game(data)
+		return data
+	return {}

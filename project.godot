@@ -21,6 +21,10 @@ config/icon="res://assets/pixel/ui/app_icon.png"
 
 driver/mix_rate=44100
 
+[gui]
+
+theme/custom="res://assets/theme_solstice.tres"
+
 [autoload]
 
 GameData="*res://scripts/autoload/GameData.gd"

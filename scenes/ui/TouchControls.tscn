@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/TouchControls.gd" id="1"]
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="LeftPad" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -176.0
+offset_right = 176.0
+offset_bottom = -36.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Knob" type="ColorRect" parent="LeftPad"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 48.0
+offset_right = 92.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.79, 0.68, 0.45, 0.85)
+
+[node name="RightCluster" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -290.0
+offset_top = -230.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BtnAtk" type="Button" parent="RightCluster"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 115.0
+offset_right = 250.0
+offset_bottom = 195.0
+text = "ATK"
+
+[node name="BtnDodge" type="Button" parent="RightCluster"]
+layout_mode = 0
+offset_left = 85.0
+offset_top = 135.0
+offset_right = 155.0
+offset_bottom = 195.0
+text = "ESQ"
+
+[node name="BtnParry" type="Button" parent="RightCluster"]
+layout_mode = 0
+offset_left = 85.0
+offset_top = 60.0
+offset_right = 155.0
+offset_bottom = 120.0
+text = "PAR"
+
+[node name="BtnSkill" type="Button" parent="RightCluster"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 35.0
+offset_right = 250.0
+offset_bottom = 100.0
+text = "COMP"
+
+[node name="BtnUlt" type="Button" parent="RightCluster"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 40.0
+offset_right = 76.0
+offset_bottom = 106.0
+text = "ULT"
+
+[node name="BtnFuel" type="Button" parent="RightCluster"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 125.0
+offset_right = 76.0
+offset_bottom = 185.0
+text = "CARB"

@@ -1,0 +1,94 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/DistrictMap.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/combat/PlayerController.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="3"]
+
+[node name="DistrictMap" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Floor" type="Sprite2D" parent="."]
+texture_filter = 1
+texture_repeat = 2
+scale = Vector2(2, 2)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Top" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-450, -240, 450, -240, 450, -260, -450, -260)
+
+[node name="Bottom" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-450, 220, 450, 220, 450, 240, -450, 240)
+
+[node name="Left" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(-470, -250, -450, -250, -450, 230, -470, 230)
+
+[node name="Right" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(450, -250, 470, -250, 470, 230, 450, 230)
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="PlayerController" parent="." instance=ExtResource("2")]
+
+[node name="Camera2D" type="Camera2D" parent="PlayerController"]
+zoom = Vector2(1.4, 1.4)
+position_smoothing_enabled = true
+
+[node name="WhiteHourRain" type="CPUParticles2D" parent="."]
+amount = 65
+lifetime = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(520, 280)
+gravity = Vector2(0, 6)
+initial_velocity_min = 4.0
+initial_velocity_max = 12.0
+scale_amount_min = 2.0
+scale_amount_max = 3.5
+color = Color(0.75, 0.9, 1.0, 0.55)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="HBoxContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 52.0
+theme_override_constants/separation = 10
+
+[node name="BtnHub" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "← Refuge"
+
+[node name="BtnPrev" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "<"
+
+[node name="DistrictLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Quartier"
+
+[node name="BtnNext" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = ">"
+
+[node name="BtnToggleTime" type="Button" parent="HUD/TopBar"]
+layout_mode = 2
+text = "Cycle Heure"
+
+[node name="BottomPrompt" type="Label" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -48.0
+offset_right = 320.0
+offset_bottom = -14.0
+horizontal_alignment = 1
+text = "Explorez le quartier"
+
+[node name="TouchControls" parent="HUD" instance=ExtResource("3")]
