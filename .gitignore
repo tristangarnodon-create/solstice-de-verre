@@ -1,0 +1,27 @@
+# Godot 4
+.godot/
+*.translation
+export.cfg
+export_credentials.cfg
+
+# Builds & binaires lourds
+builds/*.exe
+builds/*.pck
+builds/*.apk
+builds/*.aab
+builds/*.ipa
+builds/windows/*
+builds/android/*
+!builds/**/.gitkeep
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Python / OS / Scratch
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
