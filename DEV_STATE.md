@@ -14,7 +14,7 @@
 
 ## Avancement des Phases
 - [x] Phase 0 — Initialisation projet, export templates, Git & vérification Godot headless
-- [ ] Phase 1 — Pipeline Data-Driven (`data/*.json` : 24 persos, bannières, lore, histoire, endgame)
+- [x] Phase 1 — Pipeline Data-Driven (`data/*.json` : 24 persos, bannières, lore, histoire, endgame)
 - [ ] Phase 2 — Pipeline Visuel (HD + découpe portraits + pixel art chibi 40×48 + décors/VFX/UI)
 - [ ] Phase 3 — Pipeline Audio Studio (OST bouclable + SFX + 24 timbres vocaux en `.ogg`)
 - [ ] Phase 4 — Autoloads cœur (`GameData`, `SaveManager`, `AudioManager`, `InputManager`, `GachaManager`, `ProgressionManager`) + tests headless
@@ -24,4 +24,4 @@
 - [ ] Phase 8 — Polish, Audit QA complet, Builds Windows `.exe`, Android `.apk`, Xcode iOS & CI GitHub Actions
 
 ## Prochaine Action Exacte
-Exécuter la Phase 1 (`tools/build_game_data.py`) pour extraire tout le lore de `univers/` et produire les 8 fichiers JSON dans `data/`.
+Exécuter la Phase 2 (`tools/prepare_hd_assets.py` et `tools/generate_pixel_art.py`) puis passer à la Phase 3 (Audio).

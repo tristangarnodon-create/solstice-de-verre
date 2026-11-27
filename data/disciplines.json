@@ -1,0 +1,133 @@
+{
+  "disciplines": {
+    "reliure": {
+      "name": "La Reliure (Tissage d'Argent)",
+      "color": "#C8D4E6",
+      "desc": "Lie, suture et immobilise les Rémanences par des fils argentés."
+    },
+    "dissonance": {
+      "name": "La Dissonance (Rupture)",
+      "color": "#D94A38",
+      "desc": "Brise la cohésion mnésique par des ondes de cendre et verre noir."
+    },
+    "transmutation": {
+      "name": "La Transmutation (Alchimie Dorée)",
+      "color": "#DFC48C",
+      "desc": "Cristallise, vole et retourne les émotions en éclats d'or."
+    },
+    "horlogerie": {
+      "name": "L'Horlogerie (Mécanique Blanche)",
+      "color": "#5CE1E6",
+      "desc": "Ralentit, accélère ou met en boucle localement le temps."
+    },
+    "echo_pur": {
+      "name": "L'Écho Pur (Anomalie)",
+      "color": "#7CC6FE",
+      "desc": "Réécrit l'espace de l'Heure Blanche par saturation émotionnelle."
+    }
+  },
+  "reactions": {
+    "dissonance+reliure": {
+      "name": "Couture Brisée",
+      "mult": 1.65,
+      "effect": "burst_shatter",
+      "color": "#E87A90",
+      "desc": "Fait exploser les fils d'argent liés, brisant 35% de posture."
+    },
+    "reliure+transmutation": {
+      "name": "Reliure d'Or",
+      "mult": 1.45,
+      "effect": "snare_gold",
+      "color": "#E6D28A",
+      "desc": "Pétrifie les ennemis dans un verre doré pendant 2,5s."
+    },
+    "horlogerie+reliure": {
+      "name": "Page Figée",
+      "mult": 1.4,
+      "effect": "time_bind",
+      "color": "#94D8F0",
+      "desc": "Prolonge tous les affaiblissements actifs et ralentit de 40%."
+    },
+    "echo_pur+reliure": {
+      "name": "Suture d'Âme",
+      "mult": 1.5,
+      "effect": "heal_pulse",
+      "color": "#B8E2FF",
+      "desc": "Inflige des dégâts sacrés et soigne 8% PV à l'équipe."
+    },
+    "dissonance+transmutation": {
+      "name": "Verre Noir en Fusion",
+      "mult": 1.75,
+      "effect": "dot_burn",
+      "color": "#FF7844",
+      "desc": "Brûlure mnésique intense sur 5s et explosion à retardement."
+    },
+    "dissonance+horlogerie": {
+      "name": "Décalage Brutal",
+      "mult": 1.6,
+      "effect": "aoe_shock",
+      "color": "#B888FF",
+      "desc": "Onde temporelle instable projetant les ennemis en zone."
+    },
+    "dissonance+echo_pur": {
+      "name": "Hurlement du Quai 13",
+      "mult": 1.85,
+      "effect": "true_dmg",
+      "color": "#FF5C8A",
+      "desc": "Dégâts bruts ignorant 100% de la défense adverse."
+    },
+    "horlogerie+transmutation": {
+      "name": "Alchimie Chronique",
+      "mult": 1.55,
+      "effect": "energy_refund",
+      "color": "#FFE066",
+      "desc": "Génère 15 Énergie d'Ultime et réduit les cooldowns de 1,5s."
+    },
+    "echo_pur+transmutation": {
+      "name": "Larmes de Kintsugi",
+      "mult": 1.5,
+      "effect": "shield_team",
+      "color": "#F2D492",
+      "desc": "Octroie un bouclier cristallin et augmente l'ATQ de 15%."
+    },
+    "echo_pur+horlogerie": {
+      "name": "63e Minute",
+      "mult": 1.7,
+      "effect": "white_hour_slow",
+      "color": "#7CC6FE",
+      "desc": "Ralentit tous les ennemis proches pendant 3s."
+    }
+  },
+  "fuels": {
+    "eclats": {
+      "id": "eclats",
+      "name": "Éclats de Rémanence",
+      "short": "Éclats (Sûr)",
+      "color": "#A6C0F0",
+      "dmg_mult": 1.0,
+      "energy_gain": 1.0,
+      "overheat_per_hit": 0.0,
+      "desc": "Carburant standard équilibré. Zéro risque de Contrecoup."
+    },
+    "combustion": {
+      "id": "combustion",
+      "name": "Combustion Propre",
+      "short": "Combustion (+55%)",
+      "color": "#FF6B57",
+      "dmg_mult": 1.55,
+      "energy_gain": 1.35,
+      "overheat_per_hit": 14.0,
+      "desc": "Brûle vos souvenirs pour +55% de dégâts. À 100% de Surcharge, déclenche le Contrecoup (vision voilée & son étouffé pendant 6s)."
+    },
+    "extraction": {
+      "id": "extraction",
+      "name": "Extraction sur Vivant",
+      "short": "Extraction (Risqué)",
+      "color": "#DFC48C",
+      "dmg_mult": 1.28,
+      "energy_gain": 1.7,
+      "overheat_per_hit": 6.0,
+      "desc": "Draine l'énergie adverse sur coup critique et remplit l'Ultime 70% plus vite, mais réduit la DÉF de 20% et expose au Tabou de la Cour."
+    }
+  }
+}

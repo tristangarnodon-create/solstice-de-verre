@@ -1,0 +1,176 @@
+{
+  "enemies": [
+    {
+      "id": "echo_errant",
+      "name": "Écho Errant",
+      "hp": 320,
+      "atk": 38,
+      "speed": 75,
+      "discipline": "echo_pur",
+      "behavior": "chaser",
+      "color": "#7CC6FE",
+      "xp": 25
+    },
+    {
+      "id": "dissonance_mineure",
+      "name": "Dissonance Fissurée",
+      "hp": 460,
+      "atk": 52,
+      "speed": 95,
+      "discipline": "dissonance",
+      "behavior": "dasher",
+      "color": "#D94A38",
+      "xp": 40
+    },
+    {
+      "id": "mercenaire_cour",
+      "name": "Spadassin de l'Éclipse",
+      "hp": 540,
+      "atk": 60,
+      "speed": 88,
+      "discipline": "transmutation",
+      "behavior": "combo_melee",
+      "color": "#DFC48C",
+      "xp": 50
+    },
+    {
+      "id": "automate_sentinelle",
+      "name": "Sentinelle du Conclave",
+      "hp": 620,
+      "atk": 56,
+      "speed": 70,
+      "discipline": "horlogerie",
+      "behavior": "ranged_turret",
+      "color": "#5CE1E6",
+      "xp": 55
+    },
+    {
+      "id": "censeur_renegat",
+      "name": "Censeur de Verre",
+      "hp": 580,
+      "atk": 64,
+      "speed": 92,
+      "discipline": "reliure",
+      "behavior": "parry_bait",
+      "color": "#A6C0F0",
+      "xp": 60
+    },
+    {
+      "id": "dissonance_noble",
+      "name": "Rémanence Hurlante",
+      "hp": 840,
+      "atk": 76,
+      "speed": 102,
+      "discipline": "echo_pur",
+      "behavior": "aoe_caster",
+      "color": "#B368E6",
+      "xp": 85
+    }
+  ],
+  "bosses": [
+    {
+      "id": "dissonance_quai",
+      "name": "L'Écho Écorché du Viaduc",
+      "title": "Anomalie de Pont-Brisé",
+      "act": 1,
+      "district": "pont_brise",
+      "hp": 3200,
+      "atk": 85,
+      "phases": 2,
+      "discipline": "dissonance",
+      "color": "#D94A38",
+      "reward_pearls": 320
+    },
+    {
+      "id": "viktorien_orlov",
+      "name": "Baron Viktorien Orlov",
+      "title": "Le Colosse d'Obsidienne",
+      "act": 2,
+      "district": "quais_brume",
+      "hp": 4600,
+      "atk": 108,
+      "phases": 2,
+      "discipline": "transmutation",
+      "color": "#9BA3B0",
+      "reward_pearls": 400
+    },
+    {
+      "id": "julien_delacroix",
+      "name": "Julien « Le Souriant »",
+      "title": "Commissaire-Priseur des Larmes",
+      "act": 2,
+      "district": "quartier_ivoire",
+      "hp": 4800,
+      "atk": 112,
+      "phases": 2,
+      "discipline": "transmutation",
+      "color": "#E5B842",
+      "reward_pearls": 450
+    },
+    {
+      "id": "pere_malachie",
+      "name": "Père Malachie Vernet",
+      "title": "Le Confesseur d'Ombre",
+      "act": 2,
+      "district": "quartier_ivoire",
+      "hp": 5200,
+      "atk": 116,
+      "phases": 2,
+      "discipline": "transmutation",
+      "color": "#5A2B6E",
+      "reward_pearls": 480
+    },
+    {
+      "id": "isolde_keren",
+      "name": "Isolde de Keren",
+      "title": "L'Inquisitrice de Velours",
+      "act": 3,
+      "district": "grande_verriere",
+      "hp": 6000,
+      "atk": 124,
+      "phases": 2,
+      "discipline": "reliure",
+      "color": "#7AB3A8",
+      "reward_pearls": 520
+    },
+    {
+      "id": "cassien_vane",
+      "name": "Maître Cassien Vane",
+      "title": "Le Grand Conservateur",
+      "act": 3,
+      "district": "grande_verriere",
+      "hp": 6800,
+      "atk": 130,
+      "phases": 3,
+      "discipline": "reliure",
+      "color": "#C9A45C",
+      "reward_pearls": 640
+    },
+    {
+      "id": "hadrien_rostand",
+      "name": "Hadrien Rostand",
+      "title": "Architecte de l'Horloge Souveraine",
+      "act": 4,
+      "district": "basse_horloge",
+      "hp": 7800,
+      "atk": 140,
+      "phases": 3,
+      "discipline": "horlogerie",
+      "color": "#52A7D9",
+      "reward_pearls": 720
+    },
+    {
+      "id": "eclipse_de_verre",
+      "name": "Le Cœur de l'Éclipse de Verre",
+      "title": "Cataclysme de la 120e Minute",
+      "act": 4,
+      "district": "quai_13",
+      "hp": 9600,
+      "atk": 156,
+      "phases": 3,
+      "discipline": "echo_pur",
+      "color": "#7CC6FE",
+      "reward_pearls": 1200
+    }
+  ]
+}

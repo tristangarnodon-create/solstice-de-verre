@@ -1,0 +1,2915 @@
+{
+  "version": 1,
+  "factions": {
+    "archivistes": {
+      "name": "Ordre des Archivistes du Silence",
+      "color": "#C9AE74",
+      "bg": "#10141D",
+      "subtitle": "#A6C0F0"
+    },
+    "ephemeres": {
+      "name": "Les Éphémères (Résistance de l'Aube)",
+      "color": "#A63429",
+      "bg": "#141216",
+      "subtitle": "#D94A38"
+    },
+    "cour": {
+      "name": "La Cour de l'Éclipse",
+      "color": "#DFC48C",
+      "bg": "#140B14",
+      "subtitle": "#D49AD6"
+    },
+    "horlogers": {
+      "name": "Le Conclave des Horlogers",
+      "color": "#D4AE5E",
+      "bg": "#0D1521",
+      "subtitle": "#5CE1E6"
+    },
+    "egares": {
+      "name": "Les Égarés & Rémanences Éveillées",
+      "color": "#7CC6FE",
+      "bg": "#0B111C",
+      "subtitle": "#DEC078"
+    }
+  },
+  "characters": [
+    {
+      "num": 1,
+      "id": "seraphine",
+      "slug": "01_seraphine_valmont",
+      "name": "Séraphine Valmont",
+      "title": "La Relieuse de Cendres",
+      "age": "23 ans",
+      "faction": "archivistes",
+      "faction_name": "Ordre des Archivistes du Silence",
+      "discipline": "reliure",
+      "rarity": "SSR",
+      "role": "Duelist",
+      "range": "melee",
+      "starter": true,
+      "narrative_role": "Protagoniste principale — Relieuse d'élite en quête d'une vérité qu'on lui a volée par amour.",
+      "weapon": "Rapière-aiguille Fil d'Orphée & écheveaux de fils d'argent mnésiques.",
+      "quote": "Chaque livre que je couds porte le silence de quelqu'un qui n'a plus personne pour l'écouter. Alors dites-moi… pourquoi mon propre cœur sonne-t-il comme une page arrachée ?",
+      "psychology": "Séraphine possède la grâce calme et légèrement distante des personnes qui ont grandi dans les bibliothèques souterraines : gestes précis, voix douce mais sans tremblement, regard d'acier pâle capable de lire la détresse d'une Rémanence avant même qu'elle ne se matérialise. Elle est profondément empathique — elle pleure rarement en public, mais passe des heures après chaque mission à recoudre méticuleusement les reliures abîmées comme on borde un enfant endormi.\nSa faille est une obéissance née de la culpabilité : convaincue que sa faiblesse passée a coûté les mains d'Eliott et la mort de sa petite sœur Iris, elle se réfugie dans le devoir absolu pour ne plus jamais faillir.",
+      "history": "Fille d'une restauratrice de manuscrits disparue tôt, Séraphine est recueillie très jeune avec sa petite sœur **Iris** par l'Archivum après la perte de leurs parents. En 2019, une Dissonance de classe majeure brise les sceaux du troisième sous-sol ; **Eliott Kestrel** s'interpose pour protéger Séraphine et perd ses deux avant-bras. Trois ans plus tard, en 2022, lors de l'incident du Quai 13, Iris disparaît officiellement dans l'effondrement. Séraphine se réveille avec une mèche décolorée près de la tempe et un chagrin étrangement lisse — comme un deuil raconté par quelqu'un d'autre.",
+      "secret": "Sans le savoir, Séraphine porte en elle une cicatrice d'édition mnésique pratiquée par son propre mentor, **Cassien Vane** : toutes ses nuits de mars 2022 ont été réécrites. De plus, lorsqu'elle tisse le Fil d'Argent à pleine puissance, elle entend parfois fredonner une berceuse dont elle a oublié les paroles — la voix d'Iris prisonnière.",
+      "powers_lore": "Maîtresse de la **Reliure** : ses fils d'argent peuvent immobiliser des cibles, suturer des fractures de réalité ou tisser des boucliers géométriques. En combat prolongé, elle brûle ses propres souvenirs de goût et de chaleur — elle ne sait plus quel goût avait le chocolat chaud que lui préparait Iris.",
+      "palette": [
+        "#F4EFE6",
+        "#1D2640",
+        "#3E517A",
+        "#D9B66C",
+        "#E2E8F5",
+        "#C8D4E6"
+      ],
+      "expressions": [
+        {
+          "label": "ÉPUISEMENT",
+          "detail": "paupières lourdes, buée"
+        },
+        {
+          "label": "TENDRESSE BRISÉE",
+          "detail": "demi-sourire triste"
+        },
+        {
+          "label": "RÉSOLUTION",
+          "detail": "regard froid tranchant"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/01_seraphine_valmont_hd.png",
+        "portrait_0": "res://assets/portraits/01_seraphine_valmont_expr_0.png",
+        "portrait_1": "res://assets/portraits/01_seraphine_valmont_expr_1.png",
+        "portrait_2": "res://assets/portraits/01_seraphine_valmont_expr_2.png",
+        "avatar": "res://assets/portraits/01_seraphine_valmont_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/01_seraphine_valmont_sheet.png"
+      },
+      "stats": {
+        "hp": 1180,
+        "atk": 148,
+        "def": 92,
+        "spd": 1.12,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Estoc d'Argent",
+          "desc": "Enchaînement vif de rapière-aiguille qui tisse une marque de Reliure au 3e coup.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Point de Suture",
+          "desc": "Projette 3 fils d'argent qui lient les ennemis proches et les attirent vers le centre.",
+          "mult": 1.9,
+          "cooldown": 5.0
+        },
+        "ultimate": {
+          "name": "Oratorio du Fil d'Orphée",
+          "desc": "Déploie une cage géométrique de fils argentés qui suture l'espace et inflige de lourds dégâts en zone.",
+          "mult": 4.6,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Mémoire Cousue",
+          "desc": "Les Réactions de Reliure augmentent l'ATQ de l'équipe de 18% pendant 8s."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Point de Suture",
+          "desc": "Augmente les dégâts de Point de Suture de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Point de Suture +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Oratorio du Fil d'Orphée +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Séraphine",
+          "desc": "Lors de l'activation de Oratorio du Fil d'Orphée, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "id": "cassien",
+      "slug": "02_cassien_vane",
+      "name": "Maître Cassien Vane",
+      "title": "Le Grand Conservateur",
+      "age": "44 ans",
+      "faction": "archivistes",
+      "faction_name": "Ordre des Archivistes du Silence",
+      "discipline": "reliure",
+      "rarity": "UR",
+      "role": "Controller",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "Figure paternelle tragique, gardien d'un péché nécessaire prêt à être haï pour sauver la cité.",
+      "weapon": "Sceptre-Sablier d'ébène, laiton noirci et sable de mémoire doré.",
+      "quote": "Un dirigeant qui garde les mains propres ne protège que sa propre conscience. Laissez-moi porter le sang et le mensonge ; vous garderez le droit de dormir.",
+      "psychology": "Cassien Vane inspire un respect mêlé de crainte dès qu'il entre dans une salle : grand, droit comme une colonne de marbre sombre, voix grave et posée qui ne s'élève jamais. C'est un homme profondément bon qui a choisi d'agir comme un monstre froid afin qu'aucun de ses élèves n'ait à prendre de décisions irréparables. Sa tragédie réside dans son incapacité à faire confiance aux autres pour porter la vérité : il protège tellement ceux qu'il aime qu'il les étouffe et leur retire leur libre arbitre.",
+      "history": "Ancien compagnon d'armes d'Alaric Lindholm dans sa jeunesse, Cassien a assisté en 2004 à la folie collective d'un quartier entier lorsque la Cour a brisé un sceau mémoriel. Ce soir-là, il a juré que la stabilité de Val-d'Orphée passerait avant toute morale individuelle. Il a recueilli Séraphine, Iris et Kaelen comme ses propres enfants — puis a vu sa propre famille spirituelle se déchirer par ses choix.",
+      "secret": "En 2022, lorsque la faille du Quai 13 menaça d'engloutir Basse-Horloge, Iris Valmont était la seule âme assez résonante pour servir de verrou vivant. Cassien n'a pas ordonné son meurtre : il l'a scellée vivante dans l'entre-temps du Quai 13 et a supplié Kaelen d'exécuter l'évacuation silencieuse. Lorsque Kaelen a refusé et déserté, Cassien a effacé les souvenirs de Séraphine pour l'empêcher de rejoindre sa sœur dans la mort.",
+      "powers_lore": "Maîtrise suprême de la **Reliure Temporelle** via son Sceptre-Sablier : capable de figer des dizaines de Rémanences et de sceller des souvenirs dans des grimoires d'ivoire. Presque la moitié de sa chevelure est déjà devenue blanche, et il ne se souvient plus du visage de sa propre mère.",
+      "palette": [
+        "#14151C",
+        "#4A1826",
+        "#C9A45C",
+        "#7E8494",
+        "#ECEEF2"
+      ],
+      "expressions": [
+        {
+          "label": "FARDEAU",
+          "detail": "yeux clos de fatigue morale"
+        },
+        {
+          "label": "REMORDS MUET",
+          "detail": "regard doré baissé vers le sol"
+        },
+        {
+          "label": "AUTORITÉ FROIDE",
+          "detail": "mâchoire serrée, sévérité calme"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/02_cassien_vane_hd.png",
+        "portrait_0": "res://assets/portraits/02_cassien_vane_expr_0.png",
+        "portrait_1": "res://assets/portraits/02_cassien_vane_expr_1.png",
+        "portrait_2": "res://assets/portraits/02_cassien_vane_expr_2.png",
+        "avatar": "res://assets/portraits/02_cassien_vane_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/02_cassien_vane_sheet.png"
+      },
+      "stats": {
+        "hp": 1420,
+        "atk": 165,
+        "def": 122,
+        "spd": 1.0,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.65
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Sentence d'Ébène",
+          "desc": "Coups solennels du Sceptre-Sablier créant des ondes de sable doré.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Sablier Inversé",
+          "desc": "Fige brièvement une zone au sol dans un sceau d'archives, ralentissant les ennemis de 50%.",
+          "mult": 2.1,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Décret de la Nef Silencieuse",
+          "desc": "Scelle l'arène entière dans un grimoire d'ivoire géant, écrasant les Dissonances tout en restaurant la posture alliée.",
+          "mult": 5.2,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Fardeau du Conservateur",
+          "desc": "Absorbe 15% des dégâts subis par les alliés tant que ses PV dépassent 40%."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Sablier Inversé",
+          "desc": "Augmente les dégâts de Sablier Inversé de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Sablier Inversé +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Décret de la Nef Silencieuse +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Maître",
+          "desc": "Lors de l'activation de Décret de la Nef Silencieuse, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "id": "eliott",
+      "slug": "03_eliott_kestrel",
+      "name": "Eliott Kestrel",
+      "title": "Le Veilleur aux Mains de Porcelaine",
+      "age": "26 ans",
+      "faction": "archivistes",
+      "faction_name": "Ordre des Archivistes du Silence",
+      "discipline": "reliure",
+      "rarity": "SR",
+      "role": "Support",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "Le cœur loyal et brisé de l'Ordre — violoncelliste mutilé qui combat à travers des prothèses d'art.",
+      "weapon": "Archet-Lame Nocturne IV & avant-bras prosthétiques articulés en porcelaine blanche et laiton.",
+      "quote": "Mes vraies mains tremblaient quand je jouais devant du monde. Celles-ci ne tremblent jamais… même si je ne sens plus quand tes doigts effleurent les miens.",
+      "psychology": "Doux, réservé, doté d'un humour pince-sans-rire discret qui désarme les tensions, Eliott est le membre le plus humain et chaleureux de l'Archivum. Il veille sur les apprentis, répare les instruments cassés et prépare le thé des patrouilles nocturnes. Mais derrière sa gentillesse se cache une terreur sourde de devenir inutile : depuis son accident, il compense son absence de sensations tactiles par une précision obsessionnelle.",
+      "history": "Ancien prodige du Conservatoire de Val-d'Orphée, Eliott devait partir en tournée européenne lorsqu'il s'est éveillé à l'Heure Blanche à 19 ans. En 2019, lors de l'attaque d'une Dissonance dans la crypte, il saisit à mains nues les fils mnésiques corrompus pour empêcher qu'ils ne déchirent le visage de Séraphine. Ses deux avant-bras se vitrifièrent jusqu'aux coudes et durent être amputés. Le Conclave des Horlogers (Alaric Lindholm) lui forgea des prothèses en porcelaine et laiton accordées à son Fil d'Argent.",
+      "secret": "Ses prothèses nécessitent un calibrage mensuel effectué avec des éclats mnésiques instables : peu à peu, la porcelaine remonte vers ses épaules. Il cache à Séraphine que ses bras ne tiendront plus que quelques mois avant de se fissurer définitivement — et qu'il a volontairement refusé une greffe coûteuse offerte par la Cour pour ne pas trahir l'Ordre.",
+      "powers_lore": "**Harmonie de Fil** : En faisant vibrer son Archet-Lame sur des cordes tendues de Fil d'Argent, il crée des ondes sonores qui apaisent les Rémanences, paralysent les assaillants ou tranchent net l'acier. Coût : perte progressive de l'audition des fréquences basses et fissuration de ses prothèses.",
+      "palette": [
+        "#F5F3EE",
+        "#3A4E6C",
+        "#C59B48",
+        "#1E2028",
+        "#6A5E58",
+        "#C88A3B"
+      ],
+      "expressions": [
+        {
+          "label": "DOUCEUR FATIGUÉE",
+          "detail": "demi-sourire bienveillant"
+        },
+        {
+          "label": "SOLITUDE",
+          "detail": "regard posé sur ses doigts de porcelaine"
+        },
+        {
+          "label": "DÉVOTION",
+          "detail": "yeux ambre calmes et graves"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/03_eliott_kestrel_hd.png",
+        "portrait_0": "res://assets/portraits/03_eliott_kestrel_expr_0.png",
+        "portrait_1": "res://assets/portraits/03_eliott_kestrel_expr_1.png",
+        "portrait_2": "res://assets/portraits/03_eliott_kestrel_expr_2.png",
+        "avatar": "res://assets/portraits/03_eliott_kestrel_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/03_eliott_kestrel_sheet.png"
+      },
+      "stats": {
+        "hp": 1120,
+        "atk": 128,
+        "def": 96,
+        "spd": 1.06,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Sonate d'Archet",
+          "desc": "Lames sonores projetées en arcs élégants à moyenne portée.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Nocturne IV — Accord Majeur",
+          "desc": "Joue une harmonique qui soigne l'allié actif et renforce sa fenêtre de parade.",
+          "mult": 1.5,
+          "cooldown": 6.5
+        },
+        "ultimate": {
+          "name": "Requiem des Mains de Porcelaine",
+          "desc": "Libère un concerto de cordes argentées qui purifie le Contrecoup actif et régénère toute l'équipe.",
+          "mult": 3.6,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Dévotion Silencieuse",
+          "desc": "Après une parade parfaite, offre un bouclier mnésique de 14% PV max au personnage entrant."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Nocturne IV",
+          "desc": "Augmente les dégâts de Nocturne IV — Accord Majeur de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Nocturne IV — Accord Majeur +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Requiem des Mains de Porcelaine +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Eliott",
+          "desc": "Lors de l'activation de Requiem des Mains de Porcelaine, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "id": "isolde",
+      "slug": "04_isolde_de_keren",
+      "name": "Isolde de Keren",
+      "title": "L'Inquisitrice de Velours",
+      "age": "31 ans",
+      "faction": "archivistes",
+      "faction_name": "Ordre des Archivistes du Silence",
+      "discipline": "reliure",
+      "rarity": "SR",
+      "role": "Striker",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Antagoniste interne impitoyable mais cohérente — la chirurgienne du secret qui tranche avant que la gangrène ne se répande.",
+      "weapon": "Les Ciseaux du Censeur (grandes lames jumelles démontables en épées courtes).",
+      "quote": "Vous appelez cela de la cruauté parce que vous n'avez jamais vu une ville entière devenir folle pour un seul souvenir mal enterré.",
+      "psychology": "Glaciale, impeccable, d'une politesse venimeuse, Isolde incarne la face austère et redoutée de l'Ordre. On admire sa compétence autant qu'on la craint : jamais un pli sur sa robe, jamais un mot plus haut que l'autre, même lorsqu'elle prononce une sentence d'Effacement. On peut aisément la détester pour son manque apparent de pitié — jusqu'à comprendre qu'elle porte seule les pires besognes depuis dix ans pour que le reste de l'Archivum conserve bonne conscience.",
+      "history": "Originaire d'une lignée d'archivistes bretons installés à Val-d'Orphée, Isolde a assisté à 17 ans à l'effondrement psychique de son propre père, rongé par une Contamination Émotionnelle pour avoir refusé d'effacer la mémoire d'un meurtrier. Depuis ce jour, elle considère la pitié incontrôlée comme une maladie mortelle. En 2021, c'est elle qui a dirigé l'opération controversée où le frère de **Véronica Kovács** fut effacé — un acte qu'elle estime toujours justifié.",
+      "secret": "Isolde conserve dans un médaillon scellé le dernier souvenir intact de son père — la seule faiblesse qu'elle s'autorise, et qu'elle menace de brûler à chaque crise grave. En secret, elle soupçonne déjà que Cassien cache la survie d'Iris, et prépare un coup d'État interne pour « rectifier » cette anomalie.",
+      "powers_lore": "**Excision Chirurgicale** : Ses Ciseaux géants sectionnent physiquement les fils mnésiques, rendant un adversaire momentanément incapable de se souvenir comment utiliser son arme ou son pouvoir. Coût : froideur sensorielle extrême (elle ne ressent plus la douleur ni les larmes).",
+      "palette": [
+        "#162E3B",
+        "#5C162E",
+        "#D4DCE6",
+        "#111318",
+        "#182030",
+        "#7AB3A8"
+      ],
+      "expressions": [
+        {
+          "label": "MÉPRIS GLACIAL",
+          "detail": "regard de haut, sourcil arqué"
+        },
+        {
+          "label": "FAILLE SECRÈTE",
+          "detail": "regard troublé sur le médaillon"
+        },
+        {
+          "label": "SENTENCE",
+          "detail": "froid absolu, lèvres pincées"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/04_isolde_de_keren_hd.png",
+        "portrait_0": "res://assets/portraits/04_isolde_de_keren_expr_0.png",
+        "portrait_1": "res://assets/portraits/04_isolde_de_keren_expr_1.png",
+        "portrait_2": "res://assets/portraits/04_isolde_de_keren_expr_2.png",
+        "avatar": "res://assets/portraits/04_isolde_de_keren_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/04_isolde_de_keren_sheet.png"
+      },
+      "stats": {
+        "hp": 1060,
+        "atk": 152,
+        "def": 86,
+        "spd": 1.15,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Taille de Velours",
+          "desc": "Coups tranchants larges des Ciseaux du Censeur à cadence élevée.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Censure Net",
+          "desc": "Tranche en croix vers l'avant, appliquant Saignement Mnésique et brisant les boucliers.",
+          "mult": 2.2,
+          "cooldown": 5.5
+        },
+        "ultimate": {
+          "name": "Verdict de l'Inquisitrice",
+          "desc": "Referme deux lames spectrales géantes sur la cible principale avec un taux critique garanti contre les ennemis affaiblis.",
+          "mult": 4.4,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Zèle Impitoyable",
+          "desc": "+25% dégâts critiques contre les ennemis portant une marque de Réaction."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Censure Net",
+          "desc": "Augmente les dégâts de Censure Net de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Censure Net +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Verdict de l'Inquisitrice +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Isolde",
+          "desc": "Lors de l'activation de Verdict de l'Inquisitrice, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "id": "noemi",
+      "slug": "05_noemi_soler",
+      "name": "Noémi Soler",
+      "title": "L'Apprentie aux Lanternes",
+      "age": "17 ans",
+      "faction": "archivistes",
+      "faction_name": "Ordre des Archivistes du Silence",
+      "discipline": "reliure",
+      "rarity": "R",
+      "role": "Support",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "La lueur d'innocence et de courage candide — celle qui pose les questions que les adultes n'osent plus formuler.",
+      "weapon": "Lanterne-Encensoir d'Opaline suspendue à une crosse recourbée.",
+      "quote": "Si les fantômes ont encore froid à quatre heures du matin, alors c'est peut-être qu'on n'a pas allumé assez de lumières pour eux, non ?",
+      "psychology": "Solaire, curieuse, parfois maladroite avec ses livres trop lourds, Noémi apporte de l'air pur dans les couloirs étouffants de l'Archivum. Elle refuse instinctivement de croire que le monde est condamné à la tristesse. Très attachante, elle possède pourtant une lucidité désarmante : elle comprend les émotions des Rémanences mieux que n'importe quel maître parce qu'elle ne cherche pas à les juger, seulement à les écouter.",
+      "history": "Fille d'un gardien de phare disparu en mer alors qu'elle avait neuf ans, Noémi s'est éveillée l'hiver suivant en voyant la silhouette lumineuse de son père allumer sa lanterne sur la digue pendant l'Heure Blanche. Recueillie par l'Ordre pour son don rare de « perception empathique », elle passe ses temps libres à dessiner des cartes imaginaires des quartiers et à rendre visite en secret à **Yuna Mori**, une jeune souffleuse de verre du Conclave.",
+      "secret": "Noémi n'a jamais accepté de « relier » (enfermer) la Rémanence de son père : elle la cache dans sa propre Lanterne d'Opaline, lui permettant de rester libre tant qu'elle l'alimente discrètement de ses petits souvenirs joyeux du quotidien.",
+      "powers_lore": "**Lumière d'Apaisement** : La flamme d'opaline de sa lanterne calme les Dissonances sans les détruire et révèle les fils invisibles dans l'obscurité. Coût : perte progressive de souvenirs sensoriels banals (elle oublie parfois le nom des couleurs ou des chansons récentes).",
+      "palette": [
+        "#FAF5EB",
+        "#9BBCE0",
+        "#9B8DC4",
+        "#D49B54",
+        "#C85A38",
+        "#78B070"
+      ],
+      "expressions": [
+        {
+          "label": "CURIOSITÉ VIVE",
+          "detail": "yeux brillants, taches de rousseur"
+        },
+        {
+          "label": "INQUIÉTUDE",
+          "detail": "lèvre mordillée"
+        },
+        {
+          "label": "COURAGE CANDIDE",
+          "detail": "sourire sincère et déterminé"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/05_noemi_soler_hd.png",
+        "portrait_0": "res://assets/portraits/05_noemi_soler_expr_0.png",
+        "portrait_1": "res://assets/portraits/05_noemi_soler_expr_1.png",
+        "portrait_2": "res://assets/portraits/05_noemi_soler_expr_2.png",
+        "avatar": "res://assets/portraits/05_noemi_soler_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/05_noemi_soler_sheet.png"
+      },
+      "stats": {
+        "hp": 1080,
+        "atk": 114,
+        "def": 90,
+        "spd": 1.05,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.14,
+      "kit": {
+        "combo": {
+          "name": "Étincelles d'Opaline",
+          "desc": "Projectiles lumineux tirés depuis sa lanterne-encensoir.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Flamme de Digue",
+          "desc": "Pose une lanterne au sol qui éclaire la zone, repousse les ombres et soigne périodiquement.",
+          "mult": 1.4,
+          "cooldown": 7.0
+        },
+        "ultimate": {
+          "name": "Veillée des Cent Phares",
+          "desc": "Inonde l'arène d'une lumière chaude qui protège les Diurnes figés et réduit le Contrecoup de 40%.",
+          "mult": 3.2,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Courage Candide",
+          "desc": "Les Diurnes proches de Noémi subissent 35% de dégâts en moins."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Flamme de Digue",
+          "desc": "Augmente les dégâts de Flamme de Digue de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Flamme de Digue +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Veillée des Cent Phares +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Noémi",
+          "desc": "Lors de l'activation de Veillée des Cent Phares, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 6,
+      "id": "kaelen",
+      "slug": "06_kaelen_moreau",
+      "name": "Kaelen « Cendre » Moreau",
+      "title": "Le Déserteur",
+      "age": "28 ans",
+      "faction": "ephemeres",
+      "faction_name": "Les Éphémères (Résistance de l'Aube)",
+      "discipline": "dissonance",
+      "rarity": "SSR",
+      "role": "Duelist",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Anti-héros déchiré, ancien exécuteur de l'Ordre devenu bouclier des oubliés.",
+      "weapon": "La Faux-Pendule brisée (longue arme d'hast forgée à partir d'une grande aiguille d'horloge et de fer noirci).",
+      "quote": "On m'a dit que la cendre était ce qu'il restait après le mensonge. Moi, je brûle mes propres nuits pour que personne d'autre n'ait à oublier son nom.",
+      "psychology": "Cynique en apparence, brusque dans ses répliques, Kaelen déteste les grands discours et les uniformes propres. Pourtant, il est le premier à rester en arrière-garde quand la retraite tourne mal et à partager sa maigre ration avec un enfant de Pont-Brisé. Il se croit irrécupérable — persuadé que ses mains ont exécuté trop d'innocents sous les ordres de l'Archivum — ce qui le rend terriblement attachant et vulnérable face à ceux qui refusent d'abandonner sa part d'humanité.",
+      "history": "Orphelin survivant de la Nuit de Porcelaine en 2011, Kaelen fut adopté par Cassien Vane et formé pour devenir l'exécuteur le plus redoutable de l'Ordre. En 2022, lors de la purge du Quai 13, on lui ordonna de sceller un tunnel où des dizaines de civils contaminés imploraient de l'aide. Kaelen refusa, brisa l'horloge du poste de garde et affronta ses propres pairs pour ouvrir les vannes. Blessé à mort, il fut sauvé par **Lyra Takahashi** et **Darius Vance**.",
+      "secret": "Pour payer son évasion et ses combats contre les mercenaires de la Cour, Kaelen brûle sans compter sa propre mémoire. Il a déjà oublié le nom de ses parents biologiques, l'odeur de la maison de son enfance — et il porte un carnet caché où il note chaque matin le prénom de Lyra et ceux des jumeaux Lind de peur de se réveiller un jour sans les reconnaître.",
+      "powers_lore": "**Lame de Combustion** : Sa Faux-Pendule s'embrase d'une flamme grise qui tranche les fils mnésiques et projette des ondes de cendre incandescente. Coût : perte accélérée de ses souvenirs affectifs (une large mèche blanche barre déjà son front).",
+      "palette": [
+        "#1C1D22",
+        "#A63429",
+        "#B8BEC9",
+        "#F0F2F5",
+        "#4A352C",
+        "#7F91A3"
+      ],
+      "expressions": [
+        {
+          "label": "AMNÉSIE LATENTE",
+          "detail": "regard vide fixant le carnet"
+        },
+        {
+          "label": "IRONIE AMÈRE",
+          "detail": "rictus las"
+        },
+        {
+          "label": "RAGE CONTENUE",
+          "detail": "yeux acier durs sous la mèche blanche"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/06_kaelen_moreau_hd.png",
+        "portrait_0": "res://assets/portraits/06_kaelen_moreau_expr_0.png",
+        "portrait_1": "res://assets/portraits/06_kaelen_moreau_expr_1.png",
+        "portrait_2": "res://assets/portraits/06_kaelen_moreau_expr_2.png",
+        "avatar": "res://assets/portraits/06_kaelen_moreau_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/06_kaelen_moreau_sheet.png"
+      },
+      "stats": {
+        "hp": 1220,
+        "atk": 162,
+        "def": 84,
+        "spd": 1.14,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Fauchage de Cendre",
+          "desc": "Grands arcs de Faux-Pendule laissant des traînées incandescentes.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Entaille de Minuit",
+          "desc": "Bondit en avant et fend la garde adverse d'une onde de cendre rouge.",
+          "mult": 2.3,
+          "cooldown": 5.0
+        },
+        "ultimate": {
+          "name": "Embrasement du Déserteur",
+          "desc": "Consomme de la surcharge pour déclencher trois fauchages circulaires dévastateurs.",
+          "mult": 4.9,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Cœur de Braise",
+          "desc": "Sous Combustion Propre, gagne +20% Vitesse d'attaque et +15% Taux Critique."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Entaille de Minuit",
+          "desc": "Augmente les dégâts de Entaille de Minuit de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Entaille de Minuit +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Embrasement du Déserteur +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Kaelen",
+          "desc": "Lors de l'activation de Embrasement du Déserteur, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 7,
+      "id": "lyra",
+      "slug": "07_lyra_takahashi",
+      "name": "Lyra Takahashi",
+      "title": "L'Écho-Tisseuse",
+      "age": "24 ans",
+      "faction": "ephemeres",
+      "faction_name": "Les Éphémères (Résistance de l'Aube)",
+      "discipline": "dissonance",
+      "rarity": "SR",
+      "role": "Striker",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "Stratège flamboyante et impitoyable de la résistance, danseuse sur fil de rasoir.",
+      "weapon": "Éventails-Dagues Chrysanthèmes de Braise & rubans de soie incandescente.",
+      "quote": "Tu veux négocier avec la Cour en parlant de morale ? Laisse-moi rire. Avec des requins, on ne parle pas — on coupe les nageoires et on regarde s'ils savent encore sourire sous l'eau.",
+      "psychology": "Charismatique, vive, mordante et incroyablement lucide, Lyra est l'âme tactique des Éphémères. Là où Kaelen agit par instinct de protection, Lyra pense trois coups d'avance. Elle sait mentir avec un sourire radieux, infiltrer un gala de la Haute-Ville en robe de soirée et trancher une gorge à 04h01 sans perdre son calme. Pourtant, lorsqu'elle est seule dans la pénombre de Pont-Brisé, elle tremble souvent d'angoisse à l'idée que sa propre vendetta n'entraîne les jumeaux Lind dans la tombe.",
+      "history": "Ancienne danseuse classique prometteuse à l'Opéra de Val-d'Orphée, Lyra a vu la carrière et la santé mentale de son frère aîné détruites par la *Poussière d'Or* vendue par Julien Delacroix. Lorsqu'elle a tenté de porter plainte auprès des autorités diurnes, son frère a été retrouvé à l'état de Statut de Verre. Elle a brûlé ses chaussons de scène le soir même et rejoint Pont-Brisé.",
+      "secret": "En secret, Lyra a déjà passé un accord partiel avec **Véronica Kovács** : elle lui fournit parfois des renseignements sur les déplacements de la Cour pour faire tomber Delacroix, quitte à exposer des cibles secondaires sans consulter Darius Vance.",
+      "powers_lore": "**Soie de Dissonance** : Ses rubans s'allongent sur des dizaines de mètres comme des lames de lumière vermillon capables de piéger ou d'exploser en pétales tranchants. Coût : brûlures froides aux poignets et perte progressive du sens du rythme musical.",
+      "palette": [
+        "#16161B",
+        "#D93829",
+        "#E0A387",
+        "#F5ECE6",
+        "#12141A",
+        "#D4553B"
+      ],
+      "expressions": [
+        {
+          "label": "PROVOCATION",
+          "detail": "sourire félin mordant"
+        },
+        {
+          "label": "ANGOISSE NUIT",
+          "detail": "regard grave et vulnérable seule"
+        },
+        {
+          "label": "VENGEANCE",
+          "detail": "yeux ambre-rouge impitoyables"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/07_lyra_takahashi_hd.png",
+        "portrait_0": "res://assets/portraits/07_lyra_takahashi_expr_0.png",
+        "portrait_1": "res://assets/portraits/07_lyra_takahashi_expr_1.png",
+        "portrait_2": "res://assets/portraits/07_lyra_takahashi_expr_2.png",
+        "avatar": "res://assets/portraits/07_lyra_takahashi_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/07_lyra_takahashi_sheet.png"
+      },
+      "stats": {
+        "hp": 1020,
+        "atk": 149,
+        "def": 78,
+        "spd": 1.22,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Danse des Éventails",
+          "desc": "Coups ultra-rapides mêlant dagues et rubans de soie vermillon.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Toile Écarlate",
+          "desc": "Lance ses éventails en boomerang, attirant les cibles légères et appliquant Dissonance.",
+          "mult": 1.95,
+          "cooldown": 4.5
+        },
+        "ultimate": {
+          "name": "Rideau du Théâtre Rouge",
+          "desc": "Tisse une tempête de soie et de lames autour d'elle tout en devenant brièvement intouchable.",
+          "mult": 4.3,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Pas d'Ombre",
+          "desc": "L'Esquive Parfaite réduit immédiatement le cooldown de sa Compétence de 2,5s."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Toile Écarlate",
+          "desc": "Augmente les dégâts de Toile Écarlate de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Toile Écarlate +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Rideau du Théâtre Rouge +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Lyra",
+          "desc": "Lors de l'activation de Rideau du Théâtre Rouge, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 8,
+      "id": "darius",
+      "slug": "08_darius_vance",
+      "name": "Darius Vance",
+      "title": "Le Chirurgien des Oubliés",
+      "age": "37 ans",
+      "faction": "ephemeres",
+      "faction_name": "Les Éphémères (Résistance de l'Aube)",
+      "discipline": "dissonance",
+      "rarity": "SR",
+      "role": "Support",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Pilier moral de la cité basse — le médecin fatigué qui refuse de laisser les pauvres mourir sans nom.",
+      "weapon": "Gantelets-Scalpels chirurgicaux & harnais de fioles mnésiques luminescentes.",
+      "quote": "Ne me demande pas qui tu étais hier. Regarde mes mains, respire encore une fois, et laisse-moi recoudre ce qui peut encore sentir la chaleur du jour.",
+      "psychology": "Calme, bourru, d'une humanité à toute épreuve, Darius possède la voix grave et rassurante de ceux qui ont passé trop de nuits blanches aux urgences clandestines. Il déteste la violence gratuite mais sait trancher un nerf ou un fil d'argent avec une précision glaciale pour sauver un patient. On s'attache instantanément à sa fatigue bienveillante, à ses mains tachées d'encre médicinale et à sa manière de toujours garder des bonbons au citron dans sa blouse pour les enfants de Pont-Brisé.",
+      "history": "Ancien chirurgien humanitaire brillant et compagnon de mission de **Père Malachie Vernet**, Darius a découvert l'Heure Blanche lorsque l'hôpital Saint-Luc a été frappé par une vague de Névrose Blanche en 2016. Tandis que Malachie cédait aux promesses de financement de la Cour de l'Éclipse, Darius a claqué la porte et ouvert l'Hospice de la Lanternerie dans les ruines de Pont-Brisé pour soigner gratuitement les victimes de l'Effacement.",
+      "secret": "Pour stabiliser les patients en phase terminale de Névrose Blanche, Darius a parfois injecté de minuscules doses de ses propres souvenirs apaisants — perdant ainsi presque toute mémoire de la femme qu'il a aimée avant 2016. Il sait qu'un jour son cœur s'arrêtera pour quelqu'un qui ne connaîtra même pas son nom.",
+      "powers_lore": "**Suture Mnésique** : Ses scalpels injectent des filaments de mémoire saine pour réparer les déchirures psychiques ou paralyser les nerfs d'un adversaire par surcharge sensorielle. Coût : tremblements chroniques des doigts en journée diurne.",
+      "palette": [
+        "#23473C",
+        "#5E3E2A",
+        "#DDD4C3",
+        "#C9A75A",
+        "#362E2B",
+        "#8C6843"
+      ],
+      "expressions": [
+        {
+          "label": "VEILLE ÉPUISÉE",
+          "detail": "yeux plissés sans lunettes"
+        },
+        {
+          "label": "HUMANITÉ",
+          "detail": "sourire bourru chaleureux"
+        },
+        {
+          "label": "SÉVÉRITÉ MÉDICALE",
+          "detail": "regard grave face à un cas perdu"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/08_darius_vance_hd.png",
+        "portrait_0": "res://assets/portraits/08_darius_vance_expr_0.png",
+        "portrait_1": "res://assets/portraits/08_darius_vance_expr_1.png",
+        "portrait_2": "res://assets/portraits/08_darius_vance_expr_2.png",
+        "avatar": "res://assets/portraits/08_darius_vance_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/08_darius_vance_sheet.png"
+      },
+      "stats": {
+        "hp": 1280,
+        "atk": 124,
+        "def": 104,
+        "spd": 1.0,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Scalpel Chirurgical",
+          "desc": "Coups précis aux points vitaux avec gantelets-scalpels.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Sérum d'Oubli",
+          "desc": "Brise une fiole de soin d'urgence, restaurant des PV et dissipant les malus.",
+          "mult": 1.6,
+          "cooldown": 6.5
+        },
+        "ultimate": {
+          "name": "Protocole de la Lanternerie",
+          "desc": "Déploie un champ d'injection mnésique qui soigne massivement et confère une immunité brève au Contrecoup.",
+          "mult": 3.5,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Serment de Pont-Brisé",
+          "desc": "Lorsqu'un allié tombe sous 30% PV, lui restaure automatiquement 15% PV (CD 25s)."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Sérum d'Oubli",
+          "desc": "Augmente les dégâts de Sérum d'Oubli de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Sérum d'Oubli +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Protocole de la Lanternerie +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Darius",
+          "desc": "Lors de l'activation de Protocole de la Lanternerie, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 9,
+      "id": "soren",
+      "slug": "09_soren_lind",
+      "name": "Soren Lind",
+      "title": "Le Bouclier de Verre",
+      "age": "19 ans",
+      "faction": "ephemeres",
+      "faction_name": "Les Éphémères (Résistance de l'Aube)",
+      "discipline": "dissonance",
+      "rarity": "R",
+      "role": "Vanguard",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Le protecteur obstiné prêt à oublier jusqu'à sa propre existence pour que sa sœur jumelle sourie encore.",
+      "weapon": "Égide-Miroir fracturée (grand bouclier hexagonal en verre trempé cerclé de fer qui reflète les attaques).",
+      "quote": "Tant que tu te souviens encore du goût des fraises qu'on volait sur les quais, Maelis… je peux bien oublier tout le reste à ta place.",
+      "psychology": "Silencieux, têtu, d'un dévouement presque effrayant envers sa jumelle **Maelis**, Soren parle peu mais agit avec une détermination monolithique. Il sourit rarement aux inconnus, mais s'illumine dès que Maelis joue de sa harpe. Sa tragédie est son syndrome du sauveur poussé à l'extrême : il encaisse volontairement toutes les fractures mnésiques pour épargner Maelis, persuadé qu'elle est « la plus pure des deux ».",
+      "history": "Orphelins survivants de la Nuit de Porcelaine (2011), Soren et Maelis avaient quatre ans lorsqu'un mur de verre enflammé s'effondra sur eux. Soren protégea sa sœur de son corps, recevant une entaille profonde au-dessus de l'épaule et développant une résonance défensive jumelle avec elle. Recueillis par Darius Vance, ils ont grandi dans les ruelles de Pont-Brisé comme deux moitiés d'un même souffle.",
+      "secret": "À chaque combat où il utilise le plein pouvoir de leur lien gémellaire, c'est **Soren** qui dévie le contrecoup sur sa propre mémoire. Il a déjà oublié presque toute leur enfance avant leurs dix ans — et fait semblant de rire quand Maelis évoque ces souvenirs, pour qu'elle ne devine jamais à quel point il est déjà vide.",
+      "powers_lore": "**Reflet d'Égide** : Son bouclier absorbe une attaque mnésique et la renvoie sous forme d'éclats prismatiques, ou projette des dômes protecteurs autour de ses alliés. Coût : perte systématique de ses souvenirs les plus anciens lorsque le verre se fissure.",
+      "palette": [
+        "#DDE2EA",
+        "#435B78",
+        "#F7F9FC",
+        "#2E3744",
+        "#DCE0E6",
+        "#6AA2D4"
+      ],
+      "expressions": [
+        {
+          "label": "SILENCE STOÏQUE",
+          "detail": "visage fermé protecteur"
+        },
+        {
+          "label": "MENSONGE DOUX",
+          "detail": "faux sourire rassurant pour Maelis"
+        },
+        {
+          "label": "TERREUR D'OUBLIER",
+          "detail": "yeux perdus, mâchoire crispée"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/09_soren_lind_hd.png",
+        "portrait_0": "res://assets/portraits/09_soren_lind_expr_0.png",
+        "portrait_1": "res://assets/portraits/09_soren_lind_expr_1.png",
+        "portrait_2": "res://assets/portraits/09_soren_lind_expr_2.png",
+        "avatar": "res://assets/portraits/09_soren_lind_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/09_soren_lind_sheet.png"
+      },
+      "stats": {
+        "hp": 1460,
+        "atk": 112,
+        "def": 134,
+        "spd": 0.94,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.14,
+      "kit": {
+        "combo": {
+          "name": "Heurt de Miroir",
+          "desc": "Frappes lourdes d'égide qui repoussent les assaillants.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Rempart Fracturé",
+          "desc": "Plante son bouclier-miroir, absorbant les coups et renvoyant 45% des dégâts bloqués.",
+          "mult": 1.7,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Égide des Jumeaux",
+          "desc": "Érige un mur cristallin protégeant alliés et Diurnes figés pendant 8s.",
+          "mult": 3.3,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Lien Gémellaire",
+          "desc": "Si Maelis est dans l'équipe, +20% DÉF et +15% ATQ pour les deux jumeaux."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Rempart Fracturé",
+          "desc": "Augmente les dégâts de Rempart Fracturé de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Rempart Fracturé +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Égide des Jumeaux +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Soren",
+          "desc": "Lors de l'activation de Égide des Jumeaux, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 10,
+      "id": "maelis",
+      "slug": "10_maelis_lind",
+      "name": "Maelis Lind",
+      "title": "La Voix de Cristal",
+      "age": "19 ans",
+      "faction": "ephemeres",
+      "faction_name": "Les Éphémères (Résistance de l'Aube)",
+      "discipline": "dissonance",
+      "rarity": "R",
+      "role": "Striker",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "L'innocence musicale blessée qui découvre une force farouche lorsqu'on touche à son jumeau.",
+      "weapon": "Harpe-Arc de Fil d'Or (instrument hybrique pouvant être joué comme une harpe ou bandé comme un arc de lumière).",
+      "quote": "Tu crois que je suis fragile parce que je joue de la harpe, Soren ? Écoute bien ce que fait une corde tendue à se rompre quand on menace ce que j'aime.",
+      "psychology": "Douce, observatrice, dotée d'une sensibilité presque poétique aux sons et aux émotions des autres, Maelis semble d'abord être la figure apaisante du groupe. Mais sous sa voix cristalline couve une colère froide et terrifiante dès qu'on menace Soren ou les enfants de l'Hospice. Lorsqu'elle découvre que Soren lui ment sur l'état de sa mémoire, sa tendresse se transforme en une détermination implacable : elle ne laissera plus personne souffrir à sa place.",
+      "history": "Jumelle de **Soren**, sauvée par lui lors de la Nuit de Porcelaine en 2011. Elle a perdu pendant plusieurs mois l'usage de la parole après l'incendie, jusqu'au jour où elle a touché une vieille harpe abandonnée dans le grenier de l'Hospice. Sa voix est revenue en même temps que son pouvoir d'Éveil — comme si ses cordes portaient les mots que sa gorge n'osait plus dire.",
+      "secret": "Maelis a déjà compris depuis des semaines que Soren oublie leur passé : elle reconnaît ses micro-hésitations et la façon dont il recopie discrètement leurs anecdotes dans un carnet. Elle fait semblant de ne rien voir, tout en apprenant secrètement auprès d'Alaric Lindholm comment transférer une partie de ses propres souvenirs dans ceux de son frère — même si cela risque de la rendre amnésique elle-même.",
+      "powers_lore": "**Flèches d'Harmonique** : En pinçant les cordes dorées de sa Harpe-Arc, elle décoche des traits sonores qui soignent les alliés ou brisent les illusions et les boucliers ennemis par résonance pure. Coût : aphonie temporaire et fatigue extrême des doigts qui saignent sur les cordes.",
+      "palette": [
+        "#F8F7F2",
+        "#A3BAA8",
+        "#DEC278",
+        "#C7CED9",
+        "#E2E6EC",
+        "#7BB4E0"
+      ],
+      "expressions": [
+        {
+          "label": "TENDRESSE",
+          "detail": "regard doux et attentif"
+        },
+        {
+          "label": "CHAGRIN LUCIDE",
+          "detail": "yeux brillants retenant la peine"
+        },
+        {
+          "label": "COLÈRE PURE",
+          "detail": "regard glacé avant de tirer"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/10_maelis_lind_hd.png",
+        "portrait_0": "res://assets/portraits/10_maelis_lind_expr_0.png",
+        "portrait_1": "res://assets/portraits/10_maelis_lind_expr_1.png",
+        "portrait_2": "res://assets/portraits/10_maelis_lind_expr_2.png",
+        "avatar": "res://assets/portraits/10_maelis_lind_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/10_maelis_lind_sheet.png"
+      },
+      "stats": {
+        "hp": 980,
+        "atk": 138,
+        "def": 74,
+        "spd": 1.08,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.14,
+      "kit": {
+        "combo": {
+          "name": "Flèches de Cristal",
+          "desc": "Salve musicale tirée à distance depuis sa harpe-arc d'or.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Note Tendue",
+          "desc": "Décoche une corde vibrante qui perce plusieurs ennemis en ligne droite.",
+          "mult": 2.0,
+          "cooldown": 5.0
+        },
+        "ultimate": {
+          "name": "Aria de Rupture",
+          "desc": "Fait pleuvoir douze cordes dorées cristallines qui explosent à l'impact.",
+          "mult": 4.0,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Écho du Frère",
+          "desc": "Gagne +18% dégâts à distance lorsque protégée par un bouclier."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Note Tendue",
+          "desc": "Augmente les dégâts de Note Tendue de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Note Tendue +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Aria de Rupture +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Maelis",
+          "desc": "Lors de l'activation de Aria de Rupture, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 11,
+      "id": "aurelia",
+      "slug": "11_aurelia_de_montclair",
+      "name": "Lady Aurélia de Montclair",
+      "title": "La Souveraine des Larmes",
+      "age": "36 ans",
+      "faction": "cour",
+      "faction_name": "La Cour de l'Éclipse",
+      "discipline": "transmutation",
+      "rarity": "UR",
+      "role": "Controller",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "Antagoniste aristocratique complexe — la reine impitoyable qui vend la joie d'autrui pour ne pas oublier son propre enfant.",
+      "weapon": "Ombrelle-Rapière Valserose (dentelle noire blindée cachant une lame fine sertie de rubis mnésiques).",
+      "quote": "On me reproche de mettre un prix sur le bonheur des autres. Mais vous qui jugez avec tant d'aisance… combien donneriez-vous pour entendre encore une seule fois le rire de celui que vous avez enterré ?",
+      "psychology": "Sublime, venimeuse, d'une élégance souveraine qui glace toute pièce où elle pénètre, Lady Aurélia de Montclair commande le Quartier d'Ivoire sans jamais hausser le ton. Elle est capable de ruiner une famille en signant un chèque ou de commander l'enlèvement d'une centaine de Diurnes pour distiller une nouvelle cuvée de *Poussière d'Or*. On la hait pour sa froideur de classe et son mépris des faibles — puis on découvre la fissure béante derrière ses yeux violet sombre : elle est prête à brûler Val-d'Orphée plutôt que d'accepter un deuil qu'elle nie depuis dix ans.",
+      "history": "Dans sa jeunesse, Aurélia fut brièvement fiancée à **Cassien Vane** avant que leurs familles et leurs visions de l'Heure Blanche ne les séparent. Mariée par alliance politique à un magnat portuaire, elle eut un fils, Raphaël, qui mourut d'une fièvre foudroyante à six ans. Incapable de survivre au silence de sa demeure, elle découvrit la Transmutation Mnésique et fonda la Cour de l'Éclipse pour financer l'impossible : cristalliser et faire revivre indéfiniment les souvenirs de son enfant dans les miroirs du Pavillon Valserose.",
+      "secret": "Les célèbres « larmes de cristal » qu'Aurélia boit ou vend à prix d'or ne suffisent plus : pour maintenir la projection de Raphaël intacte pendant l'Éclipse, elle doit absorber chaque mois des souvenirs d'enfants vivants. Elle sait qu'elle est devenue un monstre — mais elle a choisi son monstre.",
+      "powers_lore": "**Distillation de Cristal** : Change l'air ambiant en pétales de verre tranchants chargés d'émotions volées (terreur ou extase paralysante). Coût : incapacité totale à pleurer de vraies larmes ; ses yeux versent parfois une fine poussière d'or quand elle est submergée.",
+      "palette": [
+        "#4A1434",
+        "#151218",
+        "#DFC48C",
+        "#F5EFE8",
+        "#EBDDB8",
+        "#8C4B8F"
+      ],
+      "expressions": [
+        {
+          "label": "DÉSILLUSION ROYALE",
+          "detail": "regard froid de reine"
+        },
+        {
+          "label": "MÈRE BRISÉE",
+          "detail": "larmes contenues devant le miroir"
+        },
+        {
+          "label": "CRUAUTÉ CALME",
+          "detail": "menton relevé, mépris souverain"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/11_aurelia_de_montclair_hd.png",
+        "portrait_0": "res://assets/portraits/11_aurelia_de_montclair_expr_0.png",
+        "portrait_1": "res://assets/portraits/11_aurelia_de_montclair_expr_1.png",
+        "portrait_2": "res://assets/portraits/11_aurelia_de_montclair_expr_2.png",
+        "avatar": "res://assets/portraits/11_aurelia_de_montclair_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/11_aurelia_de_montclair_sheet.png"
+      },
+      "stats": {
+        "hp": 1240,
+        "atk": 172,
+        "def": 98,
+        "spd": 1.1,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.65
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Estoc Valserose",
+          "desc": "Coups d'ombrelle-rapière suivis d'éventails de pétales de verre pourpre.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Cristallisation des Larmes",
+          "desc": "Transforme l'air autour des ennemis en épines de cristal doré qui les immobilisent.",
+          "mult": 2.35,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Reflet du Pavillon Brisé",
+          "desc": "Invoque une galerie de miroirs géants qui dupliquent toutes les attaques et déclenchent une pluie d'or meurtrière.",
+          "mult": 5.4,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Souveraine Impitoyable",
+          "desc": "Chaque Réaction de Transmutation confère 12% Dégâts Élémentaires cumulables 3 fois."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Cristallisation des Larmes",
+          "desc": "Augmente les dégâts de Cristallisation des Larmes de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Cristallisation des Larmes +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Reflet du Pavillon Brisé +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Lady",
+          "desc": "Lors de l'activation de Reflet du Pavillon Brisé, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 12,
+      "id": "julien",
+      "slug": "12_julien_delacroix",
+      "name": "Julien « Le Souriant » Delacroix",
+      "title": "Le Commissaire-Priseur",
+      "age": "29 ans",
+      "faction": "cour",
+      "faction_name": "La Cour de l'Éclipse",
+      "discipline": "transmutation",
+      "rarity": "SR",
+      "role": "Striker",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "Le personnage qu'on adore détester — charmant, raffiné, cruel sans excuse tragique facile.",
+      "weapon": "Jeu de Cartes-Lames de Verre Doré gravées de valeurs mnésiques.",
+      "quote": "Voyons, ma chère… ne faites pas cette tête tragique. Votre premier baiser m'a rapporté quatre cent mille francs ce soir. N'est-ce pas rassurant de savoir que votre passé vaut enfin quelque chose ?",
+      "psychology": "Séduisant, spirituel, toujours impeccablement coiffé et vêtu de blanc et d'or, Julien Delacroix est le monstre le plus souriant de Val-d'Orphée. Contrairement à Cassien ou Aurélia, Julien n'a pas été brisé par un grand deuil romantique : il torture et vend des âmes simplement parce qu'il trouve le pouvoir délicieux et l'empathie ennuyeuse. Il parle aux victimes comme à des œuvres d'art à disséquer, fait des plaisanteries légères pendant les extractions, et savoure l'humiliation morale de ses adversaires bien plus que leur mort physique.",
+      "history": "Fils cadet d'une famille de banquiers ruinés, Julien a compris dès l'adolescence que les scrupules sont un luxe de faibles. Lorsqu'il s'est éveillé durant l'Heure Blanche, il a rapidement vu l'opportunité commerciale de la *Poussière d'Or*. C'est lui qui a sciemment ruiné le frère de **Lyra Takahashi** pour tester un nouveau lot de souvenirs altérés, et lui qui a racheté **Céleste Vasseur** après l'incendie de 2011 pour en faire sa vitrine vivante.",
+      "secret": "Julien s'est fait greffer un dispositif expérimental d'Hadrien Rostand qui lui permet de stocker ses propres souvenirs dans des cartes externes pour ne jamais subir l'Effacement Blanc. Conséquence imprévue : il est devenu **psychiquement creux** — incapable d'éprouver un attachement réel, terrifié par la solitude du silence dès qu'il n'a personne à briser.",
+      "powers_lore": "**Enchère Mortelle** : Ses Cartes-Lames découpent l'espace à distance et « saisissent » temporairement une compétence ou un souvenir de sa cible pour le retourner contre elle. Coût : dépendance absolue à ses cartes-réserves ; si elles brûlent, son esprit s'effondre instantanément.",
+      "palette": [
+        "#FAF9F6",
+        "#E5B842",
+        "#B01E28",
+        "#1A1A20",
+        "#E8D08C",
+        "#C9A449"
+      ],
+      "expressions": [
+        {
+          "label": "CHARME VENIMEUX",
+          "detail": "sourire mondain impeccable"
+        },
+        {
+          "label": "VIDE INTÉRIEUR",
+          "detail": "regard creux sans sourire seul"
+        },
+        {
+          "label": "SADISME AMUSÉ",
+          "detail": "sourcil levé, rictus moqueur"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/12_julien_delacroix_hd.png",
+        "portrait_0": "res://assets/portraits/12_julien_delacroix_expr_0.png",
+        "portrait_1": "res://assets/portraits/12_julien_delacroix_expr_1.png",
+        "portrait_2": "res://assets/portraits/12_julien_delacroix_expr_2.png",
+        "avatar": "res://assets/portraits/12_julien_delacroix_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/12_julien_delacroix_sheet.png"
+      },
+      "stats": {
+        "hp": 1010,
+        "atk": 154,
+        "def": 80,
+        "spd": 1.16,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Donne Dorée",
+          "desc": "Lance des éventails de Cartes-Lames tranchantes à longue distance.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Enchère Truquée",
+          "desc": "Jette 5 cartes explosives en cône ; chaque coup critique vole de l'énergie d'Ultime.",
+          "mult": 2.05,
+          "cooldown": 5.0
+        },
+        "ultimate": {
+          "name": "Adjugé au Néant",
+          "desc": "Fait pleuvoir un jeu complet de lames de verre doré sur l'ennemi le plus fort.",
+          "mult": 4.35,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Sourire d'Or",
+          "desc": "+15% Taux Critique de base pour l'utilisateur."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Enchère Truquée",
+          "desc": "Augmente les dégâts de Enchère Truquée de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Enchère Truquée +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Adjugé au Néant +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Julien",
+          "desc": "Lors de l'activation de Adjugé au Néant, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 13,
+      "id": "viktorien",
+      "slug": "13_viktorien_orlov",
+      "name": "Viktorien Orlov",
+      "title": "Le Baron d'Obsidienne",
+      "age": "52 ans",
+      "faction": "cour",
+      "faction_name": "La Cour de l'Éclipse",
+      "discipline": "transmutation",
+      "rarity": "SSR",
+      "role": "Vanguard",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Colosse impitoyable au code d'honneur tordu — un père prêt à noyer Val-d'Orphée pour une seule vie.",
+      "weapon": "Espadon d'Obsidienne Glas (lame monumentale de verre volcanique noir traversée de veines d'or).",
+      "quote": "Je ne suis pas un poète, gamin. Si le monde entier doit perdre ses beaux rêves pour que ma fille ouvre encore les yeux demain matin, je tiendrai la pelle moi-même.",
+      "psychology": "Massif, taciturne, d'une présence physique écrasante, Viktorien Orlov ne s'embarrasse pas des raffinements hypocrites de Julien Delacroix. Il sait qu'il est un mercenaire et un trafiquant de quais. Il ne torture jamais pour le plaisir : il détruit ce qui gêne, vite et proprement, avec une brutalité chirurgicale. Ce pragmatisme glacé le rend terrifiant — mais son amour silencieux, presque animal, pour sa fille comateuse lui confère une gravité tragique indéniable.",
+      "history": "Ancien capitaine de brise-glace et contrebandier baltique installé sur les Quais de Brume, Viktorien a tout perdu en une nuit de tempête lorsque sa fille unique, Nadia, fut victime d'un accident de Névrose Blanche qui la plongea dans un Statut de Verre partiel. La Cour lui offrit la seule technologie capable de maintenir artificiellement l'activité mnésique de Nadia : en échange, Orlov devint le protecteur armé de leurs convois et de leurs entrepôts.",
+      "secret": "La machine qui maintient Nadia en vie dans l'Entrepôt 9-B consomme l'équivalent de trois âmes complètes par mois. Viktorien connaît parfaitement l'origine humaine de ce carburant — et il signe chaque livraison sans ciller, même lorsqu'il y reconnaît des gens de son propre quartier.",
+      "powers_lore": "**Pesanteur d'Obsidienne** : Chaque coup de *Glas* augmente localement la densité de l'air mémoriel, écrasant les fils ennemis et fissurant le béton. Coût : raideur pétrifiante de son épaule droite et insomnie permanente.",
+      "palette": [
+        "#0F1014",
+        "#2A2D36",
+        "#B5945B",
+        "#6E1F25",
+        "#686E78",
+        "#9BA3B0"
+      ],
+      "expressions": [
+        {
+          "label": "USURE PATERNELLE",
+          "detail": "fatigue lourde dans les yeux"
+        },
+        {
+          "label": "PRAGMATISME",
+          "detail": "visage impassible de roc"
+        },
+        {
+          "label": "BRUTALITÉ FROIDE",
+          "detail": "regard fixe sous la cicatrice"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/13_viktorien_orlov_hd.png",
+        "portrait_0": "res://assets/portraits/13_viktorien_orlov_expr_0.png",
+        "portrait_1": "res://assets/portraits/13_viktorien_orlov_expr_1.png",
+        "portrait_2": "res://assets/portraits/13_viktorien_orlov_expr_2.png",
+        "avatar": "res://assets/portraits/13_viktorien_orlov_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/13_viktorien_orlov_sheet.png"
+      },
+      "stats": {
+        "hp": 1620,
+        "atk": 156,
+        "def": 138,
+        "spd": 0.9,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Fracassement d'Obsidienne",
+          "desc": "Coups écrasants de l'espadon *Glas* à large rayon d'impact.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Poids du Dock",
+          "desc": "Écrase le sol avec Glas, générant une onde de choc et réduisant l'ATQ ennemie de 20%.",
+          "mult": 2.25,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Sentence d'Obsidienne",
+          "desc": "Charge lourde suivie d'un coup descendant titanesque qui brise instantanément la posture des boss.",
+          "mult": 4.8,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Peau de Fer et de Givre",
+          "desc": "Résistance accrue à l'interruption ; gagne +30% ATQ lorsqu'il bloque ou encaisse."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Poids du Dock",
+          "desc": "Augmente les dégâts de Poids du Dock de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Poids du Dock +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Sentence d'Obsidienne +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Viktorien",
+          "desc": "Lors de l'activation de Sentence d'Obsidienne, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 14,
+      "id": "celeste",
+      "slug": "14_celeste_vasseur",
+      "name": "Céleste Vasseur",
+      "title": "La Poupée de Porcelaine",
+      "age": "22 ans",
+      "faction": "cour",
+      "faction_name": "La Cour de l'Éclipse",
+      "discipline": "transmutation",
+      "rarity": "SR",
+      "role": "Duelist",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "Victime tragique à la loyauté brisée — celle qui trahit par terreur avant de trouver le courage d'exister pour elle-même.",
+      "weapon": "Rubans de chaînes d'or & pointes de danseuse armées ; cicatrice de kintsugi doré sur la joue droite.",
+      "quote": "Ne me regardez pas avec pitié. Les poupées qu'on aime trop finissent en vitrine, et celles qui désobéissent finissent en éclats. J'ai juste… oublié comment on fait pour partir.",
+      "psychology": "D'une beauté fragile et troublante, Céleste parle d'une voix douce presque enfantine, avec un sourire parfaitement appris qui s'efface dès qu'elle croit n'être plus observée. Terrifiée par Julien Delacroix et dépendante de la protection étouffante d'Aurélia, elle oscille entre des élans de bonté sincère et des lâchetés déchirantes. On souffre autant qu'on lui en veut lorsqu'elle cède à la peur — ce qui rend son sursaut final d'autant plus bouleversant.",
+      "history": "Rescapée de l'orphelinat de Saint-Germain en 2011 avec une fracture au visage réparée par alchimie dorée (*kintsugi*), Céleste fut achetée par Julien Delacroix pour devenir la muse des Enchères de l'Éclipse. Pour la rendre docile, Julien lui a extrait ses souvenirs de révolte et d'enfance heureuse, ne lui laissant que le souvenir du feu et la gratitude artificielle envers la Cour.",
+      "secret": "Chaque nuit à 04h00, Céleste cache sous le parquet de sa chambre une boîte contenant des esquisses de visages qu'elle dessine de mémoire sans savoir qui ils sont — parmi eux, Soren et Maelis Lind enfants, ses anciens camarades de l'orphelinat de 2011.",
+      "powers_lore": "**Danse des Chaînes** : Ses rubans dorés s'étirent et ligotent les cibles ou renforcent ses acrobaties mortelles sur pointes métalliques. Coût : pertes d'équilibre et migraines fulgurantes dès qu'elle entend une mélodie joyeuse.",
+      "palette": [
+        "#DFB4BC",
+        "#F5EFE8",
+        "#1B171D",
+        "#D9B25F",
+        "#EAD6DC",
+        "#B57C8E"
+      ],
+      "expressions": [
+        {
+          "label": "SOURIRE APPRIS",
+          "detail": "masque poli figé"
+        },
+        {
+          "label": "TERREUR MUETTE",
+          "detail": "yeux écarquillés, souffle court"
+        },
+        {
+          "label": "SURSAUT DE RÉVOLTE",
+          "detail": "regard dur et enfin libre"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/14_celeste_vasseur_hd.png",
+        "portrait_0": "res://assets/portraits/14_celeste_vasseur_expr_0.png",
+        "portrait_1": "res://assets/portraits/14_celeste_vasseur_expr_1.png",
+        "portrait_2": "res://assets/portraits/14_celeste_vasseur_expr_2.png",
+        "avatar": "res://assets/portraits/14_celeste_vasseur_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/14_celeste_vasseur_sheet.png"
+      },
+      "stats": {
+        "hp": 1030,
+        "atk": 145,
+        "def": 82,
+        "spd": 1.18,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Valse Enchaînée",
+          "desc": "Acrobaties de pointes et fouets de chaînes dorées à portée intermédiaire.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Entrave de Vitrine",
+          "desc": "Projette ses chaînes pour attirer et étourdir brièvement une cible.",
+          "mult": 1.9,
+          "cooldown": 5.5
+        },
+        "ultimate": {
+          "name": "Rupture de la Poupée",
+          "desc": "Brise ses chaînes dorées dans une explosion radiale kintsugi, augmentant sa vitesse de 30%.",
+          "mult": 4.25,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Fissure Dorée",
+          "desc": "Sous 50% PV, inflige +28% de dégâts grâce à l'éveil kintsugi."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Entrave de Vitrine",
+          "desc": "Augmente les dégâts de Entrave de Vitrine de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Entrave de Vitrine +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Rupture de la Poupée +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Céleste",
+          "desc": "Lors de l'activation de Rupture de la Poupée, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 15,
+      "id": "malachie",
+      "slug": "15_malachie_vernet",
+      "name": "Père Malachie Vernet",
+      "title": "Le Confesseur d'Ombre",
+      "age": "48 ans",
+      "faction": "cour",
+      "faction_name": "La Cour de l'Éclipse",
+      "discipline": "transmutation",
+      "rarity": "R",
+      "role": "Controller",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "Antagoniste hypocrite et fascinant — le prêtre qui absout les péchés des riches en volant les prières des pauvres.",
+      "weapon": "Encensoir-Fléau en argent noirci & chapelet de perles de verre mnésique.",
+      "quote": "Ne vous accusez point de ce que vous avez fait pour survivre, mon enfant. Confiez-moi plutôt ce souvenir qui vous empêche de dormir… je saurai en faire une offrande plus utile que vos larmes.",
+      "psychology": "Voix veloutée, gestes onctueux, sourire paternel d'une fausseté glaçante : Père Malachie est maître dans l'art de transformer la culpabilité humaine en marchandise. Là où Julien est flamboyant, Malachie est insidieux : il écoute les confessions nocturnes des désespérés dans sa basilique des Quais, les convainc de « déposer leurs péchés » dans son encensoir, et revend leurs remords ou leurs souvenirs d'amour à la Cour. Il croit sincèrement que l'humanité est trop faible pour porter sa propre conscience.",
+      "history": "Ancien prêtre-médecin aux côtés de **Darius Vance**, Malachie a perdu la foi traditionnelle après avoir vu des innocents mourir dans d'atroces souffrances sans réponse divine. Lorsqu'il découvrit qu'il pouvait littéralement « extraire » la douleur psychique d'un mourant pendant l'Heure Blanche, il crut d'abord accomplir un miracle de charité — avant que l'ivresse du pouvoir et l'or de la Cour ne corrompent sa vocation en industrie du salut tarifé.",
+      "secret": "Malachie a lui-même vidé sa propre mémoire de toute foi véritable depuis des années : il est athée dans le secret de son âme et garde dans sa sacristie une collection secrète des derniers souvenirs d'amour maternel de ses victimes, qu'il écoute la nuit comme une drogue pour sentir encore quelque chose.",
+      "powers_lore": "**Absolution Creuse** : La fumée violette de son encensoir endort la volonté des cibles et extrait des fragments émotionnels à distance ; le fléau lui-même frappe avec la masse des milliers de remords condensés. Coût : perte totale du sens du sacré et hallucinations auditives constantes.",
+      "palette": [
+        "#141318",
+        "#5A2B6E",
+        "#9CA3B0",
+        "#EAE4D8",
+        "#878E99",
+        "#A69DB8"
+      ],
+      "expressions": [
+        {
+          "label": "ONCTION DOUCE",
+          "detail": "sourire paternel faux"
+        },
+        {
+          "label": "IVRESSE VIDE",
+          "detail": "yeux cernés écoutant une voix volée"
+        },
+        {
+          "label": "CYNISME SACRÉ",
+          "detail": "regard vitreux froid"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/15_malachie_vernet_hd.png",
+        "portrait_0": "res://assets/portraits/15_malachie_vernet_expr_0.png",
+        "portrait_1": "res://assets/portraits/15_malachie_vernet_expr_1.png",
+        "portrait_2": "res://assets/portraits/15_malachie_vernet_expr_2.png",
+        "avatar": "res://assets/portraits/15_malachie_vernet_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/15_malachie_vernet_sheet.png"
+      },
+      "stats": {
+        "hp": 1150,
+        "atk": 122,
+        "def": 94,
+        "spd": 0.98,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.14,
+      "kit": {
+        "combo": {
+          "name": "Balancier de l'Encensoir",
+          "desc": "Frappes rotatives à l'encensoir-fléau laissant des nuages d'encens violet.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Absolution Amère",
+          "desc": "Crée un brouillard d'encens qui inflige des dégâts continus et draine légèrement la cible.",
+          "mult": 1.65,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Liturgie de l'Ombre",
+          "desc": "Frappe le sol du chapelet de verre, réduisant la DÉF des ennemis de 25% pendant 10s.",
+          "mult": 3.6,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Confesseur",
+          "desc": "Augmente de 20% la durée des affaiblissements appliqués aux ennemis."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Absolution Amère",
+          "desc": "Augmente les dégâts de Absolution Amère de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Absolution Amère +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Liturgie de l'Ombre +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Père",
+          "desc": "Lors de l'activation de Liturgie de l'Ombre, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 16,
+      "id": "alaric",
+      "slug": "16_alaric_lindholm",
+      "name": "Professeur Alaric Lindholm",
+      "title": "L'Horloger Aveugle",
+      "age": "58 ans",
+      "faction": "horlogers",
+      "faction_name": "Le Conclave des Horlogers",
+      "discipline": "horlogerie",
+      "rarity": "UR",
+      "role": "Controller",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "Le sage tourmenté — créateur d'Alba et père spirituel des savants, déchiré entre sa soif de savoir et l'éthique humaine.",
+      "weapon": "Astrolabe Sphérique du Méridien flottant en laiton doré & bandeau de soie scellé sur les yeux.",
+      "quote": "J'ai sacrifié ma vue pour voir battre le cœur d'une fille de laiton. À présent que ses yeux s'éveillent, je réalise que ma plus belle mécanique mérite mieux que nos horloges : elle mérite la liberté.",
+      "psychology": "Doux, brillant, parfois distrait lorsqu'il écoute les battements d'une horloge invisible, Alaric Lindholm possède la noblesse fatiguée d'un scientifique qui a vu ses découvertes détournées par des ambitieux. Il porte un bandeau de soie bleu nuit brodé d'or sur ses yeux vitrifiés, mais perçoit chaque vibration de la mémoire dans un rayon de trente mètres. Il est profondément paternel envers **Alba**, **Éléonore Chen** et **Yuna Mori**, tout en portant une culpabilité silencieuse pour les horreurs commises par son élève **Hadrien Rostand**.",
+      "history": "Ancien ami de jeunesse de Cassien Vane, Alaric quitta l'Archivum pour diriger l'Observatoire du Méridien Zéro à Basse-Horloge. En 2019, il mena l'expérience interdite consistant à greffer un cœur de verre mnésique dans un automate de la série 09 — donnant naissance à **Alba**. L'explosion de résonance brûla définitivement ses nerfs optiques, mais lui révéla la symphonie secrète du temps. C'est également lui qui fabriqua les prothèses en porcelaine d'**Eliott Kestrel**.",
+      "secret": "Alaric possède le plan original du **Méridien Zéro** — et sait depuis cinq ans que l'allongement de l'Heure Blanche n'est pas un accident naturel, mais le réveil progressif de l'horloge souterraine installée sous le Quai 13 en 1924. Il a caché ces données à Hadrien de peur qu'il ne déclenche l'Éclipse exprès.",
+      "powers_lore": "**Résonance Gravitationnelle** : Les anneaux de son astrolabe flottant se déploient en sphères concentriques qui ralentissent localement le temps ou dévient les projectiles. Coût : cécité définitive et maux de tête dès qu'un mensonge mnésique est prononcé près de lui.",
+      "palette": [
+        "#B87342",
+        "#F2ECE1",
+        "#1B263B",
+        "#D4AE5E",
+        "#C4C8D0"
+      ],
+      "expressions": [
+        {
+          "label": "ÉCOUTE INTÉRIEURE",
+          "detail": "sérénité attentive"
+        },
+        {
+          "label": "TENDRESSE DE PÈRE",
+          "detail": "sourire doux vers Alba"
+        },
+        {
+          "label": "GRAVITÉ",
+          "detail": "front plissé face au désastre"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/16_alaric_lindholm_hd.png",
+        "portrait_0": "res://assets/portraits/16_alaric_lindholm_expr_0.png",
+        "portrait_1": "res://assets/portraits/16_alaric_lindholm_expr_1.png",
+        "portrait_2": "res://assets/portraits/16_alaric_lindholm_expr_2.png",
+        "avatar": "res://assets/portraits/16_alaric_lindholm_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/16_alaric_lindholm_sheet.png"
+      },
+      "stats": {
+        "hp": 1260,
+        "atk": 168,
+        "def": 108,
+        "spd": 1.02,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.65
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Orbes du Méridien",
+          "desc": "Projette des arcs de laiton et des cadrans lumineux guidés.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Paradoxe de Six Secondes",
+          "desc": "Pose un champ d'engrenages qui fige les projectiles ennemis et accélère les alliés.",
+          "mult": 2.15,
+          "cooldown": 6.5
+        },
+        "ultimate": {
+          "name": "Grand Astrolabe Zéro",
+          "desc": "Alignement céleste mécanique qui ralentit le temps de toute la carte de 60% et déclenche une pluie d'engrenages dorés.",
+          "mult": 5.1,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Ouïe Absolue",
+          "desc": "Élargit de +0,06s la fenêtre d'Esquive et de Parade Parfaites pour toute l'équipe."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Paradoxe de Six Secondes",
+          "desc": "Augmente les dégâts de Paradoxe de Six Secondes de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Paradoxe de Six Secondes +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Grand Astrolabe Zéro +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Professeur",
+          "desc": "Lors de l'activation de Grand Astrolabe Zéro, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 17,
+      "id": "eleonore",
+      "slug": "17_eleonore_chen",
+      "name": "Éléonore « Néo » Chen",
+      "title": "La Cartographe des Failles",
+      "age": "25 ans",
+      "faction": "horlogers",
+      "faction_name": "Le Conclave des Horlogers",
+      "discipline": "horlogerie",
+      "rarity": "SR",
+      "role": "Duelist",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "L'esprit vif et rebelle de la science — celle qui refuse la tour d'ivoire pour cartographier le vrai danger sur le terrain.",
+      "weapon": "Compas-Épée télescopique & gantelet projecteur de cadrans lumineux cyan.",
+      "quote": "Si tes équations prévoient la mort de trois cent mille personnes comme un \"effet de bord acceptable\", Hadrien, ce n'est pas de la science — c'est juste de la lâcheté avec une règle à calcul.",
+      "psychology": "Énergique, insolente avec les pontes du Conclave, incroyablement organisée dès qu'il s'agit d'explorer une zone interdite, Éléonore (« Néo ») possède un esprit acéré et un humour mordant qui cache une blessure récente : sa rupture brutale avec Hadrien Rostand. Elle dort trois heures par nuit, boit du café noir froid, et grimpe sur les toits de Basse-Horloge par tous les temps pour relever les distorsions temporelles.",
+      "history": "Fille d'architectes ferroviaires ayant travaillé sur l'extension oubliée du métro de Val-d'Orphée, Néo découvrit dès 19 ans une carte de 1924 montrant des galeries effacées sous la Grande Verrière. Recrutée par Alaric Lindholm, elle se fiança à **Hadrien Rostand**, persuadée qu'ils réformeraient ensemble le Conclave. Lorsqu'elle découvrit en 2025 les notes secrètes d'Hadrien sur l'exploitation des âmes pour alimenter l'Horloge Souveraine, elle lui rendit sa bague et consacra toute son énergie à contrecarrer son projet.",
+      "secret": "Néo a déjà localisé l'entrée physique du Quai 13 sur ses cartes depuis trois mois — mais elle a falsifié ses propres rapports officiels pour empêcher Hadrien d'y envoyer une équipe de forage avant qu'Alaric et Séraphine ne puissent intervenir.",
+      "powers_lore": "**Triangulation Spatiale** : Ses cadrans projetés mesurent les micro-failles temporelles, lui permettant d'effectuer des bonds courts dans l'espace figé et de tracer des lames d'arc de compas avec une précision absolue. Coût : perte temporaire de la perception de la profondeur dès qu'elle retire ses lunettes techniques.",
+      "palette": [
+        "#22487A",
+        "#F2EDE2",
+        "#A67B48",
+        "#5CE1E6",
+        "#182233",
+        "#D9933B"
+      ],
+      "expressions": [
+        {
+          "label": "INSOMNIE ESPIÈGLE",
+          "detail": "demi-sourire fatigué"
+        },
+        {
+          "label": "BLESSURE ANCIENNE",
+          "detail": "regard durci pensant à Hadrien"
+        },
+        {
+          "label": "LUCIDITÉ VIVE",
+          "detail": "yeux ambre brillants sous les lunettes"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/17_eleonore_chen_hd.png",
+        "portrait_0": "res://assets/portraits/17_eleonore_chen_expr_0.png",
+        "portrait_1": "res://assets/portraits/17_eleonore_chen_expr_1.png",
+        "portrait_2": "res://assets/portraits/17_eleonore_chen_expr_2.png",
+        "avatar": "res://assets/portraits/17_eleonore_chen_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/17_eleonore_chen_sheet.png"
+      },
+      "stats": {
+        "hp": 1100,
+        "atk": 146,
+        "def": 88,
+        "spd": 1.16,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Tracé du Compas",
+          "desc": "Coups d'estoc et cercles précis du Compas-Épée laissant des lignes cyan.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Triangulation",
+          "desc": "Téléportation courte vers l'ennemi marqué avec coup critique de percée.",
+          "mult": 2.1,
+          "cooldown": 5.0
+        },
+        "ultimate": {
+          "name": "Cartographie de Faille",
+          "desc": "Trace un pentagramme cyan sous l'ennemi qui explose en trois ondes temporelles.",
+          "mult": 4.3,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Lectrice d'Anomalies",
+          "desc": "+20% dégâts contre les Boss et Élites."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Triangulation",
+          "desc": "Augmente les dégâts de Triangulation de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Triangulation +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Cartographie de Faille +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Éléonore",
+          "desc": "Lors de l'activation de Cartographie de Faille, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 18,
+      "id": "alba",
+      "slug": "18_alba_automaton09",
+      "name": "Automaton-09 « Alba »",
+      "title": "La Mémoire Artificielle",
+      "age": "7 ans d'éveil (apparence figée à 20 ans)",
+      "faction": "horlogers",
+      "faction_name": "Le Conclave des Horlogers",
+      "discipline": "horlogerie",
+      "rarity": "SSR",
+      "role": "Striker",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Le miracle d'horlogerie à l'âme naissante — celle qui découvre ce que signifie aimer, pleurer et choisir de mourir.",
+      "weapon": "Lame-Diapason cristalline reliée directement à son cœur de verre apparent dans sa poitrine.",
+      "quote": "Le Professeur dit que mes engrenages sont trop précis pour hésiter. Pourtant, quand je regarde les passants figés sous la pluie… il y a quelque chose dans ma cage de laiton qui bat une seconde trop tard. Est-ce cela, la tristesse ?",
+      "psychology": "D'une douceur presque irréelle, Alba observe le monde avec l'émerveillement grave d'un être qui n'a jamais pris l'existence pour acquise. Ses gestes possèdent une grâce géométrique parfaite, mais ses questions ingénues bouleversent les humains autour d'elle. Elle ne connaît ni la haine ni la cupidité — mais apprend peu à peu la peur de perdre Alaric et la colère juste face à ceux qui réduisent la mémoire à du métal.",
+      "history": "Seul automate réussi de la série expérimentale lancée par **Alaric Lindholm**, Alba fut assemblée avec de la porcelaine synthétique, du titane noir et un cœur de verre contenant une graine de Rémanence vierge. Là où les séries 01 à 08 s'effondrèrent en folie mécanique, Alba ouvrit ses yeux d'ambre et demanda immédiatement pourquoi il faisait froid dans l'atelier. Depuis 2019, Hadrien cherche à la démonter pour répliquer son cœur dans l'Horloge Souveraine.",
+      "secret": "Alba n'est pas « vide » à l'origine : la graine de Rémanence qui anime son cœur provient d'un fragment oublié de la catastrophe de 1924 offert secrètement à Alaric par **Orphée-Zéro**. C'est pourquoi Alba entend parfois les pensées du Tramway Fantôme.",
+      "powers_lore": "**Résonance Harmonique Pure** : Sa Lame-Diapason émet une fréquence cristalline capable de purifier instantanément les Dissonances ou de fendre l'acier. Coût : surchauffe de son cœur de verre, fissurant la porcelaine de ses articulations visibles.",
+      "palette": [
+        "#FAFAF8",
+        "#181920",
+        "#DFC178",
+        "#F0A840",
+        "#EEF1F7",
+        "#E89B35"
+      ],
+      "expressions": [
+        {
+          "label": "ÉMERWEILLEMENT",
+          "detail": "tête penchée, innocence grave"
+        },
+        {
+          "label": "PREMIÈRE PEINE",
+          "detail": "sourcils légèrement troublés"
+        },
+        {
+          "label": "CHOIX HUMAIN",
+          "detail": "yeux ambre purs et décidés"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/18_alba_automaton09_hd.png",
+        "portrait_0": "res://assets/portraits/18_alba_automaton09_expr_0.png",
+        "portrait_1": "res://assets/portraits/18_alba_automaton09_expr_1.png",
+        "portrait_2": "res://assets/portraits/18_alba_automaton09_expr_2.png",
+        "avatar": "res://assets/portraits/18_alba_automaton09_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/18_alba_automaton09_sheet.png"
+      },
+      "stats": {
+        "hp": 1210,
+        "atk": 164,
+        "def": 100,
+        "spd": 1.15,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Harmonique Cristalline",
+          "desc": "Coups purs et fluides de la Lame-Diapason émettant des ondes sonores.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Résonance du Cœur Ambré",
+          "desc": "Charge sa lame d'énergie dorée et libère une onde tranchante à haute fréquence.",
+          "mult": 2.35,
+          "cooldown": 5.0
+        },
+        "ultimate": {
+          "name": "Battement d'Une Seconde",
+          "desc": "Surpasse sa limite mécanique dans une danse lumineuse fulgurante, infligeant 7 frappes critiques.",
+          "mult": 5.0,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Âme Artificielle",
+          "desc": "Immunisée au premier Contrecoup de chaque combat et +18% recharge d'Ultime."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Résonance du Cœur Ambré",
+          "desc": "Augmente les dégâts de Résonance du Cœur Ambré de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Résonance du Cœur Ambré +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Battement d'Une Seconde +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Automaton-09",
+          "desc": "Lors de l'activation de Battement d'Une Seconde, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 19,
+      "id": "hadrien",
+      "slug": "19_hadrien_rostand",
+      "name": "Hadrien Rostand",
+      "title": "Le Chronomancien Ambitieux",
+      "age": "33 ans",
+      "faction": "horlogers",
+      "faction_name": "Le Conclave des Horlogers",
+      "discipline": "horlogerie",
+      "rarity": "SR",
+      "role": "Striker",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "L'antagoniste intellectuel glacé — le savant persuadé que réécrire les lois de la mort justifie tous les sacrifices.",
+      "weapon": "Aiguilles d'Horloge Jumelles (deux rapières asymétriques : Grande Aiguille & Petite Aiguille) & monocle mécanique de visée temporelle.",
+      "quote": "Vous pleurez parce que le temps vous arrache ce que vous aimez, puis vous appelez \"monstre\" celui qui construit l'horloge capable de le retenir. Hypocrites. Remerciez-moi demain, quand personne ne mourra plus jamais sans votre permission.",
+      "psychology": "Brillant, arrogant, d'une logique impitoyable, Hadrien Rostand méprise la peur morale des anciens comme Alaric ou Cassien. Il ne cherche ni l'argent comme Julien, ni le sang comme Orlov : il veut **vaincre la mort et l'oubli par l'ingénierie**. Cet idéal grandiose le rend terriblement dangereux, car il est capable d'une cruauté froide et méthodique envers n'importe quel cobaye humain au nom d'un futur « parfait » où même sa propre faiblesse n'aura plus place.",
+      "history": "Enfant prodige issu d'une lignée modeste obsédée par la réussite, Hadrien a vu sa mère sombrer dans une démence précoce avant même ses 15 ans, oubliant jusqu'à son existence. Ce traumatisme a forgé sa haine absolue de l'impuissance humaine face au temps. Devenu le bras droit d'Alaric au Conclave, il a secrètement vendu des technologies de stockage mémoriel à la Cour de l'Éclipse pour financer son œuvre maîtresse : **l'Horloge Souveraine du Méridien Zéro**.",
+      "secret": "Hadrien souffre déjà des premiers symptômes héréditaires de la même dégénérescence cérébrale que sa mère. Sa course frénétique vers l'Éclipse de Verre est aussi une course contre sa propre montre biologique — il refuse de disparaître dans l'oubli avant d'avoir figé son propre génie pour l'éternité.",
+      "powers_lore": "**Dilatation Chronométrique** : Ses Aiguilles Jumelles accélèrent sa propre vitesse de perception tout en figeant pendant deux secondes les mouvements dans son champ de monocle. Coût : migraines hémorragiques et perte progressive des souvenirs affectifs récents.",
+      "palette": [
+        "#C5CBD6",
+        "#4D7B9E",
+        "#7A4E32",
+        "#171A21",
+        "#AEBAC9",
+        "#52A7D9"
+      ],
+      "expressions": [
+        {
+          "label": "ARROGANCE FROIDE",
+          "detail": "regard supérieur, monocle"
+        },
+        {
+          "label": "MIGRAINE CACHÉE",
+          "detail": "yeux crispés de douleur secrète"
+        },
+        {
+          "label": "OBSESSION",
+          "detail": "fixité glacée d'un génie acculé"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/19_hadrien_rostand_hd.png",
+        "portrait_0": "res://assets/portraits/19_hadrien_rostand_expr_0.png",
+        "portrait_1": "res://assets/portraits/19_hadrien_rostand_expr_1.png",
+        "portrait_2": "res://assets/portraits/19_hadrien_rostand_expr_2.png",
+        "avatar": "res://assets/portraits/19_hadrien_rostand_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/19_hadrien_rostand_sheet.png"
+      },
+      "stats": {
+        "hp": 1040,
+        "atk": 155,
+        "def": 84,
+        "spd": 1.12,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.11,
+      "kit": {
+        "combo": {
+          "name": "Aiguilles Jumelles",
+          "desc": "Frappes doubles croisées rapides avec projections horlogères.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Accélération Forcée",
+          "desc": "Double sa cadence d'attaque pendant 5s au prix d'une légère perte de PV.",
+          "mult": 2.0,
+          "cooldown": 5.5
+        },
+        "ultimate": {
+          "name": "Horloge Souveraine",
+          "desc": "Concentre trois cadrans autour de lui pour écraser la zone sous une pression temporelle.",
+          "mult": 4.45,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Obsession Calculée",
+          "desc": "+22% dégâts lorsque le Carburant actif est Extraction sur Vivant."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Accélération Forcée",
+          "desc": "Augmente les dégâts de Accélération Forcée de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Accélération Forcée +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Horloge Souveraine +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Hadrien",
+          "desc": "Lors de l'activation de Horloge Souveraine, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 20,
+      "id": "yuna",
+      "slug": "20_yuna_mori",
+      "name": "Yuna Mori",
+      "title": "La Souffleuse de Verre",
+      "age": "21 ans",
+      "faction": "horlogers",
+      "faction_name": "Le Conclave des Horlogers",
+      "discipline": "horlogerie",
+      "rarity": "R",
+      "role": "Support",
+      "range": "mid",
+      "starter": false,
+      "narrative_role": "L'âme artisanale chaleureuse — la jeune fille qui transforme la douleur en verre lumineux et unit les générations.",
+      "weapon": "Canne de Verrier Incandescente terminée par une sphère de verre mnésique en fusion.",
+      "quote": "Le verre ne devient solide que lorsqu'on accepte qu'il passe par le feu puis refroidisse lentement. Si on essaie de le forcer, il éclate. Comme les gens, en fait.",
+      "psychology": "Patiente, créative, dotée d'une joie tranquille et d'un rire clair qui réchauffe les ateliers glacials de Basse-Horloge, Yuna Mori est le point d'ancrage humain du Conclave. Elle refuse la politique froide de ses supérieurs et passe ses nuits à souffler des ampoules de verre pour les lanternes du quartier, les prothèses d'Alba ou les petits souvenirs que lui confie son amie secrète **Noémi Soler**. Ses doigts portent de fines brûlures d'argent qu'elle ne cache jamais.",
+      "history": "Issue d'une lignée de souffleurs de verre installée à Val-d'Orphée depuis l'après-guerre, Yuna a vu l'atelier familial incendié par des hommes de main d'Orlov en 2020 après que son père eut refusé de fabriquer des fioles illégales de *Poussière d'Or*. Recueillie par Alaric Lindholm pour son talent prodigieux à modeler le verre mnésique sans jamais le briser, elle a reconstruit un petit four au cœur de Basse-Horloge.",
+      "secret": "Yuna a conservé dans une sphère de verre ambré le dernier souffle d'air et la voix chantée de sa grand-mère avant sa mort — et elle utilise parfois la chaleur de son four pendant l'Heure Blanche pour forger secrètement des lanternes gratuites pour les réfugiés des Éphémères.",
+      "powers_lore": "**Vitrification Vivante** : Sa canne projette des rubans de verre en fusion doré qui se solidifient instantanément en boucliers cristallins, lances translucides ou cages lumineuses. Coût : perte progressive de la sensibilité au froid et à la chaleur dans ses mains.",
+      "palette": [
+        "#E6A445",
+        "#1E2842",
+        "#F6F2EA",
+        "#6B4730",
+        "#2E2320",
+        "#D48A34"
+      ],
+      "expressions": [
+        {
+          "label": "CHALEUR SINCÈRE",
+          "detail": "sourire doux lumineux"
+        },
+        {
+          "label": "CONCENTRATION",
+          "detail": "regard attentif sur le verre en fusion"
+        },
+        {
+          "label": "NOSTALGIE",
+          "detail": "yeux embués écoutant sa bille ambrée"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/20_yuna_mori_hd.png",
+        "portrait_0": "res://assets/portraits/20_yuna_mori_expr_0.png",
+        "portrait_1": "res://assets/portraits/20_yuna_mori_expr_1.png",
+        "portrait_2": "res://assets/portraits/20_yuna_mori_expr_2.png",
+        "avatar": "res://assets/portraits/20_yuna_mori_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/20_yuna_mori_sheet.png"
+      },
+      "stats": {
+        "hp": 1140,
+        "atk": 124,
+        "def": 96,
+        "spd": 1.04,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.14,
+      "kit": {
+        "combo": {
+          "name": "Souffle d'Ambre",
+          "desc": "Arcs de verre en fusion et étincelles chaudes lancés à la canne de verrier.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Trempe Protectrice",
+          "desc": "Enveloppe l'allié actif d'un bouclier de verre trempé qui explose en fin de durée.",
+          "mult": 1.55,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Fournaise de Basse-Horloge",
+          "desc": "Crée un dôme protecteur incandescent qui soigne les alliés et brûle les ennemis.",
+          "mult": 3.5,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Artisane Patiente",
+          "desc": "Augmente la solidité de tous les boucliers de l'équipe de 20%."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Trempe Protectrice",
+          "desc": "Augmente les dégâts de Trempe Protectrice de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Trempe Protectrice +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Fournaise de Basse-Horloge +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Yuna",
+          "desc": "Lors de l'activation de Fournaise de Basse-Horloge, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 21,
+      "id": "orphee",
+      "slug": "21_orphee_zero",
+      "name": "Orphée-Zéro",
+      "title": "La Première Rémanence",
+      "age": "102 ans depuis l'incendie de 1924 (apparence figée à 27 ans)",
+      "faction": "egares",
+      "faction_name": "Les Égarés & Rémanences Éveillées",
+      "discipline": "echo_pur",
+      "rarity": "UR",
+      "role": "Controller",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "Le spectre fondateur — mémoire collective de 1924 devenue guide énigmatique et mélancolique des vivants.",
+      "weapon": "Clé-Lame du Quai 13 & essaim de papillons de verre translucide.",
+      "quote": "J'ai oublié la couleur de mes propres yeux il y a soixante ans, Relieuse. Mais je me souviens encore de trois cent douze noms qu'aucun monument de pierre n'a jamais gravés.",
+      "psychology": "D'une sérénité surnaturelle teintée d'une immense solitude, Orphée-Zéro parle à voix basse, comme si chaque mot devait économiser son souffle. Il n'éprouve aucune haine contre les vivants, même lorsqu'ils profanent le Quai 13 : il les observe avec la tendresse triste d'un frère aîné qui regarde des enfants jouer près d'un précipice. Chaque papillon de verre qui s'échappe de son manteau renferme l'écho d'une des victimes de 1924.",
+      "history": "Lors du Grand Incendie du Quai 13 en 1924, un jeune conducteur ou musicien — dont le prénom véritable n'est plus connu que de **Dante Ferraro** — resta dans le tunnel enfumé pour guider les enfants vers l'issue avant que la voûte ne s'effondre. La densité de son sacrifice fusionna avec les derniers instants des 311 autres victimes, donnant naissance à la toute première Rémanence consciente durant l'Heure Blanche inaugurale.",
+      "secret": "Orphée-Zéro n'existe que tant que Val-d'Orphée reste fracturée par la Treizième Heure : si Séraphine et les siens referment définitivement l'Heure Blanche, Orphée-Zéro disparaîtra à jamais dans le silence — et il aide pourtant Séraphine de tout son pouvoir à accomplir précisément cela.",
+      "powers_lore": "**Écho des Trois Cents** : Projette des nuées de papillons cristallins capables de figer le temps local ou d'absorber la corruption mémorielle. Coût : chaque pouvoir utilisé dissipe légèrement les contours de sa propre silhouette fumée.",
+      "palette": [
+        "#586070",
+        "#F2F5FA",
+        "#DEC078",
+        "#161922",
+        "#D5DCE6",
+        "#E6D59C"
+      ],
+      "expressions": [
+        {
+          "label": "SOLITUDE SÉCULAIRE",
+          "detail": "regard lointain intemporel"
+        },
+        {
+          "label": "COMPASSION",
+          "detail": "demi-sourire spectral doux"
+        },
+        {
+          "label": "EFFACEMENT",
+          "detail": "traits pâlissant sous l'or kintsugi"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/21_orphee_zero_hd.png",
+        "portrait_0": "res://assets/portraits/21_orphee_zero_expr_0.png",
+        "portrait_1": "res://assets/portraits/21_orphee_zero_expr_1.png",
+        "portrait_2": "res://assets/portraits/21_orphee_zero_expr_2.png",
+        "avatar": "res://assets/portraits/21_orphee_zero_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/21_orphee_zero_sheet.png"
+      },
+      "stats": {
+        "hp": 1200,
+        "atk": 176,
+        "def": 92,
+        "spd": 1.12,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.65
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Essaim du Quai 13",
+          "desc": "Coups spectraux de la Clé-Lame accompagnés de nuées de papillons de verre.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Écho des 312 Noms",
+          "desc": "Libère un tourbillon de papillons qui figent les ennemis et résonnent avec toute autre Discipline.",
+          "mult": 2.4,
+          "cooldown": 5.5
+        },
+        "ultimate": {
+          "name": "Aube de 1924",
+          "desc": "Réécrit localement l'Heure Blanche : neige ascendante dorée, régénération d'équipe et déflagration kintsugi massive.",
+          "mult": 5.5,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Première Rémanence",
+          "desc": "Déclencher une Réaction avec Écho Pur restaure 8 pts d'Énergie d'Ultime à toute l'équipe."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Écho des 312 Noms",
+          "desc": "Augmente les dégâts de Écho des 312 Noms de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Écho des 312 Noms +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Aube de 1924 +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Orphée-Zéro",
+          "desc": "Lors de l'activation de Aube de 1924, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 22,
+      "id": "iris",
+      "slug": "22_iris_valmont",
+      "name": "Iris Valmont",
+      "title": "L'Écho de la Petite Sœur",
+      "age": "14 ans (figée depuis 2022)",
+      "faction": "egares",
+      "faction_name": "Les Égarés & Rémanences Éveillées",
+      "discipline": "echo_pur",
+      "rarity": "SSR",
+      "role": "Support",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "Le cœur brisé de toute l'histoire — l'enfant sacrifiée pour sauver une ville, qui refuse d'oublier sa grande sœur.",
+      "weapon": "Rubans de verre bleu céleste & Boîte à Musique flottante de l'Étoile Polaire.",
+      "quote": "Grande sœur… quand les horloges s'arrêtent, j'ai encore un peu peur du noir. Mais si tu tends l'oreille jusqu'au dernier quai, tu verras que je n'ai jamais lâché ton ruban.",
+      "psychology": "Tendre, lumineuse mais habitée par une mélancolie déchirante, Iris a gardé la spontanéité d'une adolescente de quatorze ans tout en portant le poids d'une solitude de quatre années dans le silence du Quai 13. Elle ne nourrit aucune rancœur envers Cassien — elle a accepté son sacrifice parce qu'on lui avait promis que Séraphine vivrait heureuse. Sa seule peur est d'oublier le son du rire de Séraphine avant qu'elle ne revienne.",
+      "history": "Enfant dotée dès sa naissance d'une résonance mnésique exceptionnelle, Iris fut attirée en 2022 par l'anomalie béante du Quai 13 lors d'une visite d'inspection. Lorsque le sceau menaça d'exploser, Iris comprit que sa propre résonance pouvait servir de bouchon vivant. Elle supplia **Cassien Vane** de ne rien dire à Séraphine et d'effacer la douleur de sa sœur pour qu'elle continue à vivre. Depuis quatre ans, elle chante seule sur le quai fantôme, protégée par Orphée-Zéro.",
+      "secret": "La boîte à musique qu'Iris serre contre elle ne joue plus de mélodie mécanique : c'est son propre battement de cœur mnésique qui produit la musique. Le fragment retrouvé par Noémi au début de l'histoire était volontairement laissé par Iris sur les rails — car à force d'attendre, la petite fille avait enfin craqué et espérait que sa sœur se souvienne d'elle une dernière fois.",
+      "powers_lore": "**Berceuse du Verre Calme** : Sa musique ralentit toute violence et fait éclore des rubans d'azur lumineux qui apaisent même les pires Dissonances. Coût : chaque note fragilise un peu plus sa forme translucide.",
+      "palette": [
+        "#1E325C",
+        "#F7FAFF",
+        "#7CC6FE",
+        "#D6E2F5",
+        "#D6D8EE",
+        "#7EC4FA"
+      ],
+      "expressions": [
+        {
+          "label": "ATTENTE SOLITAIRE",
+          "detail": "grand regard perdu dans le noir"
+        },
+        {
+          "label": "ESPOIR D'ENFANT",
+          "detail": "petit sourire tremblant en voyant sa sœur"
+        },
+        {
+          "label": "ADIEU SEREIN",
+          "detail": "yeux doux apaisés"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/22_iris_valmont_hd.png",
+        "portrait_0": "res://assets/portraits/22_iris_valmont_expr_0.png",
+        "portrait_1": "res://assets/portraits/22_iris_valmont_expr_1.png",
+        "portrait_2": "res://assets/portraits/22_iris_valmont_expr_2.png",
+        "avatar": "res://assets/portraits/22_iris_valmont_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/22_iris_valmont_sheet.png"
+      },
+      "stats": {
+        "hp": 1160,
+        "atk": 144,
+        "def": 96,
+        "spd": 1.08,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Rubans d'Azur",
+          "desc": "Vagues lumineuses douces projetées par ses rubans et notes cristallines.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Mélodie de la Boîte à Musique",
+          "desc": "Joue la berceuse oubliée, soignant continuellement l'équipe et augmentant l'ATQ de 22%.",
+          "mult": 1.7,
+          "cooldown": 6.5
+        },
+        "ultimate": {
+          "name": "Dernier Quai Lumineux",
+          "desc": "Ouvre une mer d'étoiles inversées qui réinitialise tous les cooldowns de Compétence alliés.",
+          "mult": 4.1,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Lien du Ruban",
+          "desc": "Si Séraphine Valmont est dans l'équipe, les deux sœurs gagnent +25% Soins et +20% Dégâts."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Mélodie de la Boîte à Musique",
+          "desc": "Augmente les dégâts de Mélodie de la Boîte à Musique de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Mélodie de la Boîte à Musique +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Dernier Quai Lumineux +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Iris",
+          "desc": "Lors de l'activation de Dernier Quai Lumineux, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 23,
+      "id": "dante",
+      "slug": "23_dante_ferraro",
+      "name": "Dante « Le Passeur » Ferraro",
+      "title": "Le Gardien du Tramway Fantôme",
+      "age": "41 ans",
+      "faction": "egares",
+      "faction_name": "Les Égarés & Rémanences Éveillées",
+      "discipline": "echo_pur",
+      "rarity": "R",
+      "role": "Vanguard",
+      "range": "melee",
+      "starter": false,
+      "narrative_role": "Le témoin stoïque des deux rives — le conducteur solitaire qui fait rouler les âmes perdues à travers la ville figée.",
+      "weapon": "Lanterne de Signalisation Ferroviaire & lourde Clé de Rail en bronze patiné.",
+      "quote": "Ici, personne ne paie son ticket en pièces d'or. Tu laisses un regret sur le marchepied, tu t'assois près de la vitre, et je t'emmène là où le temps ne cogne plus à ta porte.",
+      "psychology": "Taiseux, chaleureux sans effusion inutile, doté d'une sagesse terrienne qui contraste avec les délires aristocratiques ou académiques des factions, Dante Ferraro est le rocher inébranlable de la Treizième Heure. Il ne choisit aucun camp politique, mais ne refuse jamais un passage à un fugitif blessé, à un enfant perdu ou à une Rémanence pacifique. Sa voix rauque de fumeur d'espresso et de vieux cuir rassure instantanément ceux qui montent à bord de son tramway.",
+      "history": "Ancien conducteur de tramway nocturne des transports municipaux, Dante hérita malgré lui du service de la ligne 13 lorsque son vieux mentor disparut en 2010 en lui confiant la lourde clé de bronze. Durant seize ans, Dante a vu défiler toutes les tragédies secrètes de Val-d'Orphée depuis sa cabine vitrée, devenant le gardien officieux du passage entre les quartiers.",
+      "secret": "Dante n'est plus tout à fait diurne : lors de son troisième hiver sur la ligne 13, il a volontairement laissé un morceau de sa propre mortalité dans le moteur du tramway pour empêcher l'épave de dérailler avec trente Échos d'enfants à bord. S'il quitte Val-d'Orphée ou détruit sa lanterne, il vieillira de seize ans en une seule nuit.",
+      "powers_lore": "**Aiguillage Fantôme** : Sa Clé de Rail invoque des segments de rails lumineux dans les airs ou le long des façades, et sa Lanterne arrête net toute charge ennemie sous un feu rouge absolu. Coût : incapacité à dormir plus de deux heures par nuit.",
+      "palette": [
+        "#1B2A42",
+        "#8C6843",
+        "#D98A3C",
+        "#19191E",
+        "#3A3535",
+        "#A36B35"
+      ],
+      "expressions": [
+        {
+          "label": "CALME TERRIEN",
+          "detail": "regard franc et posé"
+        },
+        {
+          "label": "BIENVEILLANCE RUDE",
+          "detail": "sourire discret sous la barbe"
+        },
+        {
+          "label": "REFUS ABSOLU",
+          "detail": "visage de marbre inébranlable"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/23_dante_ferraro_hd.png",
+        "portrait_0": "res://assets/portraits/23_dante_ferraro_expr_0.png",
+        "portrait_1": "res://assets/portraits/23_dante_ferraro_expr_1.png",
+        "portrait_2": "res://assets/portraits/23_dante_ferraro_expr_2.png",
+        "avatar": "res://assets/portraits/23_dante_ferraro_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/23_dante_ferraro_sheet.png"
+      },
+      "stats": {
+        "hp": 1490,
+        "atk": 120,
+        "def": 128,
+        "spd": 0.96,
+        "crit_rate": 0.06,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.14,
+      "kit": {
+        "combo": {
+          "name": "Clé de Rail",
+          "desc": "Coups solides de clé ferroviaire en bronze mêlés à des flammes de lanterne ocre.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Signal d'Arrêt",
+          "desc": "Plante la lanterne au sol pour provoquer les ennemis loin des Diurnes figés.",
+          "mult": 1.75,
+          "cooldown": 6.0
+        },
+        "ultimate": {
+          "name": "Passage de la Ligne 13",
+          "desc": "Fait traverser un tramway fantôme en ligne droite, renversant et repoussant tous les ennemis.",
+          "mult": 3.9,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Gardien du Quai",
+          "desc": "Réduit les dégâts subis à l'arrêt ou en parade de 25%."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Signal d'Arrêt",
+          "desc": "Augmente les dégâts de Signal d'Arrêt de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Signal d'Arrêt +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Passage de la Ligne 13 +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Dante",
+          "desc": "Lors de l'activation de Passage de la Ligne 13, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    },
+    {
+      "num": 24,
+      "id": "veronica",
+      "slug": "24_veronica_kovacs",
+      "name": "Véronica « Nuit-Blanche » Kovács",
+      "title": "La Chasseuse de Factions",
+      "age": "30 ans",
+      "faction": "egares",
+      "faction_name": "Les Égarés & Rémanences Éveillées",
+      "discipline": "echo_pur",
+      "rarity": "SSR",
+      "role": "Striker",
+      "range": "ranged",
+      "starter": false,
+      "narrative_role": "Le électron libre impitoyable — chasseuse de primes occulte au passé brûlé, redoutée des quatre grandes factions.",
+      "weapon": "Fusil-Baïonnette gravé « Requiem » tirant des balles d'argent mnésique perforantes.",
+      "quote": "Moi, je ne crois ni aux grands livres, ni aux larmes en bouteille, ni aux pendules savantes. Je crois au contrat signé, à la poudre sèche, et à l'idée que certains noms méritent d'être rayés avant l'aube.",
+      "psychology": "Mordante, glaciale sur un contrat, d'un professionnalisme absolu mais animée par une rage sourde contre les puissants qui jouent avec la mémoire des petits, Véronica est une survivante magnifique et dangereuse. Elle déteste les discours moralisateurs autant que les sadiques comme Julien Delacroix. On peut la craindre pour son manque de scrupules lorsqu'elle chasse sa cible — puis s'attacher profondément à son code strict : jamais d'enfants, jamais de Diurnes, et toujours un dernier mot accordé à celui qui tombe droit.",
+      "history": "Ancienne tireuse d'élite engagée brièvement comme auxiliaire par la branche dure de l'Ordre, Véronica vit son jeune frère — un simple coursier éveillé — arrêté et entièrement effacé par **Isolde de Keren** en 2021 pour avoir involontairement transporté un pli compromettant. Brisée par le regard vide de son frère devenu Statut de Verre, Véronica vola le prototype *Requiem*, déserta et se bâtit une réputation légendaire de chasseuse indépendante dans les ombres de Val-d'Orphée.",
+      "secret": "Tous les cachets exorbitants que Véronica réclame aux factions rivales financent secrètement les soins privés à long terme de son frère endormi dans une clinique côtière loin de la Cour — et elle garde dans la crosse de *Requiem* une seule balle d'argent gravée du nom d'**Isolde de Keren**.",
+      "powers_lore": "**Balle de Silence** : Chaque projectile tiré par *Requiem* est gravé d'un micro-souvenir d'adrénaline qui traverse les boucliers mnésiques et coupe net le fil d'argent de la cible. Coût : perte progressive de la perception des couleurs chaudes (elle voit presque le monde en nuances de turquoise, noir et argent).",
+      "palette": [
+        "#13151B",
+        "#1D6B73",
+        "#D8E0EB",
+        "#2C282B",
+        "#151820",
+        "#35C2C9"
+      ],
+      "expressions": [
+        {
+          "label": "DÉSILLUSION FROIDE",
+          "detail": "regard turquoise las et lucide"
+        },
+        {
+          "label": "DOULEUR ENFOUIE",
+          "detail": "mâchoire serrée devant la photo"
+        },
+        {
+          "label": "VISEUR MORTEL",
+          "detail": "demi-sourire glacial avant le tir"
+        }
+      ],
+      "assets": {
+        "hd": "res://assets/hd/24_veronica_kovacs_hd.png",
+        "portrait_0": "res://assets/portraits/24_veronica_kovacs_expr_0.png",
+        "portrait_1": "res://assets/portraits/24_veronica_kovacs_expr_1.png",
+        "portrait_2": "res://assets/portraits/24_veronica_kovacs_expr_2.png",
+        "avatar": "res://assets/portraits/24_veronica_kovacs_avatar.png",
+        "spritesheet": "res://assets/pixel/characters/24_veronica_kovacs_sheet.png"
+      },
+      "stats": {
+        "hp": 1080,
+        "atk": 170,
+        "def": 82,
+        "spd": 1.14,
+        "crit_rate": 0.08,
+        "crit_dmg": 1.5
+      },
+      "awakening_bonus_per_rank": 0.08,
+      "kit": {
+        "combo": {
+          "name": "Requiem — Salve & Baïonnette",
+          "desc": "Tirs perforants longue portée suivis d'un coup de baïonnette au corps-à-corps.",
+          "multipliers": [
+            0.85,
+            1.0,
+            1.45
+          ]
+        },
+        "skill": {
+          "name": "Balle d'Argent",
+          "desc": "Tir chargé qui traverse toutes les armures et interrompt instantanément l'attaque chargée d'un boss.",
+          "mult": 2.45,
+          "cooldown": 5.5
+        },
+        "ultimate": {
+          "name": "Contrat Rayé",
+          "desc": "Passe en mode viseur tactique et tire trois balles mnésiques à 100% de taux critique.",
+          "mult": 5.05,
+          "cost": 100
+        },
+        "passive": {
+          "name": "Chasseuse de Factions",
+          "desc": "+30% dégâts sur cible unique isolée ou boss."
+        }
+      },
+      "constellations": [
+        {
+          "level": 1,
+          "name": "Éclat I — Balle d'Argent",
+          "desc": "Augmente les dégâts de Balle d'Argent de 20% et réduit son temps de recharge de 15%."
+        },
+        {
+          "level": 2,
+          "name": "Éclat II — Fil d'Argent Scellé",
+          "desc": "L'Esquive et la Parade Parfaites confèrent +15% ATQ et +10 Énergie d'Ultime."
+        },
+        {
+          "level": 3,
+          "name": "Éclat III — Maîtrise de Relique",
+          "desc": "Niveau de Balle d'Argent +3. Les attaques normales gagnent +12% de portée et d'impact."
+        },
+        {
+          "level": 4,
+          "name": "Éclat IV — Mémoire Inaltérable",
+          "desc": "Réduit de 35% la pénalité de Contrecoup et augmente la synergie des Réactions Mnésiques de 25%."
+        },
+        {
+          "level": 5,
+          "name": "Éclat V — Sceau Souverain",
+          "desc": "Niveau de Contrat Rayé +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+        },
+        {
+          "level": 6,
+          "name": "Éclat VI — Éveil Absolu de Véronica",
+          "desc": "Lors de l'activation de Contrat Rayé, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+        }
+      ]
+    }
+  ]
+}

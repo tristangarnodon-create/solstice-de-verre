@@ -1,0 +1,154 @@
+{
+  "districts": [
+    {
+      "id": "grande_verriere",
+      "name": "La Grande Verrière & l'Archivum",
+      "act": 1,
+      "key_place": "La Nef des Reliures",
+      "theme_music": "district_verriere",
+      "palette": [
+        "#1D2640",
+        "#3E517A",
+        "#C9AE74",
+        "#E2E8F5"
+      ],
+      "desc": "Ancienne gare botanique au dôme d'opale abritant sept niveaux de grimoires sans mots.",
+      "enemies": [
+        "echo_errant",
+        "dissonance_mineure",
+        "censeur_renegat"
+      ],
+      "boss_id": "cassien_vane",
+      "secrets": [
+        "Registre de 1924",
+        "Ruban d'Écolière",
+        "Page Arrachée n°12"
+      ]
+    },
+    {
+      "id": "pont_brise",
+      "name": "Pont-Brisé (La Cité Basse)",
+      "act": 1,
+      "key_place": "Hospice de la Lanternerie",
+      "theme_music": "district_pont_brise",
+      "palette": [
+        "#2E3744",
+        "#4A352C",
+        "#A63429",
+        "#DDD4C3"
+      ],
+      "desc": "Viaduc effondré en 1978, refuge populaire et bastion clandestin des Éphémères.",
+      "enemies": [
+        "dissonance_mineure",
+        "mercenaire_cour",
+        "echo_errant"
+      ],
+      "boss_id": "dissonance_quai",
+      "secrets": [
+        "Carnet de Kaelen",
+        "Boîte de Fraises Séchées",
+        "Ordonnance de Darius"
+      ]
+    },
+    {
+      "id": "quartier_ivoire",
+      "name": "Le Quartier d'Ivoire",
+      "act": 2,
+      "key_place": "Le Pavillon Valserose",
+      "theme_music": "district_ivoire",
+      "palette": [
+        "#4A1434",
+        "#151218",
+        "#DFC48C",
+        "#F5EFE8"
+      ],
+      "desc": "Demeures néo-haussmanniennes sur les falaises où l'élite achète des souvenirs purs.",
+      "enemies": [
+        "mercenaire_cour",
+        "automate_sentinelle",
+        "dissonance_noble"
+      ],
+      "boss_id": "julien_delacroix",
+      "secrets": [
+        "Flacon de Poussière d'Or",
+        "Portrait de Raphaël",
+        "Croquis Caché de Céleste"
+      ]
+    },
+    {
+      "id": "quais_brume",
+      "name": "Les Quais de Brume",
+      "act": 2,
+      "key_place": "L'Entrepôt 9-B",
+      "theme_music": "district_quais",
+      "palette": [
+        "#0F1014",
+        "#2A2D36",
+        "#5A2B6E",
+        "#9BA3B0"
+      ],
+      "desc": "Docks noyés de brouillard salin où les cloches de cargos fantômes sonnent à midi.",
+      "enemies": [
+        "mercenaire_cour",
+        "dissonance_mineure",
+        "dissonance_noble"
+      ],
+      "boss_id": "viktorien_orlov",
+      "secrets": [
+        "Dossier Médical Orlov",
+        "Chapelet Fêlé",
+        "Manifeste du Cargo 9-B"
+      ]
+    },
+    {
+      "id": "basse_horloge",
+      "name": "Basse-Horloge",
+      "act": 3,
+      "key_place": "Observatoire du Méridien Zéro",
+      "theme_music": "district_horloge",
+      "palette": [
+        "#0D1521",
+        "#22487A",
+        "#D4AE5E",
+        "#5CE1E6"
+      ],
+      "desc": "Dédale de tours horlogères sentant l'ozone et le laiton chaud, cœur du Conclave.",
+      "enemies": [
+        "automate_sentinelle",
+        "censeur_renegat",
+        "dissonance_noble"
+      ],
+      "boss_id": "hadrien_rostand",
+      "secrets": [
+        "Plans d'Alba-09",
+        "Bille Ambrée de Yuna",
+        "Équation de la 63e Minute"
+      ]
+    },
+    {
+      "id": "quai_13",
+      "name": "Le Quai 13 (La Faille Originelle)",
+      "act": 4,
+      "key_place": "Terminus du Tramway Fantôme",
+      "theme_music": "district_quai13",
+      "palette": [
+        "#0B111C",
+        "#1E325C",
+        "#7CC6FE",
+        "#DEC078"
+      ],
+      "desc": "Zone condamnée depuis 1924 où l'eau reflète un ciel étoilé inversé.",
+      "enemies": [
+        "dissonance_noble",
+        "automate_sentinelle",
+        "echo_errant"
+      ],
+      "boss_id": "eclipse_de_verre",
+      "secrets": [
+        "Ticket du Tramway 1924",
+        "Clé Originelle",
+        "Dernière Note de la Berceuse"
+      ]
+    }
+  ]
+}

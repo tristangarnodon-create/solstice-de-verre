@@ -1,0 +1,338 @@
+{
+  "rates": {
+    "UR": 0.002,
+    "SSR": 0.018,
+    "SR": 0.1,
+    "R": 0.88
+  },
+  "pity": {
+    "ssr_soft": 65,
+    "ssr_hard": 80,
+    "sr_hard": 10,
+    "spark_threshold": 250,
+    "cost_single": 160,
+    "cost_ten": 1600
+  },
+  "banners": [
+    {
+      "id": "permanent_val_dorphee",
+      "name": "Écho de Val-d'Orphée (Permanente)",
+      "subtitle": "Toutes les âmes liées à la Treizième Heure.",
+      "unlock_act": 1,
+      "featured_ur": [
+        "orphee",
+        "cassien",
+        "aurelia",
+        "alaric"
+      ],
+      "featured_ssr": [
+        "seraphine",
+        "kaelen",
+        "viktorien",
+        "alba",
+        "iris",
+        "veronica"
+      ],
+      "pool": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi",
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis",
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie",
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna",
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "rate_up_ids": [],
+      "spark_choices": [
+        "seraphine",
+        "cassien",
+        "kaelen",
+        "aurelia",
+        "viktorien",
+        "alaric",
+        "alba",
+        "orphee",
+        "iris",
+        "veronica"
+      ],
+      "accent_color": "#C9AE74"
+    },
+    {
+      "id": "faction_archivistes",
+      "name": "Bannière I — Les Reliures du Silence",
+      "subtitle": "Rate-Up : Ordre des Archivistes (Cassien Vane UR, Séraphine SSR).",
+      "unlock_act": 1,
+      "featured_ur": [
+        "cassien"
+      ],
+      "featured_ssr": [
+        "seraphine"
+      ],
+      "pool": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi",
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis",
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie",
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna",
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "rate_up_ids": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi"
+      ],
+      "spark_choices": [
+        "cassien",
+        "seraphine",
+        "eliott",
+        "isolde"
+      ],
+      "accent_color": "#A6C0F0"
+    },
+    {
+      "id": "faction_ephemeres",
+      "name": "Bannière II — Braises de Pont-Brisé",
+      "subtitle": "Rate-Up : Les Éphémères (Kaelen Moreau SSR, Lyra, Darius).",
+      "unlock_act": 1,
+      "featured_ur": [
+        "orphee"
+      ],
+      "featured_ssr": [
+        "kaelen"
+      ],
+      "pool": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi",
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis",
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie",
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna",
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "rate_up_ids": [
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis"
+      ],
+      "spark_choices": [
+        "orphee",
+        "kaelen",
+        "lyra",
+        "darius"
+      ],
+      "accent_color": "#D94A38"
+    },
+    {
+      "id": "faction_cour",
+      "name": "Bannière III — Enchères de Valserose",
+      "subtitle": "Rate-Up : La Cour de l'Éclipse (Aurélia UR, Viktorien SSR).",
+      "unlock_act": 2,
+      "featured_ur": [
+        "aurelia"
+      ],
+      "featured_ssr": [
+        "viktorien"
+      ],
+      "pool": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi",
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis",
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie",
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna",
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "rate_up_ids": [
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie"
+      ],
+      "spark_choices": [
+        "aurelia",
+        "viktorien",
+        "julien",
+        "celeste"
+      ],
+      "accent_color": "#D49AD6"
+    },
+    {
+      "id": "faction_horlogers",
+      "name": "Bannière IV — Le Méridien Zéro",
+      "subtitle": "Rate-Up : Conclave des Horlogers (Alaric UR, Alba SSR).",
+      "unlock_act": 3,
+      "featured_ur": [
+        "alaric"
+      ],
+      "featured_ssr": [
+        "alba"
+      ],
+      "pool": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi",
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis",
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie",
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna",
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "rate_up_ids": [
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna"
+      ],
+      "spark_choices": [
+        "alaric",
+        "alba",
+        "eleonore",
+        "hadrien"
+      ],
+      "accent_color": "#5CE1E6"
+    },
+    {
+      "id": "faction_egares",
+      "name": "Bannière V — Ligne 13 & Rémanences",
+      "subtitle": "Rate-Up : Les Égarés (Orphée-Zéro UR, Iris & Véronica SSR).",
+      "unlock_act": 4,
+      "featured_ur": [
+        "orphee"
+      ],
+      "featured_ssr": [
+        "iris",
+        "veronica"
+      ],
+      "pool": [
+        "seraphine",
+        "cassien",
+        "eliott",
+        "isolde",
+        "noemi",
+        "kaelen",
+        "lyra",
+        "darius",
+        "soren",
+        "maelis",
+        "aurelia",
+        "julien",
+        "viktorien",
+        "celeste",
+        "malachie",
+        "alaric",
+        "eleonore",
+        "alba",
+        "hadrien",
+        "yuna",
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "rate_up_ids": [
+        "orphee",
+        "iris",
+        "dante",
+        "veronica"
+      ],
+      "spark_choices": [
+        "orphee",
+        "iris",
+        "veronica",
+        "dante"
+      ],
+      "accent_color": "#7CC6FE"
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "relics": [
+    {
+      "id": "relic_seraphine",
+      "owner_id": "seraphine",
+      "name": "Rapière-aiguille Fil d'Orphée & écheveaux de fils d'argent mnésiques.",
+      "faction": "archivistes",
+      "rarity": "SSR",
+      "base_atk": 38,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Séraphine Valmont) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_cassien",
+      "owner_id": "cassien",
+      "name": "Sceptre-Sablier d'ébène, laiton noirci et sable de mémoire doré.",
+      "faction": "archivistes",
+      "rarity": "UR",
+      "base_atk": 45,
+      "atk_per_level": 8,
+      "passive_desc": "Affinité Signature (Maître Cassien Vane) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_eliott",
+      "owner_id": "eliott",
+      "name": "Archet-Lame Nocturne IV & avant-bras prosthétiques articulés en porcelaine blanche et laiton.",
+      "faction": "archivistes",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Eliott Kestrel) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_isolde",
+      "owner_id": "isolde",
+      "name": "Les Ciseaux du Censeur (grandes lames jumelles démontables en épées courtes).",
+      "faction": "archivistes",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Isolde de Keren) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_noemi",
+      "owner_id": "noemi",
+      "name": "Lanterne-Encensoir d'Opaline suspendue à une crosse recourbée.",
+      "faction": "archivistes",
+      "rarity": "R",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Noémi Soler) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_kaelen",
+      "owner_id": "kaelen",
+      "name": "La Faux-Pendule brisée (longue arme d'hast forgée à partir d'une grande aiguille d'horloge et de fer noirci).",
+      "faction": "ephemeres",
+      "rarity": "SSR",
+      "base_atk": 38,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Kaelen « Cendre » Moreau) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_lyra",
+      "owner_id": "lyra",
+      "name": "Éventails-Dagues Chrysanthèmes de Braise & rubans de soie incandescente.",
+      "faction": "ephemeres",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Lyra Takahashi) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_darius",
+      "owner_id": "darius",
+      "name": "Gantelets-Scalpels chirurgicaux & harnais de fioles mnésiques luminescentes.",
+      "faction": "ephemeres",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Darius Vance) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_soren",
+      "owner_id": "soren",
+      "name": "Égide-Miroir fracturée (grand bouclier hexagonal en verre trempé cerclé de fer qui reflète les attaques).",
+      "faction": "ephemeres",
+      "rarity": "R",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Soren Lind) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_maelis",
+      "owner_id": "maelis",
+      "name": "Harpe-Arc de Fil d'Or (instrument hybrique pouvant être joué comme une harpe ou bandé comme un arc de lumière).",
+      "faction": "ephemeres",
+      "rarity": "R",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Maelis Lind) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_aurelia",
+      "owner_id": "aurelia",
+      "name": "Ombrelle-Rapière Valserose (dentelle noire blindée cachant une lame fine sertie de rubis mnésiques).",
+      "faction": "cour",
+      "rarity": "UR",
+      "base_atk": 45,
+      "atk_per_level": 8,
+      "passive_desc": "Affinité Signature (Lady Aurélia de Montclair) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_julien",
+      "owner_id": "julien",
+      "name": "Jeu de Cartes-Lames de Verre Doré gravées de valeurs mnésiques.",
+      "faction": "cour",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Julien « Le Souriant » Delacroix) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_viktorien",
+      "owner_id": "viktorien",
+      "name": "Espadon d'Obsidienne Glas (lame monumentale de verre volcanique noir traversée de veines d'or).",
+      "faction": "cour",
+      "rarity": "SSR",
+      "base_atk": 38,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Viktorien Orlov) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_celeste",
+      "owner_id": "celeste",
+      "name": "Rubans de chaînes d'or & pointes de danseuse armées ; cicatrice de kintsugi doré sur la joue droite.",
+      "faction": "cour",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Céleste Vasseur) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_malachie",
+      "owner_id": "malachie",
+      "name": "Encensoir-Fléau en argent noirci & chapelet de perles de verre mnésique.",
+      "faction": "cour",
+      "rarity": "R",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Père Malachie Vernet) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_alaric",
+      "owner_id": "alaric",
+      "name": "Astrolabe Sphérique du Méridien flottant en laiton doré & bandeau de soie scellé sur les yeux.",
+      "faction": "horlogers",
+      "rarity": "UR",
+      "base_atk": 45,
+      "atk_per_level": 8,
+      "passive_desc": "Affinité Signature (Professeur Alaric Lindholm) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_eleonore",
+      "owner_id": "eleonore",
+      "name": "Compas-Épée télescopique & gantelet projecteur de cadrans lumineux cyan.",
+      "faction": "horlogers",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Éléonore « Néo » Chen) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_alba",
+      "owner_id": "alba",
+      "name": "Lame-Diapason cristalline reliée directement à son cœur de verre apparent dans sa poitrine.",
+      "faction": "horlogers",
+      "rarity": "SSR",
+      "base_atk": 38,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Automaton-09 « Alba ») : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_hadrien",
+      "owner_id": "hadrien",
+      "name": "Aiguilles d'Horloge Jumelles (deux rapières asymétriques : Grande Aiguille & Petite Aiguille) & monocle mécanique de visée temporelle.",
+      "faction": "horlogers",
+      "rarity": "SR",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Hadrien Rostand) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_yuna",
+      "owner_id": "yuna",
+      "name": "Canne de Verrier Incandescente terminée par une sphère de verre mnésique en fusion.",
+      "faction": "horlogers",
+      "rarity": "R",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Yuna Mori) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_orphee",
+      "owner_id": "orphee",
+      "name": "Clé-Lame du Quai 13 & essaim de papillons de verre translucide.",
+      "faction": "egares",
+      "rarity": "UR",
+      "base_atk": 45,
+      "atk_per_level": 8,
+      "passive_desc": "Affinité Signature (Orphée-Zéro) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_iris",
+      "owner_id": "iris",
+      "name": "Rubans de verre bleu céleste & Boîte à Musique flottante de l'Étoile Polaire.",
+      "faction": "egares",
+      "rarity": "SSR",
+      "base_atk": 38,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Iris Valmont) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_dante",
+      "owner_id": "dante",
+      "name": "Lanterne de Signalisation Ferroviaire & lourde Clé de Rail en bronze patiné.",
+      "faction": "egares",
+      "rarity": "R",
+      "base_atk": 30,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Dante « Le Passeur » Ferraro) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    },
+    {
+      "id": "relic_veronica",
+      "owner_id": "veronica",
+      "name": "Fusil-Baïonnette gravé « Requiem » tirant des balles d'argent mnésique perforantes.",
+      "faction": "egares",
+      "rarity": "SSR",
+      "base_atk": 38,
+      "atk_per_level": 6,
+      "passive_desc": "Affinité Signature (Véronica « Nuit-Blanche » Kovács) : +15% dégâts de Compétence & Ultime (+3% par palier de raffinement)."
+    }
+  ],
+  "memory_sets": [
+    {
+      "id": "set_fil_argent",
+      "name": "Écheveau du Silence",
+      "bonus_2p": "+18% ATQ",
+      "bonus_4p": "Les Réactions de Reliure réduisent la DÉF ennemie de 20% pendant 6s.",
+      "color": "#C8D4E6"
+    },
+    {
+      "id": "set_cendre_aube",
+      "name": "Cendres de Pont-Brisé",
+      "bonus_2p": "+12% Taux Critique",
+      "bonus_4p": "Sous Combustion Propre, +35% Dégâts Critiques.",
+      "color": "#D94A38"
+    },
+    {
+      "id": "set_valserose",
+      "name": "Cristal de Valserose",
+      "bonus_2p": "+20% Dégâts de Compétence",
+      "bonus_4p": "Déclencher une Transmutation restaure 6 Énergie d'Ultime.",
+      "color": "#DFC48C"
+    },
+    {
+      "id": "set_meridien",
+      "name": "Engrenages du Méridien",
+      "bonus_2p": "+20% Recharge d'Énergie",
+      "bonus_4p": "L'Esquive Parfaite octroie +25% Vitesse d'attaque pendant 6s.",
+      "color": "#5CE1E6"
+    },
+    {
+      "id": "set_quai_13",
+      "name": "Papillons de 1924",
+      "bonus_2p": "+25% Dégâts d'Ultime",
+      "bonus_4p": "Après un Ultime, l'allié suivant gagne +30% ATQ pour 8s.",
+      "color": "#7CC6FE"
+    },
+    {
+      "id": "set_porcelaine",
+      "name": "Porcelaine & Kintsugi",
+      "bonus_2p": "+24% DÉF & +15% PV",
+      "bonus_4p": "Les parades parfaites libèrent une onde dorée infligeant 180% DÉF.",
+      "color": "#F5EFE8"
+    },
+    {
+      "id": "set_lanterne",
+      "name": "Lueur d'Opaline",
+      "bonus_2p": "+22% Efficacité des Soins & Boucliers",
+      "bonus_4p": "Soigner un allié augmente son ATQ de 16% pendant 8s.",
+      "color": "#E6A445"
+    },
+    {
+      "id": "set_poussiere_or",
+      "name": "Souvenir Pétri d'Or",
+      "bonus_2p": "+15% Dégâts de Réaction",
+      "bonus_4p": "Toutes les 10s, la prochaine attaque déclenche une réplique mnésique (140% ATQ).",
+      "color": "#C9AE74"
+    }
+  ],
+  "slots": [
+    "Fragment",
+    "Sceau",
+    "Pendule",
+    "Écho"
+  ]
+}
