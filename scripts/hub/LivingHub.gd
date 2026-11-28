@@ -21,6 +21,8 @@ signal start_affinity_dialogue(char_id: String)
 @onready var tram_sprite: Sprite2D = $WorldViewport/SubViewport/HubWorld/Tram
 @onready var npcs_root: Node2D = $WorldViewport/SubViewport/HubWorld/NPCs
 @onready var player_lead: Sprite2D = $WorldViewport/SubViewport/HubWorld/PlayerLead
+@onready var ambient_fx: Node2D = $WorldViewport/SubViewport/HubWorld/AmbientFX
+@onready var atmo_overlay: ColorRect = $AtmosphereOverlay
 @onready var currency_lbl: Label = $UI/TopBar/CurrencyLbl
 @onready var btn_shop: Button = $UI/TopBar/BtnShop
 @onready var btn_missions: Button = $UI/TopBar/BtnMissions
@@ -35,11 +37,13 @@ signal start_affinity_dialogue(char_id: String)
 var _npc_agents: Array = []
 var _duo_timer: float = 4.0
 var _lead_anim_t: float = 0.0
+var _ambient_t: float = 0.0
 var _nearest_npc_id: String = ""
 
 
 func _ready() -> void:
 	shop_panel.visible = false
+	ambient_fx.draw.connect(_draw_ambient_fx)
 	ProgressionManager.state_changed.connect(refresh)
 	ProgressionManager.currency_changed.connect(_update_currencies)
 	time_btn.pressed.connect(_toggle_time)
@@ -97,6 +101,10 @@ func _open_shop() -> void:
 func refresh() -> void:
 	_update_currencies()
 	var white := bool(ProgressionManager.state.get("is_white_hour", true))
+	var amat := atmo_overlay.material as ShaderMaterial if atmo_overlay else null
+	if amat:
+		amat.set_shader_parameter("white_hour", 1.0 if white else 0.0)
+		amat.set_shader_parameter("eco_mode", 1.0 if SaveManager.settings.get("quality_mode", "high") == "eco" else 0.0)
 	time_btn.text = "Heure Blanche (03h59)" if white else "Monde Diurne (Jour)"
 	AudioManager.play_music("theme_hub_white" if white else "theme_hub_day")
 	var map_path := "res://assets/pixel/maps/hub_refuge_%s.png" % ("white" if white else "day")
@@ -231,6 +239,11 @@ func _toggle_time() -> void:
 
 func _process(delta: float) -> void:
 	var white := bool(ProgressionManager.state.get("is_white_hour", true))
+	_ambient_t += delta
+	if tram_sprite and tram_sprite.visible:
+		tram_sprite.position.y = 165.0 + sin(_ambient_t * 1.8) * 2.5
+	if ambient_fx:
+		ambient_fx.queue_redraw()
 
 	# Déplacement du leader dans le Refuge
 	var move_v := InputManager.get_move_vector() if not shop_panel.visible else Vector2.ZERO
@@ -284,3 +297,32 @@ func _process(delta: float) -> void:
 				if ProgressionManager.is_char_owned(duo["a"]) and ProgressionManager.is_char_owned(duo["b"]) and randf() < 0.45:
 					char_hint_lbl.text = "%s   |   %s" % [duo["lines"][0], duo["lines"][1]]
 					break
+
+
+func _draw_ambient_fx() -> void:
+	if ambient_fx == null:
+		return
+	var white := bool(ProgressionManager.state.get("is_white_hour", true))
+	var pulse := 0.5 + 0.5 * sin(_ambient_t * 2.4)
+	# Halos chaleureux de lanternes
+	for lp in [Vector2(448, 168), Vector2(888, 168)]:
+		ambient_fx.draw_circle(lp, 44.0 + pulse * 8.0, Color(1.0, 0.78, 0.40, 0.10 + 0.04 * pulse))
+	# Faisceau du phare du Tramway Fantôme durant l'Heure Blanche
+	if white and tram_sprite and tram_sprite.visible:
+		var head := tram_sprite.position + Vector2(-114, 14)
+		var cone := PackedVector2Array([head, head + Vector2(-210, -34), head + Vector2(-210, 44)])
+		ambient_fx.draw_polygon(cone, PackedColorArray([Color(1.0, 0.90, 0.62, 0.14), Color(1.0, 0.90, 0.62, 0.0), Color(1.0, 0.90, 0.62, 0.0)]))
+	# Poussières mnésiques flottantes
+	for i in range(12):
+		var fi := float(i)
+		var mx := fmod(120.0 + fi * 97.0 + _ambient_t * (12.0 + float(i % 3) * 4.0), 1180.0) + 50.0
+		var my := 180.0 + sin(_ambient_t * 1.3 + fi * 1.7) * 55.0 + float((i % 4) * 70)
+		var ma := 0.25 + 0.22 * sin(_ambient_t * 2.5 + fi)
+		ambient_fx.draw_circle(Vector2(mx, my), 2.2, Color(0.75, 0.90, 1.0, ma) if white else Color(1.0, 0.92, 0.72, ma))
+	# Anneau doré sous l'allié interactif le plus proche
+	if _nearest_npc_id != "":
+		for ag in _npc_agents:
+			if str(ag["char_id"]) == _nearest_npc_id:
+				var n: Node2D = ag["node"]
+				ambient_fx.draw_arc(n.position + Vector2(0, 26), 28.0 + pulse * 4.0, 0.0, TAU, 32, Color(0.98, 0.85, 0.42, 0.75), 2.0, true)
+				break

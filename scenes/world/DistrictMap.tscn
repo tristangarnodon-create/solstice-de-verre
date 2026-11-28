@@ -1,8 +1,15 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/DistrictMap.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/combat/PlayerController.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="3"]
+[ext_resource type="Shader" path="res://shaders/white_hour_atmosphere.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
+shader = ExtResource("4")
+shader_parameter/white_hour = 1.0
+shader_parameter/mist_strength = 0.26
+shader_parameter/eco_mode = 0.0
 
 [node name="DistrictMap" type="Node2D"]
 script = ExtResource("1")
@@ -11,6 +18,8 @@ script = ExtResource("1")
 texture_filter = 1
 texture_repeat = 2
 scale = Vector2(2, 2)
+
+[node name="WorldFX" type="Node2D" parent="."]
 
 [node name="Walls" type="StaticBody2D" parent="."]
 
@@ -51,6 +60,13 @@ scale_amount_max = 3.5
 color = Color(0.75, 0.9, 1.0, 0.55)
 
 [node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="AtmosphereOverlay" type="ColorRect" parent="HUD"]
+material = SubResource("ShaderMaterial_atmo")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="TopBar" type="HBoxContainer" parent="HUD"]
 anchors_preset = 10

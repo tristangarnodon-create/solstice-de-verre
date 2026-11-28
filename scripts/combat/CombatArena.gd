@@ -36,7 +36,10 @@ signal combat_finished(victory: bool, stats: Dictionary)
 @onready var tut_banner: PanelContainer = $HUD/TutorialBanner
 @onready var tut_lbl: Label = $HUD/TutorialBanner/Label
 @onready var pause_panel: PanelContainer = $HUD/PausePanel
+@onready var atmo_overlay: ColorRect = $HUD/AtmosphereOverlay
 @onready var backlash_rect: ColorRect = $HUD/BacklashOverlay
+@onready var phase_banner: PanelContainer = $HUD/PhaseBanner
+@onready var phase_banner_lbl: Label = $HUD/PhaseBanner/Label
 @onready var cutin_panel: Control = $HUD/CutInOverlay
 @onready var cutin_tex: TextureRect = $HUD/CutInOverlay/Splash
 @onready var cutin_lbl: Label = $HUD/CutInOverlay/Title
@@ -63,6 +66,8 @@ var _team_cards: Array = []
 var _ult_fx_disc: String = ""
 var _ult_fx_timer: float = 0.0
 var _ult_fx_origin: Vector2 = Vector2.ZERO
+var _fx_rings: Array = []
+var _fx_sparks: Array = []
 
 var _enemy_scene := preload("res://scenes/combat/EnemyUnit.tscn")
 var _diurne_scene := preload("res://scenes/combat/FrozenDiurne.tscn")
@@ -75,6 +80,8 @@ func _ready() -> void:
 	pause_panel.visible = false
 	style_panel.visible = false
 	tut_banner.visible = false
+	if phase_banner:
+		phase_banner.visible = false
 	boss_hp_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
 	fx_root.draw.connect(_draw_ultimate_fx)
 
@@ -140,6 +147,10 @@ func start_encounter(cfg: Dictionary) -> void:
 	_refresh_tutorial_banner()
 
 	var dist_id: String = str(cfg.get("district", "pont_brise"))
+	var amat := atmo_overlay.material as ShaderMaterial if atmo_overlay else null
+	if amat:
+		amat.set_shader_parameter("white_hour", 1.0)
+		amat.set_shader_parameter("eco_mode", 1.0 if SaveManager.settings.get("quality_mode", "high") == "eco" else 0.0)
 	var map_path := "res://assets/pixel/maps/%s_white.png" % dist_id
 	if ResourceLoader.exists(map_path):
 		arena_bg.texture = load(map_path)
@@ -241,7 +252,7 @@ func _process(delta: float) -> void:
 
 	if _ult_fx_timer > 0.0:
 		_ult_fx_timer = maxf(0.0, _ult_fx_timer - delta)
-		fx_root.queue_redraw()
+	_tick_fx(delta)
 
 	if active_boss and is_instance_valid(active_boss):
 		boss_hp_bar.value = active_boss.hp
@@ -453,33 +464,86 @@ func _on_ultimate_cutin(char_data: Dictionary) -> void:
 
 
 func _on_reaction_triggered(rx: Dictionary, pos: Vector2) -> void:
-	_spawn_floating_text(0, true, pos + Vector2(0, -38), "★ " + rx.get("name", "Réaction"), Color(rx.get("color", "#FFFFFF")))
+	var rx_col := Color(rx.get("color", "#FFFFFF"))
+	_spawn_shockwave(pos, rx_col, 96.0, 0.42)
+	_spawn_sparks(pos, rx_col, 14)
+	_spawn_floating_text(0, true, pos + Vector2(0, -38), "★ " + rx.get("name", "Réaction"), rx_col)
 
 
 func _on_perfect_action(kind: String, pos: Vector2) -> void:
 	perfect_count += 1
-	_spawn_floating_text(0, true, pos + Vector2(0, -40), kind, Color("#F2E29B"))
+	var col := Color("#7CC6FE") if "Esquive" in kind else Color("#F2E29B")
+	_spawn_shockwave(pos, col, 86.0, 0.36)
+	_spawn_sparks(pos, col, 12)
+	_spawn_floating_text(0, true, pos + Vector2(0, -40), kind, col)
 
 
-func _on_boss_phase(new_phase: int, _boss_name: String) -> void:
+func _on_boss_phase(new_phase: int, boss_name: String) -> void:
 	if active_boss and is_instance_valid(active_boss):
 		_refresh_boss_phases(active_boss)
+		_spawn_shockwave(active_boss.global_position, Color("#FF4A5A"), 160.0, 0.55)
+		_spawn_sparks(active_boss.global_position, Color("#FFE27A"), 18)
 	_spawn_floating_text(0, true, Vector2(0, -85), "PHASE %d !" % new_phase, Color("#FF5C5C"))
-	_shake_amount = 7.0
+	_shake_amount = 8.5
+	if phase_banner and phase_banner_lbl:
+		phase_banner_lbl.text = "✦ PHASE %d — %s ✦" % [new_phase, boss_name]
+		phase_banner.visible = true
+		phase_banner.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(phase_banner, "modulate:a", 1.0, 0.16)
+		tw.tween_interval(1.35)
+		tw.tween_property(phase_banner, "modulate:a", 0.0, 0.25)
+		tw.tween_callback(func(): phase_banner.visible = false)
 
 
 func _spawn_floating_text(amount: int, is_crit: bool, pos: Vector2, custom_label: String, col: Color) -> void:
+	if amount > 0:
+		_spawn_sparks(pos + Vector2(0, 14), Color("#FFE066") if is_crit else Color(0.86, 0.92, 1.0), 8 if is_crit else 4)
 	var lbl := Label.new()
-	lbl.position = pos + Vector2(randf_range(-16, 16), -8)
+	lbl.position = pos + Vector2(randf_range(-16, 16), -10)
 	lbl.text = custom_label if custom_label != "" else ("%d!" % amount if is_crit else str(amount))
-	lbl.modulate = col if custom_label != "" else (Color("#FFE066") if is_crit else Color.WHITE)
-	lbl.scale = Vector2(1.25, 1.25) if is_crit else Vector2.ONE
+	var final_col := col if custom_label != "" else (Color("#FFE066") if is_crit else Color.WHITE)
+	lbl.add_theme_color_override("font_color", final_col)
+	lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.08, 0.96))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.add_theme_font_size_override("font_size", 22 if is_crit else 17)
+	lbl.scale = Vector2(1.45, 1.45) if is_crit else Vector2(1.1, 1.1)
 	fx_root.add_child(lbl)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(lbl, "position:y", lbl.position.y - 34.0, 0.65)
-	tw.tween_property(lbl, "modulate:a", 0.0, 0.65)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 38.0, 0.68).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.68)
 	tw.chain().tween_callback(lbl.queue_free)
+
+
+func _spawn_shockwave(pos: Vector2, col: Color, max_r: float, dur: float) -> void:
+	_fx_rings.append({"pos": pos, "col": col, "max_r": max_r, "t": 0.0, "dur": dur})
+
+
+func _spawn_sparks(pos: Vector2, col: Color, count: int) -> void:
+	for _i in range(count):
+		var ang := randf() * TAU
+		var spd := randf_range(75.0, 210.0)
+		_fx_sparks.append({"pos": pos, "vel": Vector2(cos(ang), sin(ang)) * spd, "col": col, "t": 0.0, "dur": randf_range(0.22, 0.42)})
+
+
+func _tick_fx(delta: float) -> void:
+	var need_draw := (_ult_fx_timer > 0.0) or (not _fx_rings.is_empty()) or (not _fx_sparks.is_empty())
+	for i in range(_fx_rings.size() - 1, -1, -1):
+		var r: Dictionary = _fx_rings[i]
+		r["t"] = float(r["t"]) + delta
+		if float(r["t"]) >= float(r["dur"]):
+			_fx_rings.remove_at(i)
+	for i in range(_fx_sparks.size() - 1, -1, -1):
+		var s: Dictionary = _fx_sparks[i]
+		s["t"] = float(s["t"]) + delta
+		s["pos"] = (s["pos"] as Vector2) + (s["vel"] as Vector2) * delta
+		s["vel"] = (s["vel"] as Vector2) * (1.0 - minf(0.9, delta * 4.5))
+		if float(s["t"]) >= float(s["dur"]):
+			_fx_sparks.remove_at(i)
+	if need_draw:
+		fx_root.queue_redraw()
 
 
 func _on_enemy_died(_unit: EnemyUnit) -> void:
@@ -498,6 +562,17 @@ func _on_player_defeated() -> void:
 
 
 func _draw_ultimate_fx() -> void:
+	for r in _fx_rings:
+		var p := clampf(float(r["t"]) / maxf(0.01, float(r["dur"])), 0.0, 1.0)
+		var rad := lerpf(14.0, float(r["max_r"]), p)
+		var rc: Color = r["col"]
+		rc.a = (1.0 - p) * 0.90
+		fx_root.draw_arc(r["pos"], rad, 0.0, TAU, 36, rc, 3.0 * (1.0 - p * 0.5), true)
+	for s in _fx_sparks:
+		var sp := clampf(float(s["t"]) / maxf(0.01, float(s["dur"])), 0.0, 1.0)
+		var sc: Color = s["col"]
+		sc.a = 1.0 - sp
+		fx_root.draw_circle(s["pos"], 2.8 * (1.0 - sp * 0.5), sc)
 	if _ult_fx_timer <= 0.0:
 		return
 	var p := 1.0 - (_ult_fx_timer / 0.85)

@@ -120,11 +120,13 @@ func _physics_process(delta: float) -> void:
 		stagger_timer -= delta
 		velocity = velocity.move_toward(Vector2.ZERO, 400.0 * delta)
 		move_and_slide()
-		telegraph_ring.visible = false
+		telegraph_ring.visible = true
+		telegraph_ring.color = Color(1.0, 0.86, 0.35, 0.30 + 0.25 * sin(stagger_timer * 18.0))
 		if parry_glint:
 			parry_glint.visible = false
 		if stagger_timer <= 0.0:
 			posture = max_posture
+			telegraph_ring.visible = false
 		_update_anim(delta, 3)
 		return
 

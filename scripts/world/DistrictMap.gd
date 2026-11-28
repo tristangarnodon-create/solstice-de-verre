@@ -7,6 +7,8 @@ signal exit_to_hub
 signal start_patrol_combat(cfg: Dictionary)
 
 @onready var floor_sprite: Sprite2D = $Floor
+@onready var world_fx: Node2D = $WorldFX
+@onready var atmo_overlay: ColorRect = $HUD/AtmosphereOverlay
 @onready var player: PlayerController = $PlayerController
 @onready var interactables_root: Node2D = $Interactables
 @onready var rain_particles: CPUParticles2D = $WhiteHourRain
@@ -24,9 +26,11 @@ signal start_patrol_combat(cfg: Dictionary)
 
 var district_idx: int = 0
 var _nearby_action: Callable = Callable()
+var _fx_t: float = 0.0
 
 
 func _ready() -> void:
+	world_fx.draw.connect(_draw_world_fx)
 	btn_cycle.pressed.connect(_toggle_white_hour)
 	btn_hub.pressed.connect(func(): exit_to_hub.emit())
 	btn_district_prev.pressed.connect(func(): _switch_district(-1))
@@ -67,6 +71,10 @@ func _load_district() -> void:
 		floor_sprite.region_enabled = false
 
 	rain_particles.emitting = white_hour and SaveManager.settings.get("quality_mode", "high") == "high"
+	var amat := atmo_overlay.material as ShaderMaterial if atmo_overlay else null
+	if amat:
+		amat.set_shader_parameter("white_hour", 1.0 if white_hour else 0.0)
+		amat.set_shader_parameter("eco_mode", 1.0 if SaveManager.settings.get("quality_mode", "high") == "eco" else 0.0)
 	dist_lbl.text = "%s — %s (%s)" % [
 		dist["name"], dist["key_place"], ("Heure Blanche 03h59" if white_hour else "Monde Diurne")
 	]
@@ -185,7 +193,24 @@ func _draw_minimap() -> void:
 	minimap_canvas.draw_circle(p_pos, 2.5, Color(1.0, 1.0, 1.0, 1.0))
 
 
-func _process(_delta: float) -> void:
+func _draw_world_fx() -> void:
+	var pulse := 0.5 + 0.5 * sin(_fx_t * 3.2)
+	for child in interactables_root.get_children():
+		if not (child is Node2D):
+			continue
+		var kind: String = str(child.get_meta("kind", ""))
+		if kind == "secret":
+			world_fx.draw_circle(child.position + Vector2(0, 6), 24.0 + pulse * 5.0, Color(1.0, 0.85, 0.35, 0.16 + 0.10 * pulse))
+			world_fx.draw_arc(child.position + Vector2(0, 6), 22.0 + pulse * 4.0, 0.0, TAU, 28, Color(1.0, 0.88, 0.45, 0.55), 1.5, true)
+		elif kind == "stele":
+			world_fx.draw_arc(child.position + Vector2(0, 4), 22.0 + pulse * 5.0, 0.0, TAU, 28, Color(0.45, 0.92, 1.0, 0.52), 1.5, true)
+		elif kind == "combat":
+			world_fx.draw_arc(child.position, 30.0 + pulse * 6.0, 0.0, TAU, 32, Color(0.95, 0.35, 0.42, 0.45), 1.5, true)
+
+
+func _process(delta: float) -> void:
+	_fx_t += delta
+	world_fx.queue_redraw()
 	minimap_canvas.queue_redraw()
 	if lore_modal.visible:
 		if Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("interact"):

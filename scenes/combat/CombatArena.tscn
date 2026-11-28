@@ -1,14 +1,21 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/CombatArena.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/combat/PlayerController.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="3"]
 [ext_resource type="Shader" path="res://shaders/backlash_contrecoup.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shaders/white_hour_atmosphere.gdshader" id="5"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backlash"]
 shader = ExtResource("4")
 shader_parameter/intensity = 0.0
 shader_parameter/time_slow = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
+shader = ExtResource("5")
+shader_parameter/white_hour = 1.0
+shader_parameter/mist_strength = 0.22
+shader_parameter/eco_mode = 0.0
 
 [node name="CombatArena" type="Node2D"]
 script = ExtResource("1")
@@ -62,12 +69,40 @@ color = Color(0.75, 0.9, 1.0, 0.42)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
+[node name="AtmosphereOverlay" type="ColorRect" parent="HUD"]
+material = SubResource("ShaderMaterial_atmo")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="BacklashOverlay" type="ColorRect" parent="HUD"]
 material = SubResource("ShaderMaterial_backlash")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="PhaseBanner" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -120.0
+offset_right = 280.0
+offset_bottom = -64.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HUD/PhaseBanner"]
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+text = "✦ PHASE 2 ✦"
 
 [node name="TopLeft" type="MarginContainer" parent="HUD"]
 offset_left = 12.0
