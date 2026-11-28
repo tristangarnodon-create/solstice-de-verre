@@ -19,7 +19,8 @@ builds/ios/*
 *.p12
 *.mobileprovision
 
-# Python / OS / Scratch
+# Python / OS / Scratch / Raw Art
+tools/raw_art/
 __pycache__/
 *.py[cod]
 .DS_Store
