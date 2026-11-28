@@ -1,7 +1,8 @@
 extends SceneTree
-## Suite de tests QA V3.0 :
+## Suite de tests QA V4.0 :
 ## - Dimensions studio (cartes 640x360, 24 persos 384x448, 8 boss 448x448, title/gacha 1280x720)
-## - Boutique d'Éclats d'Argent, DialogueOverlay + contexte décor, Faille persistante, Gacha, et 18 scènes.
+## - Boutique d'Éclats d'Argent, Faille persistante, 20 Missions Carnet de Veille, Réactions Mnésiques,
+##   DialogueOverlay + contexte décor, Gacha, Archives 5 onglets, DistrictMap minimap, et 19 scènes.
 
 func _init() -> void:
 	call_deferred("_run_tests")
@@ -87,6 +88,28 @@ func _run_tests() -> void:
 		failures += 1
 	pm.reset_rift_run()
 
+	# 4b. Missions V4.0 (20 Hauts Faits) + Réactions Mnésiques
+	var missions: Array = pm.get_missions_status()
+	if missions.size() != 20:
+		printerr("FAIL: attendu 20 missions Carnet de Veille, obtenu ", missions.size())
+		failures += 1
+	pm.record_stat("combats_won", 1)
+	if not pm.has_claimable_missions():
+		printerr("FAIL: has_claimable_missions() attendu true après combats_won=1")
+		failures += 1
+	var pearls_before: int = int(pm.state.get("pearls", 0))
+	var claim_ok: bool = pm.claim_mission("m_win1")
+	var claim_dup: bool = pm.claim_mission("m_win1")
+	var pearls_after: int = int(pm.state.get("pearls", 0))
+	if not claim_ok or claim_dup or (pearls_after - pearls_before) != 120:
+		printerr("FAIL: claim_mission('m_win1') invalide -> ok=", claim_ok, " dup=", claim_dup, " delta=", pearls_after - pearls_before)
+		failures += 1
+	pm.record_reaction_discovered("dissonance+horlogerie")
+	var rx_disc: Array = pm.state.get("stats", {}).get("reactions_discovered", [])
+	if not ("dissonance+horlogerie" in rx_disc):
+		printerr("FAIL: record_reaction_discovered n'a pas enregistré dissonance+horlogerie")
+		failures += 1
+
 	# 5. DialogueOverlay contextuel sans bouton Skip
 	var dlg_packed := load("res://scenes/story/DialogueOverlay.tscn") as PackedScene
 	var dlg := dlg_packed.instantiate()
@@ -109,7 +132,7 @@ func _run_tests() -> void:
 	if counts["SSR"] + counts["UR"] < 12:
 		failures += 1
 
-	# 7. Chargement & instanciation des 18 scènes .tscn
+	# 7. Chargement & instanciation des 19 scènes .tscn + vérifs structurelles V4.0
 	var scenes := [
 		"res://scenes/boot/MainBoot.tscn",
 		"res://scenes/boot/TitleScreen.tscn",
@@ -127,6 +150,7 @@ func _run_tests() -> void:
 		"res://scenes/endgame/RiftRoguelite.tscn",
 		"res://scenes/endgame/BossRush.tscn",
 		"res://scenes/ui/ArchivesScreen.tscn",
+		"res://scenes/ui/MissionsScreen.tscn",
 		"res://scenes/ui/SettingsScreen.tscn",
 		"res://scenes/ui/TouchControls.tscn",
 	]
@@ -140,14 +164,23 @@ func _run_tests() -> void:
 		if inst == null or inst.get_script() == null:
 			printerr("FAIL: instantiate/script null ", sp)
 			failures += 1
+		elif sp == "res://scenes/ui/ArchivesScreen.tscn":
+			var tabs := inst.get_node_or_null("Margin/VBox/Tabs") as TabContainer
+			if tabs == null or tabs.get_tab_count() != 5 or tabs.get_node_or_null("Chronologie") == null or tabs.get_node_or_null("Factions_et_Lois") == null:
+				printerr("FAIL: ArchivesScreen doit posséder 5 onglets dont Chronologie et Factions_et_Lois")
+				failures += 1
+		elif sp == "res://scenes/world/DistrictMap.tscn":
+			if inst.get_node_or_null("HUD/MinimapPanel/MinimapCanvas") == null or inst.get_node_or_null("HUD/LoreModal") == null:
+				printerr("FAIL: DistrictMap doit posséder HUD/MinimapPanel/MinimapCanvas et HUD/LoreModal")
+				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V3.0: ", scenes.size(), "/18")
+	print("Scènes vérifiées V4.0: ", scenes.size(), "/19")
 
 	pm.init_new_game()
 	if failures == 0:
-		print("ALL_V3_QA_TESTS_PASSED")
+		print("ALL_V4_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V3_QA_FAILED: ", failures)
+		printerr("V4_QA_FAILED: ", failures)
 		quit(1)

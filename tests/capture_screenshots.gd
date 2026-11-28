@@ -1,7 +1,7 @@
 extends SceneTree
-## Capture de 10 vrais screenshots GPU pour l'audit visuel complet V3.0.
+## Capture de 12 vrais screenshots GPU pour l'audit visuel complet V4.0.
 
-const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v3"
+const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v4"
 
 
 func _init() -> void:
@@ -31,6 +31,10 @@ func _run_captures() -> void:
 	pm.init_new_game()
 	pm.add_pearls(32000)
 	gm.pull("permanent_val_dorphee", 10)
+	pm.record_stat("combats_won", 3)
+	pm.record_stat("parries_total", 5)
+	pm.record_reaction_discovered("reliure+dissonance")
+	pm.complete_chapter("act1_ch1")
 
 	# 1. TitleScreen
 	await _snap(_inst("res://scenes/boot/TitleScreen.tscn"), "01_title.png", 8)
@@ -38,38 +42,41 @@ func _run_captures() -> void:
 	# 2. LivingHub
 	await _snap(_inst("res://scenes/hub/LivingHub.tscn"), "02_hub.png", 8)
 
-	# 3. DistrictMap
-	await _snap(_inst("res://scenes/world/DistrictMap.tscn"), "03_district.png", 8)
+	# 3. CampaignScreen — 4 Actes + cartes illustrées
+	await _snap(_inst("res://scenes/story/CampaignScreen.tscn"), "03_campaign_acts.png", 8)
 
-	# 4. CombatArena (Boss Éclipse de Verre sur Quai 13 + TeamBar + BossPosture + ActionBar)
+	# 4. DistrictMap — Mini-carte radar & exploration
+	await _snap(_inst("res://scenes/world/DistrictMap.tscn"), "04_district_minimap.png", 8)
+
+	# 5. CombatArena (Boss Éclipse de Verre sur Quai 13 + TeamBar + BossPosture + ActionBar)
 	var arena: Node = _inst("res://scenes/combat/CombatArena.tscn")
 	arena.set("config", {"district": "quai_13", "type": "boss", "boss_id": "eclipse_de_verre", "diurnes": 2, "chapter_id": "act1_ch1"})
-	await _snap(arena, "04_combat_boss.png", 8)
+	await _snap(arena, "05_combat_boss.png", 8)
 
-	# 5. DialogueOverlay avec décor pixel art Grande Verrière + 2 portraits
+	# 6. DialogueOverlay avec décor pixel art Grande Verrière + 2 portraits
 	var dlg: Node = _inst("res://scenes/story/DialogueOverlay.tscn")
 	root.add_child(dlg)
 	var ch1: Dictionary = root.get_node("GameData").call("get_chapter", "act1_ch1")
 	dlg.call("start_dialogue", ch1["dialogue"], {"district": "grande_verriere", "white_hour": true})
 	for _i in range(14):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("05_dialogue_scene.png"))
-	print("CAPTURED: 05_dialogue_scene.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("06_dialogue_scene.png"))
+	print("CAPTURED: 06_dialogue_scene.png")
 
-	# 6. DialogueOverlay — Mini-jeu Horlogerie dessiné (_draw)
+	# 7. DialogueOverlay — Mini-jeu Horlogerie dessiné (_draw)
 	dlg.call("_launch_minigame", "calibrage_horloge", "Synchronisez l'aiguille sur 03h59", Callable())
 	for _i in range(6):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("06_dialogue_minigame.png"))
-	print("CAPTURED: 06_dialogue_minigame.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("07_dialogue_minigame.png"))
+	print("CAPTURED: 07_dialogue_minigame.png")
 	dlg.queue_free()
 	await process_frame
 
-	# 7. GachaScreen — Bannière & fond céleste
+	# 8. GachaScreen — Bannière & fond céleste
 	var gacha: Node = _inst("res://scenes/gacha/GachaScreen.tscn")
-	await _snap(gacha, "07_gacha_banner.png", 8)
+	await _snap(gacha, "08_gacha_banner.png", 8)
 
-	# 8. GachaScreen — Révélation individuelle plein écran HD
+	# 9. GachaScreen — Révélation individuelle plein écran HD
 	var gacha_rev: Node = _inst("res://scenes/gacha/GachaScreen.tscn")
 	root.add_child(gacha_rev)
 	for _i in range(4):
@@ -77,12 +84,12 @@ func _run_captures() -> void:
 	gacha_rev.call("present_results", [{"char_id": "orphee", "rarity": "UR", "is_new": true, "constellation": 0, "bonus_shards": 5}])
 	for _i in range(6):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("08_gacha_reveal.png"))
-	print("CAPTURED: 08_gacha_reveal.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("09_gacha_reveal.png"))
+	print("CAPTURED: 09_gacha_reveal.png")
 	gacha_rev.queue_free()
 	await process_frame
 
-	# 9. RosterScreen — Cartes 60x60 & Onglet Carte Stellaire Constellations
+	# 10. RosterScreen — Cartes 60x60 & Onglet Carte Stellaire Constellations
 	var roster: Node = _inst("res://scenes/roster/RosterScreen.tscn")
 	root.add_child(roster)
 	for _i in range(4):
@@ -92,25 +99,28 @@ func _run_captures() -> void:
 		rtabs.current_tab = 1
 	for _i in range(6):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("09_roster_constellations.png"))
-	print("CAPTURED: 09_roster_constellations.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("10_roster_constellations.png"))
+	print("CAPTURED: 10_roster_constellations.png")
 	roster.queue_free()
 	await process_frame
 
-	# 10. ArchivesScreen — Graphe Relations avec mini-avatars & liens dorés
+	# 11. MissionsScreen — Carnet de Veille (20 Hauts Faits)
+	await _snap(_inst("res://scenes/ui/MissionsScreen.tscn"), "11_missions_carnet.png", 8)
+
+	# 12. ArchivesScreen — Onglet Chronologie 1924-2026
 	var arch: Node = _inst("res://scenes/ui/ArchivesScreen.tscn")
 	root.add_child(arch)
 	for _i in range(4):
 		await process_frame
 	var atabs := arch.get_node_or_null("Margin/VBox/Tabs") as TabContainer
 	if atabs:
-		atabs.current_tab = 1
+		atabs.current_tab = 3
 	for _i in range(6):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("10_archives_relations.png"))
-	print("CAPTURED: 10_archives_relations.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("12_archives_chronologie.png"))
+	print("CAPTURED: 12_archives_chronologie.png")
 	arch.queue_free()
 
 	pm.init_new_game()
-	print("ALL_V3_SCREENSHOTS_CAPTURED")
+	print("ALL_V4_SCREENSHOTS_CAPTURED")
 	quit(0)
