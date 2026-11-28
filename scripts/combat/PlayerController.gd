@@ -1,8 +1,8 @@
 extends CharacterBody2D
 class_name PlayerController
-## Contrôleur Action-RPG 2D V2.0 :
-## - Projectiles réels pour persos ranged/mid + arcs SlashVFX pixel art
-## - Hitstop, Screen-shake, Fantômes de dash, Esquive Parfaite (slow-mo), Parade Parfaite (brise-posture)
+## Contrôleur Action-RPG 2D V3.0 Studio :
+## - Projectiles réels + arcs SlashVFX pixel art + Hitstop 0.04s + 3 fantômes de dash
+## - Esquive Parfaite (slow-mo), Parade Parfaite (brise-posture), Combo/Style & Tutoriel
 ## - Application des 24 Passifs, Constellations C1-C6, Sets 2p/4p et Bénédictions Faille.
 
 signal hp_changed(team_hp: Dictionary)
@@ -11,6 +11,8 @@ signal fuel_changed(fuel_id: String, overheat: float, backlash_left: float)
 signal ultimate_cutin(char_data: Dictionary)
 signal reaction_triggered(reaction: Dictionary, world_pos: Vector2)
 signal perfect_action(kind: String, world_pos: Vector2)
+signal combo_hit(hits: int)
+signal action_performed(kind: String)
 signal camera_shake(amount: float)
 signal player_defeated
 
@@ -53,6 +55,7 @@ var invuln_timer: float = 0.0
 
 var _sheet_cache: Dictionary = {}
 var _hit_flash_mat: ShaderMaterial
+var _hitstop_active: bool = false
 
 
 func _ready() -> void:
@@ -106,7 +109,7 @@ func get_active_stats() -> Dictionary:
 
 func _load_active_sprite() -> void:
 	var c := get_active_char()
-	var path: String = c.get("assets", {}).get("spritesheet", "")
+	var path: String = str(c.get("assets", {}).get("spritesheet", ""))
 	if path != "" and not _sheet_cache.has(path) and ResourceLoader.exists(path):
 		_sheet_cache[path] = load(path)
 	if _sheet_cache.has(path):
@@ -119,7 +122,7 @@ func _load_active_sprite() -> void:
 
 func _refresh_fuel_aura() -> void:
 	var fcol := Color(GameData.fuels.get(current_fuel, {}).get("color", "#A6C0F0"))
-	aura_ring.color = Color(fcol.r, fcol.g, fcol.b, 0.42 if current_fuel != "eclats" else 0.25)
+	aura_ring.color = Color(fcol.r, fcol.g, fcol.b, 0.44 if current_fuel != "eclats" else 0.25)
 
 
 func _nearest_enemy_dir() -> Vector2:
@@ -160,7 +163,7 @@ func _physics_process(delta: float) -> void:
 		action_lock_timer -= delta
 		if dodge_timer > 0.0:
 			dodge_timer -= delta
-			velocity = facing * 365.0
+			velocity = facing * 380.0
 		else:
 			velocity = velocity.move_toward(Vector2.ZERO, 950.0 * delta)
 		move_and_slide()
@@ -173,7 +176,7 @@ func _physics_process(delta: float) -> void:
 		spd_mult += 0.16
 	if backlash_timer > 0.0:
 		spd_mult *= 0.85
-	velocity = move_vec * (182.0 * spd_mult)
+	velocity = move_vec * (186.0 * spd_mult)
 	if move_vec.length() > 0.1:
 		facing = move_vec.normalized()
 		sprite.flip_h = facing.x < -0.05
@@ -217,6 +220,7 @@ func cycle_fuel() -> void:
 	AudioManager.play_sfx("fuel_switch")
 	_refresh_fuel_aura()
 	fuel_changed.emit(current_fuel, overheat, backlash_timer)
+	action_performed.emit("fuel")
 
 
 func switch_to(idx: int) -> void:
@@ -228,10 +232,12 @@ func switch_to(idx: int) -> void:
 	_load_active_sprite()
 	active_char_changed.emit(get_active_id(), active_idx)
 	AudioManager.play_sfx("attack_slash")
-	_strike_enemies(1.15, 58.0, false)
+	_strike_enemies(1.15, 64.0, false)
 
 
 func perform_dodge() -> void:
+	if dodge_cooldown > 0.0:
+		return
 	var move_vec := InputManager.get_move_vector()
 	if move_vec.length() > 0.1:
 		facing = move_vec.normalized()
@@ -246,17 +252,44 @@ func perform_dodge() -> void:
 	anim_frame = 0
 	AudioManager.play_sfx("dodge_whoosh")
 	_spawn_vfx("slash_arc", global_position, Color(0.65, 0.85, 1.0, 0.55), facing.angle() + PI, 0.9)
+	_spawn_dash_afterimages()
+	action_performed.emit("dodge")
+
+
+func _spawn_dash_afterimages() -> void:
+	if sprite.texture == null or get_parent() == null:
+		return
+	var disc: String = str(get_active_char().get("discipline", "reliure"))
+	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#7CC6FE"))
+	for k in range(3):
+		var ghost := Sprite2D.new()
+		ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ghost.texture = sprite.texture
+		ghost.hframes = 6
+		ghost.vframes = 7
+		ghost.frame = sprite.frame
+		ghost.flip_h = sprite.flip_h
+		ghost.scale = sprite.scale
+		ghost.global_position = sprite.global_position - facing * float(k * 10)
+		ghost.modulate = Color(dcol.r, dcol.g, dcol.b, 0.52 - float(k) * 0.12)
+		get_parent().add_child(ghost)
+		var tw := create_tween()
+		tw.tween_property(ghost, "modulate:a", 0.0, 0.22)
+		tw.tween_callback(ghost.queue_free)
 
 
 func perform_parry() -> void:
+	if parry_cooldown > 0.0:
+		return
 	var alaric_bonus := 0.06 if ("alaric" in team_ids) else 0.0
-	parry_window = 0.19 + alaric_bonus
+	parry_window = 0.21 + alaric_bonus
 	parry_cooldown = 0.65
 	action_lock_timer = 0.22
 	state = "parry"
 	anim_frame = 0
 	AudioManager.play_sfx("ui_click")
 	_spawn_vfx("reaction_burst", global_position + facing * 14.0, Color("#F2E29B"), 0.0, 0.8)
+	action_performed.emit("parry")
 
 
 func perform_attack() -> void:
@@ -266,21 +299,23 @@ func perform_attack() -> void:
 	sprite.flip_h = aim.x < -0.05
 	var mults: Array = c.get("kit", {}).get("combo", {}).get("multipliers", [0.85, 1.0, 1.45])
 	var mult := float(mults[combo_step % mults.size()])
+	var is_third := (combo_step == 2)
 	combo_step = (combo_step + 1) % 3
-	combo_reset_timer = 1.1
+	combo_reset_timer = 1.15
 	action_lock_timer = 0.17
 	state = "attack"
 	anim_frame = combo_step * 2
-	var disc: String = c.get("discipline", "reliure")
+	var disc: String = str(c.get("discipline", "reliure"))
 	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 
-	if c.get("range", "melee") == "ranged" or (c.get("range", "melee") == "mid" and combo_step == 2):
+	if c.get("range", "melee") == "ranged" or (c.get("range", "melee") == "mid" and is_third):
 		AudioManager.play_sfx("projectile_fire")
-		_fire_projectile(aim, mult, 360.0, 2 if combo_step == 0 else 1)
+		_fire_projectile(aim, mult, 360.0, 2 if is_third else 1)
 	else:
-		AudioManager.play_sfx("attack_heavy" if combo_step == 0 else "attack_slash")
-		_spawn_vfx("slash_arc", global_position + aim * 26.0, dcol, aim.angle(), 1.15 if combo_step == 0 else 0.95)
-		_strike_enemies(mult, 62.0, combo_step == 0)
+		AudioManager.play_sfx("attack_heavy" if is_third else "attack_slash")
+		_spawn_vfx("slash_arc", global_position + aim * 26.0, dcol, aim.angle(), 1.2 if is_third else 0.95)
+		_strike_enemies(mult, 72.0, is_third)
+	action_performed.emit("attack")
 
 
 func perform_skill() -> void:
@@ -299,7 +334,7 @@ func perform_skill() -> void:
 	anim_frame = 0
 	AudioManager.play_sfx("skill_cast")
 	var mult := float(sk.get("mult", 1.9)) * (1.2 if int(prog.get("constellation", 0)) >= 1 else 1.0)
-	var disc: String = c.get("discipline", "reliure")
+	var disc: String = str(c.get("discipline", "reliure"))
 	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 	_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 1.45)
 
@@ -308,11 +343,12 @@ func perform_skill() -> void:
 		for ang_off in [-0.22, 0.0, 0.22]:
 			_fire_projectile(aim.rotated(ang_off), mult * 0.65, 390.0, 2)
 	else:
-		_strike_enemies(mult, 108.0, true)
+		_strike_enemies(mult, 114.0, true)
 
 	if c.get("role", "") == "Support":
 		var heal_pct := 0.22 if (cid == "iris" and "seraphine" in team_ids) else 0.18
 		_heal_team(int(float(team_max_hp[cid]) * heal_pct))
+	action_performed.emit("skill")
 
 
 func perform_ultimate() -> void:
@@ -334,10 +370,10 @@ func perform_ultimate() -> void:
 	if c_lvl >= 6:
 		c6_crit_buff = 12.0
 
-	var disc: String = c.get("discipline", "reliure")
+	var disc: String = str(c.get("discipline", "reliure"))
 	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 	_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 2.3)
-	_strike_enemies(float(ult.get("mult", 4.5)) * (1.18 if c_lvl >= 5 else 1.0), 175.0, true)
+	_strike_enemies(float(ult.get("mult", 4.5)) * (1.18 if c_lvl >= 5 else 1.0), 185.0, true)
 
 	if c.get("role", "") == "Support":
 		_heal_team(int(float(team_max_hp[cid]) * 0.32))
@@ -347,13 +383,12 @@ func perform_ultimate() -> void:
 	if cid == "iris":
 		for k in skill_cooldowns.keys():
 			skill_cooldowns[k] = 0.0
+	action_performed.emit("ultimate")
 
 
 func _compute_damage(skill_mult: float, target_is_boss: bool) -> Dictionary:
 	var cid := get_active_id()
-	var c := get_active_char()
 	var st := get_active_stats()
-	var prog := ProgressionManager.get_char_progress(cid)
 	var fuel_cfg: Dictionary = GameData.fuels.get(current_fuel, {})
 	var fuel_dmg := float(fuel_cfg.get("dmg_mult", 1.0))
 
@@ -392,43 +427,59 @@ func _fire_projectile(dir: Vector2, skill_mult: float, spd: float, pierce: int) 
 	var c := get_active_char()
 	var res := _compute_damage(skill_mult, false)
 	var proj := CombatProjectile.new()
-	proj.setup(global_position + dir * 18.0, dir, spd, int(res["dmg"]), true, c.get("discipline", "echo_pur"), bool(res["crit"]), pierce)
+	proj.setup(global_position + dir * 18.0, dir, spd, int(res["dmg"]), true, str(c.get("discipline", "echo_pur")), bool(res["crit"]), pierce)
 	get_parent().add_child(proj)
 	_on_hit_success(1)
 
 
 func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool) -> void:
 	var c := get_active_char()
-	var disc: String = c.get("discipline", "reliure")
+	var disc: String = str(c.get("discipline", "reliure"))
 	var hits := 0
+	var had_crit := false
 	for body in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(body) or body.is_queued_for_deletion():
 			continue
 		if global_position.distance_to(body.global_position) <= radius:
 			hits += 1
 			var res := _compute_damage(skill_mult, bool(body.get("is_boss")))
+			if bool(res["crit"]):
+				had_crit = true
 			if body.has_method("apply_hit"):
-				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0))
+				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0), 18.0 if is_heavy else 6.0)
 				if not rx.is_empty():
 					reaction_triggered.emit(rx, body.global_position)
 					AudioManager.play_sfx("reaction_trigger")
 					_spawn_vfx("reaction_burst", body.global_position, Color(rx.get("color", "#FFFFFF")), 0.0, 1.6)
 					if get_active_id() == "aurelia":
 						aurelia_stacks = mini(3, aurelia_stacks + 1)
-					if "orphee" in team_ids and "echo_pur" in [disc]:
+					if "orphee" in team_ids and disc == "echo_pur":
 						_add_energy_all(8.0)
 					if rx.get("effect", "") == "heal_pulse":
 						_heal_team(90)
 					elif rx.get("effect", "") == "energy_refund":
 						_add_energy_all(15.0)
 	if hits > 0:
-		if is_heavy:
+		if is_heavy or had_crit:
 			AudioManager.play_sfx("hit_impact")
-			camera_shake.emit(4.5)
+			camera_shake.emit(5.0 if is_heavy else 3.5)
+			_trigger_hitstop(0.04)
 		_on_hit_success(hits)
 
 
+func _trigger_hitstop(duration: float = 0.04) -> void:
+	if _hitstop_active or Engine.time_scale < 0.9:
+		return
+	_hitstop_active = true
+	Engine.time_scale = 0.08
+	get_tree().create_timer(duration, true, false, true).timeout.connect(func():
+		Engine.time_scale = 1.0
+		_hitstop_active = false
+	)
+
+
 func _on_hit_success(hits: int) -> void:
+	combo_hit.emit(hits)
 	var cid := get_active_id()
 	var fuel_cfg: Dictionary = GameData.fuels.get(current_fuel, {})
 	var energy_mult := float(fuel_cfg.get("energy_gain", 1.0))
@@ -472,11 +523,12 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> void:
 	var prog := ProgressionManager.get_char_progress(cid)
 	if parry_window > 0.0:
 		parry_window = 0.0
-		invuln_timer = 0.50
+		invuln_timer = 0.55
 		AudioManager.play_sfx("perfect_parry")
 		perfect_action.emit("PARADE PARFAITE!", global_position)
-		camera_shake.emit(6.0)
-		_spawn_vfx("reaction_burst", global_position, Color("#F2E29B"), 0.0, 1.8)
+		camera_shake.emit(6.5)
+		_trigger_hitstop(0.05)
+		_spawn_vfx("reaction_burst", global_position, Color("#F2E29B"), 0.0, 1.9)
 		_add_energy_all(25.0)
 		if int(prog.get("constellation", 0)) >= 2:
 			c2_atk_buff = 8.0
@@ -487,7 +539,7 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> void:
 
 	if perfect_dodge_window > 0.0:
 		perfect_dodge_window = 0.0
-		invuln_timer = 0.70
+		invuln_timer = 0.72
 		AudioManager.play_sfx("perfect_dodge")
 		perfect_action.emit("ESQUIVE PARFAITE!", global_position)
 		_add_energy_all(18.0)

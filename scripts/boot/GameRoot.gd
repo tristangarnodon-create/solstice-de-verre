@@ -117,7 +117,10 @@ func _run_chapter(ch: Dictionary) -> void:
 	for conn in dialogue.sequence_finished.get_connections():
 		dialogue.sequence_finished.disconnect(conn["callable"])
 	dialogue.sequence_finished.connect(_on_chapter_dialogue_done, CONNECT_ONE_SHOT)
-	dialogue.start_dialogue(lines)
+	dialogue.start_dialogue(lines, {
+		"district": ch.get("district", "grande_verriere"),
+		"white_hour": true,
+	})
 
 
 func _on_chapter_dialogue_done() -> void:
@@ -126,6 +129,7 @@ func _on_chapter_dialogue_done() -> void:
 	if combat_cfg is Dictionary and not combat_cfg.is_empty():
 		var cfg: Dictionary = combat_cfg.duplicate(true)
 		cfg["district"] = ch.get("district", "pont_brise")
+		cfg["chapter_id"] = ch.get("id", "")
 		_combat_context = "chapter"
 		_start_combat(cfg)
 	else:
@@ -143,7 +147,10 @@ func _run_affinity_chapter(char_id: String) -> void:
 		ProgressionManager.complete_affinity_quest(char_id)
 		_show_hub()
 	, CONNECT_ONE_SHOT)
-	dialogue.start_dialogue(q.get("dialogue", []))
+	dialogue.start_dialogue(q.get("dialogue", []), {
+		"district": "hub_refuge",
+		"white_hour": bool(ProgressionManager.state.get("is_white_hour", true)),
+	})
 
 
 func _start_combat(cfg: Dictionary) -> void:

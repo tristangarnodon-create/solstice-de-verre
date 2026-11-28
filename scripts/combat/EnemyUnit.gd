@@ -1,8 +1,9 @@
 extends CharacterBody2D
 class_name EnemyUnit
-## Ennemi ou Boss V2.0 :
-## - 6 comportements ennemis distincts (dont tireurs à projectiles)
-## - 8 Boss avec patterns chorégraphiés uniques, salves radiales, charges, et 2-3 phases.
+## Ennemi ou Boss V3.0 Studio :
+## - Échelles ajustées 64x64 (ennemi) & 112x112 (boss)
+## - Barre de Posture dynamique & éclat doré "✦" de télégraphe de Parade Parfaite
+## - 8 Boss chorégraphiés à salves radiales, charges et 2-3 phases.
 
 signal died(unit: EnemyUnit)
 signal damaged(amount: int, is_crit: bool, world_pos: Vector2, label: String, color: Color)
@@ -12,6 +13,7 @@ signal phase_changed(new_phase: int, boss_name: String)
 @onready var hp_bar: ProgressBar = $HpBar
 @onready var disc_badge: ColorRect = $DiscBadge
 @onready var telegraph_ring: Polygon2D = $TelegraphRing
+@onready var parry_glint: Label = $ParryGlint
 
 var unit_id: String = ""
 var unit_name: String = "Écho"
@@ -25,7 +27,8 @@ var move_speed: float = 85.0
 var phases: int = 1
 var current_phase: int = 1
 
-var posture: float = 100.0
+var max_posture: float = 45.0
+var posture: float = 45.0
 var stagger_timer: float = 0.0
 var primed_discipline: String = ""
 var prime_timer: float = 0.0
@@ -49,6 +52,8 @@ func _ready() -> void:
 	add_to_group("enemies")
 	telegraph_ring.visible = false
 	disc_badge.visible = false
+	if parry_glint:
+		parry_glint.visible = false
 	var sh := load("res://shaders/pixel_hit_flash.gdshader")
 	if sh:
 		_hit_mat = ShaderMaterial.new()
@@ -62,16 +67,17 @@ func setup(data_id: String, boss_mode: bool = false, scale_mult: float = 1.0) ->
 	var d: Dictionary = GameData.bosses_by_id.get(data_id, {}) if boss_mode else GameData.enemies_by_id.get(data_id, {})
 	if d.is_empty():
 		d = {"name": "Dissonance", "hp": 400, "atk": 45, "speed": 85, "phases": 1, "behavior": "chaser", "discipline": "dissonance"}
-	unit_name = d.get("name", "Dissonance")
-	behavior = d.get("behavior", "chaser")
-	discipline = d.get("discipline", "dissonance")
+	unit_name = str(d.get("name", "Dissonance"))
+	behavior = str(d.get("behavior", "chaser"))
+	discipline = str(d.get("discipline", "dissonance"))
 	max_hp = int(float(d.get("hp", 400)) * scale_mult)
 	hp = max_hp
 	atk = int(float(d.get("atk", 45)) * scale_mult)
 	move_speed = float(d.get("speed", 85.0))
 	phases = int(d.get("phases", 1))
 	current_phase = 1
-	posture = 100.0 if boss_mode else 45.0
+	max_posture = 100.0 if boss_mode else 45.0
+	posture = max_posture
 
 	var tex_path := ("res://assets/pixel/bosses/%s_sheet.png" % data_id) if boss_mode else ("res://assets/pixel/enemies/%s_sheet.png" % data_id)
 	if ResourceLoader.exists(tex_path):
@@ -80,9 +86,18 @@ func setup(data_id: String, boss_mode: bool = false, scale_mult: float = 1.0) ->
 		sprite.vframes = 4
 	if boss_mode:
 		sprite.scale = Vector2(1.25, 1.25)
-		hp_bar.size.x = 84
-		hp_bar.position.x = -42
-		hp_bar.position.y = -54
+		sprite.position = Vector2(0, -18)
+		hp_bar.size.x = 104
+		hp_bar.position = Vector2(-52, -78)
+		disc_badge.position = Vector2(-6, -90)
+		if parry_glint:
+			parry_glint.position = Vector2(-16, -118)
+	else:
+		sprite.scale = Vector2(1.15, 1.15)
+		sprite.position = Vector2(0, -14)
+		hp_bar.size.x = 52
+		hp_bar.position = Vector2(-26, -46)
+		disc_badge.position = Vector2(-6, -58)
 	_update_hp_ui()
 
 
@@ -106,6 +121,10 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, 400.0 * delta)
 		move_and_slide()
 		telegraph_ring.visible = false
+		if parry_glint:
+			parry_glint.visible = false
+		if stagger_timer <= 0.0:
+			posture = max_posture
 		_update_anim(delta, 3)
 		return
 
@@ -114,7 +133,7 @@ func _physics_process(delta: float) -> void:
 		velocity = dash_vec * 290.0
 		move_and_slide()
 		_update_anim(delta, 1)
-		if target_node and global_position.distance_to(target_node.global_position) <= 30.0:
+		if target_node and global_position.distance_to(target_node.global_position) <= 32.0:
 			if target_node.has_method("take_damage"):
 				target_node.take_damage(atk, self)
 			dash_active_timer = 0.0
@@ -136,20 +155,25 @@ func _physics_process(delta: float) -> void:
 		telegraph_ring.visible = true
 		var pulse := 0.35 + 0.35 * sin(windup_timer * 22.0)
 		telegraph_ring.color = Color(0.95, 0.25, 0.25, pulse)
+		if parry_glint:
+			parry_glint.visible = (windup_timer <= 0.28)
+			parry_glint.scale = Vector2.ONE * (1.1 + 0.3 * sin(windup_timer * 32.0))
 		velocity = Vector2.ZERO
 		move_and_slide()
 		_update_anim(delta, 2)
 		if windup_timer <= 0.0:
 			is_winding_up = false
 			telegraph_ring.visible = false
+			if parry_glint:
+				parry_glint.visible = false
 			_execute_attack(to_target, dist)
 		return
 
 	atk_cooldown -= delta
-	var attack_range := 220.0 if (behavior == "ranged_turret" or (is_boss and pattern_counter % 2 == 1)) else (90.0 if is_boss else 54.0)
+	var attack_range := 220.0 if (behavior == "ranged_turret" or (is_boss and pattern_counter % 2 == 1)) else (96.0 if is_boss else 58.0)
 	if dist <= attack_range and atk_cooldown <= 0.0:
 		is_winding_up = true
-		windup_timer = 0.62 if is_boss else 0.46
+		windup_timer = 0.65 if is_boss else 0.48
 		atk_cooldown = 1.55 if current_phase == 1 else 1.15
 		if is_boss:
 			AudioManager.play_sfx("boss_telegraph")
@@ -174,7 +198,6 @@ func _execute_attack(to_target: Vector2, dist_to_player: float) -> void:
 		dir = Vector2.DOWN
 
 	if is_boss:
-		# Patterns uniques des 8 Boss selon la phase & rotation
 		if unit_id in ["julien_delacroix", "hadrien_rostand", "eclipse_de_verre"] and pattern_counter % 2 == 1:
 			var count := 5 if current_phase == 1 else 8
 			for i in range(count):
@@ -187,7 +210,6 @@ func _execute_attack(to_target: Vector2, dist_to_player: float) -> void:
 			dash_active_timer = 0.38
 			return
 		elif pattern_counter % 3 == 0:
-			# Salve radiale pour tous les boss
 			for i in range(6 + current_phase * 2):
 				var a := TAU * float(i) / float(6 + current_phase * 2)
 				_spawn_enemy_proj(Vector2(cos(a), sin(a)), 200.0, int(atk * 0.7))
@@ -199,7 +221,7 @@ func _execute_attack(to_target: Vector2, dist_to_player: float) -> void:
 		dash_active_timer = 0.30
 		return
 
-	var hit_radius := 96.0 if is_boss else 64.0
+	var hit_radius := 102.0 if is_boss else 66.0
 	if dist_to_player <= hit_radius and target_node and target_node.has_method("take_damage"):
 		target_node.take_damage(atk, self)
 	for diurne in get_tree().get_nodes_in_group("diurnes"):
@@ -215,19 +237,26 @@ func _spawn_enemy_proj(dir: Vector2, spd: float, dmg: int) -> void:
 
 
 func stagger_from_parry() -> void:
-	stagger_timer = 2.0
+	stagger_timer = 2.2
 	is_winding_up = false
 	dash_active_timer = 0.0
 	telegraph_ring.visible = false
+	if parry_glint:
+		parry_glint.visible = false
 	posture = 0.0
 	_apply_raw_damage(int(max_hp * 0.05), true, "POSTURE BRISÉE!", Color("#F2E29B"))
 
 
-func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2) -> Dictionary:
+func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, posture_dmg: float = 8.0) -> Dictionary:
 	if hp <= 0:
 		return {}
 	velocity = knockback * (0.28 if is_boss else 1.0)
 	var reaction_res := {}
+
+	if stagger_timer <= 0.0:
+		posture = maxf(0.0, posture - posture_dmg)
+		if posture <= 0.0:
+			stagger_from_parry()
 
 	if primed_discipline == "":
 		primed_discipline = disc

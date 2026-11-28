@@ -20,16 +20,16 @@ scale = Vector2(2, 2)
 [node name="ArenaWalls" type="StaticBody2D" parent="."]
 
 [node name="TopWall" type="CollisionPolygon2D" parent="ArenaWalls"]
-polygon = PackedVector2Array(-470, -210, 470, -210, 470, -230, -470, -230)
+polygon = PackedVector2Array(-580, -220, 580, -220, 580, -245, -580, -245)
 
 [node name="BottomWall" type="CollisionPolygon2D" parent="ArenaWalls"]
-polygon = PackedVector2Array(-470, 230, 470, 230, 470, 250, -470, 250)
+polygon = PackedVector2Array(-580, 290, 580, 290, 580, 315, -580, 315)
 
 [node name="LeftWall" type="CollisionPolygon2D" parent="ArenaWalls"]
-polygon = PackedVector2Array(-470, -220, -450, -220, -450, 240, -470, 240)
+polygon = PackedVector2Array(-580, -230, -560, -230, -560, 300, -580, 300)
 
 [node name="RightWall" type="CollisionPolygon2D" parent="ArenaWalls"]
-polygon = PackedVector2Array(450, -220, 470, -220, 470, 240, 450, 240)
+polygon = PackedVector2Array(560, -230, 580, -230, 580, 300, 560, 300)
 
 [node name="Diurnes" type="Node2D" parent="."]
 
@@ -38,7 +38,11 @@ polygon = PackedVector2Array(450, -220, 470, -220, 470, 240, 450, 240)
 [node name="PlayerController" parent="." instance=ExtResource("2")]
 
 [node name="Camera2D" type="Camera2D" parent="PlayerController"]
-zoom = Vector2(1.4, 1.4)
+zoom = Vector2(1.25, 1.25)
+limit_left = -640
+limit_top = -360
+limit_right = 640
+limit_bottom = 360
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
@@ -48,13 +52,13 @@ position_smoothing_speed = 8.0
 amount = 65
 lifetime = 3.0
 emission_shape = 3
-emission_rect_extents = Vector2(480, 260)
+emission_rect_extents = Vector2(620, 340)
 gravity = Vector2(0, 6)
 initial_velocity_min = 4.0
 initial_velocity_max = 12.0
 scale_amount_min = 2.0
 scale_amount_max = 3.5
-color = Color(0.75, 0.9, 1.0, 0.45)
+color = Color(0.75, 0.9, 1.0, 0.42)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -68,49 +72,76 @@ mouse_filter = 2
 [node name="TopLeft" type="MarginContainer" parent="HUD"]
 offset_left = 12.0
 offset_top = 10.0
-offset_right = 640.0
-offset_bottom = 72.0
+offset_right = 650.0
+offset_bottom = 82.0
 
 [node name="TeamBar" type="HBoxContainer" parent="HUD/TopLeft"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="TopCenter" type="CenterContainer" parent="HUD"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -210.0
-offset_top = 86.0
-offset_right = 210.0
-offset_bottom = 144.0
+offset_left = -240.0
+offset_top = 74.0
+offset_right = 240.0
+offset_bottom = 154.0
 grow_horizontal = 2
+mouse_filter = 2
 
 [node name="BossPanel" type="PanelContainer" parent="HUD/TopCenter"]
 visible = false
-custom_minimum_size = Vector2(420, 52)
+custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="HUD/TopCenter/BossPanel"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="BossName" type="Label" parent="HUD/TopCenter/BossPanel/VBox"]
+[node name="Header" type="HBoxContainer" parent="HUD/TopCenter/BossPanel/VBox"]
 layout_mode = 2
-horizontal_alignment = 1
+theme_override_constants/separation = 8
+
+[node name="BossName" type="Label" parent="HUD/TopCenter/BossPanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
 text = "Boss"
 
+[node name="PhaseLabel" type="Label" parent="HUD/TopCenter/BossPanel/VBox/Header"]
+modulate = Color(0.95, 0.82, 0.45, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "◆"
+
+[node name="DiscBadge" type="Label" parent="HUD/TopCenter/BossPanel/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = ""
+
 [node name="BossHP" type="ProgressBar" parent="HUD/TopCenter/BossPanel/VBox"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 show_percentage = false
 
-[node name="TopRight" type="MarginContainer" parent="HUD"]
+[node name="BossPosture" type="ProgressBar" parent="HUD/TopCenter/BossPanel/VBox"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="TopRight" type="VBoxContainer" parent="HUD"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -520.0
-offset_top = 12.0
+offset_left = -560.0
+offset_top = 10.0
 offset_right = -14.0
-offset_bottom = 56.0
+offset_bottom = 136.0
 grow_horizontal = 0
+theme_override_constants/separation = 8
 
 [node name="HBox" type="HBoxContainer" parent="HUD/TopRight"]
 layout_mode = 2
@@ -126,14 +157,24 @@ text = "Temps: 00:00"
 layout_mode = 2
 text = "Pause [Échap]"
 
+[node name="StylePanel" type="PanelContainer" parent="HUD/TopRight"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="StyleLabel" type="Label" parent="HUD/TopRight/StylePanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "3 HITS | RANG B"
+
 [node name="BottomLeft" type="VBoxContainer" parent="HUD"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = -94.0
+offset_left = 16.0
+offset_top = -102.0
 offset_right = 330.0
-offset_bottom = -16.0
+offset_bottom = -14.0
 grow_vertical = 0
 
 [node name="FuelBtn" type="Button" parent="HUD/BottomLeft"]
@@ -141,12 +182,77 @@ layout_mode = 2
 text = "Carburant [R] : Éclats"
 
 [node name="OverheatBar" type="ProgressBar" parent="HUD/BottomLeft"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 max_value = 100.0
 
 [node name="ControlsHint" type="Label" parent="HUD/BottomLeft"]
 layout_mode = 2
-text = "[ZQSD] Bouger | [J/ClicG] Atk | [K/ClicD] Parade | [Espace] Esq | [E] Comp | [Q] Ult"
+theme_override_font_sizes/font_size = 11
+text = "[ZQSD] Bouger | [J/ClicG] Atk | [K/ClicD] Parade | [Esp] Esq"
+
+[node name="BottomRight" type="HBoxContainer" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -496.0
+offset_top = -76.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="BtnAtk" type="Button" parent="HUD/BottomRight"]
+custom_minimum_size = Vector2(86, 52)
+layout_mode = 2
+text = "[J]
+Attaque"
+
+[node name="BtnSkill" type="Button" parent="HUD/BottomRight"]
+custom_minimum_size = Vector2(92, 52)
+layout_mode = 2
+text = "[E] Comp
+PRÊT"
+
+[node name="BtnUlt" type="Button" parent="HUD/BottomRight"]
+custom_minimum_size = Vector2(92, 52)
+layout_mode = 2
+text = "[Q] Ult
+0%"
+
+[node name="BtnParry" type="Button" parent="HUD/BottomRight"]
+custom_minimum_size = Vector2(88, 52)
+layout_mode = 2
+text = "[K] Parer
+PRÊT"
+
+[node name="BtnDodge" type="Button" parent="HUD/BottomRight"]
+custom_minimum_size = Vector2(88, 52)
+layout_mode = 2
+text = "[Esp] Esq
+PRÊT"
+
+[node name="TutorialBanner" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -152.0
+offset_right = 260.0
+offset_bottom = -108.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Label" type="Label" parent="HUD/TutorialBanner"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Tutoriel"
 
 [node name="TouchControls" parent="HUD" instance=ExtResource("3")]
 
@@ -162,14 +268,14 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.05, 0.06, 0.11, 0.74)
+color = Color(0.05, 0.06, 0.11, 0.78)
 
 [node name="Splash" type="TextureRect" parent="HUD/CutInOverlay"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 60.0
-offset_right = 520.0
+offset_right = 540.0
 expand_mode = 1
 stretch_mode = 5
 
@@ -227,10 +333,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -120.0
-offset_right = 240.0
-offset_bottom = 120.0
+offset_left = -250.0
+offset_top = -125.0
+offset_right = 250.0
+offset_bottom = 125.0
 grow_horizontal = 2
 grow_vertical = 2
 
