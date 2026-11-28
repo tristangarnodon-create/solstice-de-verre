@@ -1,12 +1,15 @@
 extends Area2D
 class_name CombatProjectile
-## Projectile pixel art pour attaques à distance (joueur ou boss/ennemis).
-## Peut être intercepté/bloqué par la Parade Parfaite du joueur.
+## Projectile pixel art V4.0 :
+## - Gère les attaques à distance joueur et ennemies
+## - Renvoyé sur Parade Parfaite du joueur (vitesse x1.8, dégâts x2.2, or étincelant, gros dégâts de posture)
+## - Peut frapper les passants Diurnes figés (Loi du Diurne).
 
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 340.0
 var damage: int = 80
 var from_player: bool = true
+var is_reflected: bool = false
 var discipline: String = "echo_pur"
 var is_crit: bool = false
 var life: float = 2.2
@@ -61,9 +64,9 @@ func _physics_process(delta: float) -> void:
 			if global_position.distance_to(body.global_position) <= 26.0:
 				hit_targets.append(body)
 				if body.has_method("apply_hit"):
-					var rx: Dictionary = body.apply_hit(damage, discipline, is_crit, direction * 45.0)
-					var arena := get_tree().current_scene
+					var rx: Dictionary = body.apply_hit(damage, discipline, is_crit or is_reflected, direction * 45.0, (35.0 if is_reflected else 6.0))
 					if not rx.is_empty():
+						ProgressionManager.record_reaction_discovered(str(rx.get("name", "")))
 						var players := get_tree().get_nodes_in_group("player")
 						if not players.is_empty():
 							players[0].reaction_triggered.emit(rx, body.global_position)
@@ -74,8 +77,40 @@ func _physics_process(delta: float) -> void:
 					return
 	else:
 		for p in get_tree().get_nodes_in_group("player"):
-			if is_instance_valid(p) and global_position.distance_to(p.global_position) <= 20.0:
+			if is_instance_valid(p) and global_position.distance_to(p.global_position) <= 22.0:
+				var outcome := "hit"
 				if p.has_method("take_damage"):
-					p.take_damage(damage, null)
+					outcome = str(p.take_damage(damage, null))
+				if outcome == "parried":
+					# Parade Réflective : renvoie le projectile sur l'ennemi le plus proche en or étincelant !
+					from_player = true
+					is_reflected = true
+					is_crit = true
+					hit_targets.clear()
+					speed *= 1.8
+					damage = int(float(damage) * 2.2)
+					life = 2.0
+					pierce = 2
+					var best_dir := -direction
+					var best_dist := 9999.0
+					for body in get_tree().get_nodes_in_group("enemies"):
+						if is_instance_valid(body):
+							var d := global_position.distance_to(body.global_position)
+							if d < best_dist:
+								best_dist = d
+								best_dir = (body.global_position - global_position).normalized()
+					direction = best_dir
+					rotation = direction.angle()
+					if sprite:
+						sprite.modulate = Color("#FFE27A")
+						sprite.scale = Vector2(1.4, 1.4)
+					return
+				queue_free()
+				return
+
+		for di in get_tree().get_nodes_in_group("diurnes"):
+			if is_instance_valid(di) and global_position.distance_to(di.global_position) <= 20.0:
+				if di.has_method("hit_by_echo"):
+					di.hit_by_echo(10)
 				queue_free()
 				return

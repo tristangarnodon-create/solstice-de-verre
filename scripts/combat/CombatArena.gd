@@ -20,7 +20,8 @@ signal combat_finished(victory: bool, stats: Dictionary)
 @onready var boss_name_lbl: Label = $HUD/TopCenter/BossPanel/VBox/Header/BossName
 @onready var phase_lbl: Label = $HUD/TopCenter/BossPanel/VBox/Header/PhaseLabel
 @onready var boss_disc_lbl: Label = $HUD/TopCenter/BossPanel/VBox/Header/DiscBadge
-@onready var boss_hp_bar: ProgressBar = $HUD/TopCenter/BossPanel/VBox/BossHP
+@onready var boss_delay_bar: ProgressBar = $HUD/TopCenter/BossPanel/VBox/BossHPWrap/BossHPDelay
+@onready var boss_hp_bar: ProgressBar = $HUD/TopCenter/BossPanel/VBox/BossHPWrap/BossHP
 @onready var boss_posture_bar: ProgressBar = $HUD/TopCenter/BossPanel/VBox/BossPosture
 @onready var info_lbl: Label = $HUD/TopRight/HBox/InfoLabel
 @onready var btn_pause: Button = $HUD/TopRight/HBox/BtnPause
@@ -59,6 +60,9 @@ var _tut_active: bool = false
 var _tut_step: int = 0
 var _tut_attacks: int = 0
 var _team_cards: Array = []
+var _ult_fx_disc: String = ""
+var _ult_fx_timer: float = 0.0
+var _ult_fx_origin: Vector2 = Vector2.ZERO
 
 var _enemy_scene := preload("res://scenes/combat/EnemyUnit.tscn")
 var _diurne_scene := preload("res://scenes/combat/FrozenDiurne.tscn")
@@ -71,6 +75,8 @@ func _ready() -> void:
 	pause_panel.visible = false
 	style_panel.visible = false
 	tut_banner.visible = false
+	boss_hp_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+	fx_root.draw.connect(_draw_ultimate_fx)
 
 	player.hp_changed.connect(_refresh_team_hud)
 	player.active_char_changed.connect(func(_id, _i): _refresh_team_hud({}))
@@ -188,6 +194,8 @@ func _spawn_current_encounter() -> void:
 		boss_hp_bar.max_value = boss.max_hp
 		boss_hp_bar.value = boss.hp
 		boss_hp_bar.modulate = Color("#E84A4A")
+		boss_delay_bar.max_value = boss.max_hp
+		boss_delay_bar.value = boss.hp
 		boss_posture_bar.max_value = boss.max_posture
 		boss_posture_bar.value = boss.posture
 		boss_disc_lbl.text = ""
@@ -231,8 +239,13 @@ func _process(delta: float) -> void:
 			_combo_hits = 0
 			style_panel.visible = false
 
+	if _ult_fx_timer > 0.0:
+		_ult_fx_timer = maxf(0.0, _ult_fx_timer - delta)
+		fx_root.queue_redraw()
+
 	if active_boss and is_instance_valid(active_boss):
 		boss_hp_bar.value = active_boss.hp
+		boss_delay_bar.value = lerpf(boss_delay_bar.value, boss_hp_bar.value, delta * 3.2)
 		boss_posture_bar.value = active_boss.posture
 		if active_boss.stagger_timer > 0.0:
 			boss_posture_bar.modulate = Color("#FFE26A")
@@ -422,6 +435,10 @@ func _refresh_tutorial_banner() -> void:
 
 
 func _on_ultimate_cutin(char_data: Dictionary) -> void:
+	_ult_fx_disc = str(char_data.get("discipline", "reliure"))
+	_ult_fx_timer = 0.85
+	_ult_fx_origin = player.global_position
+	fx_root.queue_redraw()
 	var hd_path: String = char_data.get("assets", {}).get("hd", "")
 	if ResourceLoader.exists(hd_path):
 		cutin_tex.texture = load(hd_path)
@@ -480,6 +497,45 @@ func _on_player_defeated() -> void:
 		_finish_combat(false)
 
 
+func _draw_ultimate_fx() -> void:
+	if _ult_fx_timer <= 0.0:
+		return
+	var p := 1.0 - (_ult_fx_timer / 0.85)
+	var a := clampf(1.0 - p, 0.0, 1.0)
+	var o := _ult_fx_origin
+	match _ult_fx_disc:
+		"reliure":
+			for i in range(12):
+				var ang := float(i) * TAU / 12.0 + p * 0.4
+				var r := 60.0 + p * 220.0
+				fx_root.draw_line(o - Vector2(cos(ang), sin(ang)) * r, o + Vector2(cos(ang), sin(ang)) * r, Color(0.84, 0.90, 1.0, a * 0.85), 2.5)
+		"dissonance":
+			for ring in range(3):
+				var r := (45.0 + float(ring) * 35.0) + p * 185.0
+				var pts := PackedVector2Array()
+				for k in range(17):
+					var ang := float(k) * TAU / 16.0
+					var jag := 1.0 + (0.16 if k % 2 == 0 else -0.14)
+					pts.append(o + Vector2(cos(ang), sin(ang)) * r * jag)
+				fx_root.draw_polyline(pts, Color(0.95, 0.28, 0.22, a * 0.85), 3.0)
+		"transmutation":
+			for i in range(8):
+				var ang := float(i) * TAU / 8.0 + p * 2.4
+				var dist := 35.0 + p * 175.0
+				var dp := o + Vector2(cos(ang), sin(ang)) * dist
+				fx_root.draw_polygon(PackedVector2Array([dp + Vector2(0, -14), dp + Vector2(10, 0), dp + Vector2(0, 14), dp + Vector2(-10, 0)]), PackedColorArray([Color(0.96, 0.84, 0.45, a * 0.85)]))
+		"horlogerie":
+			var r := 40.0 + p * 210.0
+			fx_root.draw_arc(o, r, 0.0, TAU, 48, Color(0.36, 0.90, 0.94, a * 0.9), 3.5)
+			fx_root.draw_arc(o, r * 0.72, 0.0, TAU, 36, Color(0.95, 0.84, 0.45, a * 0.8), 2.0)
+			fx_root.draw_line(o, o + Vector2(cos(-PI * 0.5 + p * 3.0), sin(-PI * 0.5 + p * 3.0)) * r, Color.WHITE * Color(1, 1, 1, a), 3.0)
+		_:
+			for i in range(14):
+				var ang := float(i) * TAU / 14.0 + sin(p * 4.0) * 0.2
+				var pos_b := o + Vector2(cos(ang) * (40.0 + p * 165.0), sin(ang) * (30.0 + p * 120.0) - p * 48.0)
+				fx_root.draw_circle(pos_b, 6.0, Color(0.55, 0.82, 1.0, a * 0.85))
+
+
 func _finish_combat(victory: bool) -> void:
 	_finished = true
 	AudioManager.set_backlash_muffle(false)
@@ -487,6 +543,7 @@ func _finish_combat(victory: bool) -> void:
 	result_panel.visible = true
 	if victory:
 		AudioManager.play_sfx("ui_confirm")
+		ProgressionManager.record_stat("combats_won", 1)
 		result_lbl.text = "VICTOIRE — RANG %s\nTemps : %02d:%02d\nCombo max / Parades & Esquives : %d hits · %d parades\nLoi du Diurne respectée : %s" % [
 			rank, int(elapsed_time) / 60, int(elapsed_time) % 60, _combo_hits, perfect_count, ("Oui (+Bonus)" if diurne_broken == 0 else "Non")
 		]

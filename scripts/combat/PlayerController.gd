@@ -27,6 +27,7 @@ var team_hp: Dictionary = {}
 var team_max_hp: Dictionary = {}
 var team_energy: Dictionary = {}
 var skill_cooldowns: Dictionary = {}
+var switch_resonance_cd: Dictionary = {}
 var rift_perks: Array = []
 
 var current_fuel: String = "eclats" # eclats | combustion | extraction
@@ -73,6 +74,7 @@ func init_team(ids: Array) -> void:
 	team_max_hp.clear()
 	team_energy.clear()
 	skill_cooldowns.clear()
+	switch_resonance_cd.clear()
 	alba_immune_used = false
 	for cid in ids:
 		var s_cid := str(cid)
@@ -82,12 +84,14 @@ func init_team(ids: Array) -> void:
 		team_hp[s_cid] = int(st["hp"])
 		team_energy[s_cid] = 45.0
 		skill_cooldowns[s_cid] = 0.0
+		switch_resonance_cd[s_cid] = 0.0
 	if team_ids.is_empty():
 		team_ids.append("seraphine")
 		team_max_hp["seraphine"] = 1180
 		team_hp["seraphine"] = 1180
 		team_energy["seraphine"] = 45.0
 		skill_cooldowns["seraphine"] = 0.0
+		switch_resonance_cd["seraphine"] = 0.0
 	active_idx = 0
 	_load_active_sprite()
 	_refresh_fuel_aura()
@@ -142,6 +146,9 @@ func _physics_process(delta: float) -> void:
 	for cid in skill_cooldowns.keys():
 		if skill_cooldowns[cid] > 0.0:
 			skill_cooldowns[cid] = maxf(0.0, skill_cooldowns[cid] - delta)
+	for cid in switch_resonance_cd.keys():
+		if switch_resonance_cd[cid] > 0.0:
+			switch_resonance_cd[cid] = maxf(0.0, switch_resonance_cd[cid] - delta)
 	if combo_reset_timer > 0.0:
 		combo_reset_timer -= delta
 		if combo_reset_timer <= 0.0:
@@ -226,13 +233,24 @@ func cycle_fuel() -> void:
 func switch_to(idx: int) -> void:
 	if idx < 0 or idx >= team_ids.size() or idx == active_idx:
 		return
-	if int(team_hp.get(team_ids[idx], 0)) <= 0:
+	var target_id: String = team_ids[idx]
+	if int(team_hp.get(target_id, 0)) <= 0:
 		return
 	active_idx = idx
 	_load_active_sprite()
 	active_char_changed.emit(get_active_id(), active_idx)
-	AudioManager.play_sfx("attack_slash")
-	_strike_enemies(1.15, 64.0, false)
+	if float(switch_resonance_cd.get(target_id, 0.0)) <= 0.0:
+		switch_resonance_cd[target_id] = 4.0
+		invuln_timer = maxf(invuln_timer, 0.35)
+		team_energy[target_id] = minf(100.0, float(team_energy.get(target_id, 0.0)) + 10.0)
+		var dcol := Color(GameData.disciplines.get(get_active_char().get("discipline", "reliure"), {}).get("color", "#FFE27A"))
+		AudioManager.play_sfx("skill_cast")
+		_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 1.55)
+		perfect_action.emit("RELAIS MNÉSIQUE !", global_position)
+		_strike_enemies(1.45, 108.0, true)
+	else:
+		AudioManager.play_sfx("attack_slash")
+		_strike_enemies(1.15, 64.0, false)
 
 
 func perform_dodge() -> void:
@@ -375,6 +393,11 @@ func perform_ultimate() -> void:
 	_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 2.3)
 	_strike_enemies(float(ult.get("mult", 4.5)) * (1.18 if c_lvl >= 5 else 1.0), 185.0, true)
 
+	if disc == "horlogerie":
+		for body in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(body) and global_position.distance_to(body.global_position) <= 340.0:
+				body.set("stagger_timer", maxf(float(body.get("stagger_timer")), 1.8))
+
 	if c.get("role", "") == "Support":
 		_heal_team(int(float(team_max_hp[cid]) * 0.32))
 		if backlash_timer > 0.0:
@@ -448,6 +471,7 @@ func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool) -> void:
 			if body.has_method("apply_hit"):
 				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0), 18.0 if is_heavy else 6.0)
 				if not rx.is_empty():
+					ProgressionManager.record_reaction_discovered(str(rx.get("name", "")))
 					reaction_triggered.emit(rx, body.global_position)
 					AudioManager.play_sfx("reaction_trigger")
 					_spawn_vfx("reaction_burst", body.global_position, Color(rx.get("color", "#FFFFFF")), 0.0, 1.6)
@@ -518,13 +542,14 @@ func _heal_team(amt: int) -> void:
 	hp_changed.emit(team_hp)
 
 
-func take_damage(raw_dmg: int, attacker: Node2D = null) -> void:
+func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 	var cid := get_active_id()
 	var prog := ProgressionManager.get_char_progress(cid)
 	if parry_window > 0.0:
 		parry_window = 0.0
 		invuln_timer = 0.55
 		AudioManager.play_sfx("perfect_parry")
+		ProgressionManager.record_stat("parries_total", 1)
 		perfect_action.emit("PARADE PARFAITE!", global_position)
 		camera_shake.emit(6.5)
 		_trigger_hitstop(0.05)
@@ -535,12 +560,13 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> void:
 			_add_energy_all(10.0)
 		if attacker and is_instance_valid(attacker) and attacker.has_method("stagger_from_parry"):
 			attacker.stagger_from_parry()
-		return
+		return "parried"
 
 	if perfect_dodge_window > 0.0:
 		perfect_dodge_window = 0.0
 		invuln_timer = 0.72
 		AudioManager.play_sfx("perfect_dodge")
+		ProgressionManager.record_stat("dodges_total", 1)
 		perfect_action.emit("ESQUIVE PARFAITE!", global_position)
 		_add_energy_all(18.0)
 		if cid == "lyra":
@@ -550,10 +576,10 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> void:
 			_add_energy_all(10.0)
 		Engine.time_scale = 0.35
 		get_tree().create_timer(0.42, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
-		return
+		return "dodged"
 
 	if invuln_timer > 0.0:
-		return
+		return "invuln"
 
 	var st := get_active_stats()
 	var def_val := float(st.get("def", 80))
@@ -583,9 +609,10 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> void:
 		for i in range(team_ids.size()):
 			if int(team_hp.get(team_ids[i], 0)) > 0:
 				switch_to(i)
-				return
+				return "hit"
 		state = "ko"
 		player_defeated.emit()
+	return "hit"
 
 
 func _spawn_vfx(vfx_type: String, pos: Vector2, col: Color, rot: float, scl: float) -> void:

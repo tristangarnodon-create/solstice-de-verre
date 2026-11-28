@@ -120,9 +120,23 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = ""
 
-[node name="BossHP" type="ProgressBar" parent="HUD/TopCenter/BossPanel/VBox"]
+[node name="BossHPWrap" type="Control" parent="HUD/TopCenter/BossPanel/VBox"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
+
+[node name="BossHPDelay" type="ProgressBar" parent="HUD/TopCenter/BossPanel/VBox/BossHPWrap"]
+modulate = Color(1, 0.94, 0.78, 0.9)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+show_percentage = false
+
+[node name="BossHP" type="ProgressBar" parent="HUD/TopCenter/BossPanel/VBox/BossHPWrap"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 show_percentage = false
 
 [node name="BossPosture" type="ProgressBar" parent="HUD/TopCenter/BossPanel/VBox"]

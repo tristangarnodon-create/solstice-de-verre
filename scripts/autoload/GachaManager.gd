@@ -41,6 +41,7 @@ func pull(banner_id: String, count: int) -> Dictionary:
 	for i in range(count):
 		results.append(_roll_one(banner))
 
+	ProgressionManager.record_stat("pulls_total", count)
 	ProgressionManager.save_now()
 	pull_completed.emit(banner_id, results)
 	return {"ok": true, "results": results}

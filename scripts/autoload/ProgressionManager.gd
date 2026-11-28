@@ -51,6 +51,15 @@ func init_new_game() -> void:
 		},
 		"tutorial_done": false,
 		"selected_district": "grande_verriere",
+		"stats": {
+			"combats_won": 0,
+			"parries_total": 0,
+			"dodges_total": 0,
+			"pulls_total": 0,
+			"reactions_discovered": [],
+			"shop_buys": 0,
+		},
+		"claimed_missions": [],
 	}
 	# Séraphine Valmont offerte dès le début
 	_ensure_char_owned("seraphine")
@@ -67,6 +76,31 @@ func _migrate_state_defaults() -> void:
 		state["endgame"] = {"rift_best_floor": 0, "boss_ranks": {}}
 	if not state.has("gacha"):
 		state["gacha"] = {"ssr_pity": 0, "sr_pity": 0, "spark": {}, "history": []}
+	if not state.has("stats"):
+		state["stats"] = {"combats_won": 0, "parries_total": 0, "dodges_total": 0, "pulls_total": 0, "reactions_discovered": [], "shop_buys": 0}
+	if not state.has("claimed_missions"):
+		state["claimed_missions"] = []
+
+
+func record_stat(key: String, delta: int = 1) -> void:
+	if not state.has("stats"):
+		_migrate_state_defaults()
+	var st: Dictionary = state["stats"]
+	st[key] = int(st.get(key, 0)) + delta
+	state_changed.emit()
+
+
+func record_reaction_discovered(rx_name: String) -> void:
+	if rx_name == "":
+		return
+	if not state.has("stats"):
+		_migrate_state_defaults()
+	var disc: Array = state["stats"].get("reactions_discovered", [])
+	if not (rx_name in disc):
+		disc.append(rx_name)
+		state["stats"]["reactions_discovered"] = disc
+		save_now()
+		state_changed.emit()
 
 
 func save_now() -> void:
@@ -212,18 +246,21 @@ func buy_shop_item(item_id: String) -> Dictionary:
 			if not spend_silver_shards(30):
 				return {"ok": false, "error": "Éclats d'Argent insuffisants (30 requis)."}
 			add_pearls(160)
+			record_stat("shop_buys", 1)
 			save_now()
 			return {"ok": true, "msg": "+160 Perles de Verre acquises !"}
 		"pearls_1600":
 			if not spend_silver_shards(250):
 				return {"ok": false, "error": "Éclats d'Argent insuffisants (250 requis)."}
 			add_pearls(1600)
+			record_stat("shop_buys", 1)
 			save_now()
 			return {"ok": true, "msg": "+1 600 Perles de Verre acquises !"}
 		"ink_40":
 			if not spend_silver_shards(15):
 				return {"ok": false, "error": "Éclats d'Argent insuffisants (15 requis)."}
 			add_mnemonic_ink(40)
+			record_stat("shop_buys", 1)
 			save_now()
 			return {"ok": true, "msg": "+40 Encre Mnésique acquise !"}
 		"rare_memory":
@@ -242,6 +279,7 @@ func buy_shop_item(item_id: String) -> Dictionary:
 				"hp_flat": randi_range(100, 180),
 			}
 			state["memory_inventory"].append(item)
+			record_stat("shop_buys", 1)
 			save_now()
 			state_changed.emit()
 			return {"ok": true, "msg": "Éclat Rare [%s] forgé (+%d ATQ / +%d PV) !" % [slot, int(item["atk_flat"]), int(item["hp_flat"])]}
