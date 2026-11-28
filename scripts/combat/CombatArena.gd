@@ -187,6 +187,7 @@ func _spawn_current_encounter() -> void:
 		_refresh_boss_phases(boss)
 		boss_hp_bar.max_value = boss.max_hp
 		boss_hp_bar.value = boss.hp
+		boss_hp_bar.modulate = Color("#E84A4A")
 		boss_posture_bar.max_value = boss.max_posture
 		boss_posture_bar.value = boss.posture
 		boss_disc_lbl.text = ""

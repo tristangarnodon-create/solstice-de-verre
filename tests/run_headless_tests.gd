@@ -1,8 +1,21 @@
 extends SceneTree
-## Suite de tests QA V2.0 : données, unicité narration, cartes, projectiles/combat, Faille persistante, Gacha et 18 scènes.
+## Suite de tests QA V3.0 :
+## - Dimensions studio (cartes 640x360, 24 persos 384x448, 8 boss 448x448, title/gacha 1280x720)
+## - Boutique d'Éclats d'Argent, DialogueOverlay + contexte décor, Faille persistante, Gacha, et 18 scènes.
 
 func _init() -> void:
 	call_deferred("_run_tests")
+
+
+func _check_png_size(res_path: String, expected: Vector2i) -> int:
+	if not FileAccess.file_exists(res_path):
+		printerr("FAIL: fichier manquant -> ", res_path)
+		return 1
+	var img := Image.load_from_file(ProjectSettings.globalize_path(res_path))
+	if img == null or img.get_size() != expected:
+		printerr("FAIL: dimensions ", res_path, " attendu ", expected, " obtenu ", (img.get_size() if img else Vector2i.ZERO))
+		return 1
+	return 0
 
 
 func _run_tests() -> void:
@@ -19,7 +32,7 @@ func _run_tests() -> void:
 		quit(1)
 		return
 
-	# 1. 24 persos, short_names et 14 cartes
+	# 1. 24 persos, assets HD/portraits/spritesheets 384x448
 	if gd.characters.size() != 24:
 		printerr("FAIL: attendu 24 personnages")
 		failures += 1
@@ -27,32 +40,45 @@ func _run_tests() -> void:
 		if str(c.get("short_name", "")) == "" or str(c.get("short_name", "")) == "Maître":
 			printerr("FAIL: short_name invalide pour ", c["id"])
 			failures += 1
-		for key in ["hd", "portrait_0", "portrait_1", "portrait_2", "avatar", "spritesheet"]:
+		for key in ["hd", "portrait_0", "portrait_1", "portrait_2", "avatar"]:
 			if not FileAccess.file_exists(c["assets"][key]):
 				printerr("FAIL: asset manquant -> ", c["assets"][key])
 				failures += 1
+		failures += _check_png_size(c["assets"]["spritesheet"], Vector2i(384, 448))
 
+	# 2. 14 cartes 640x360 + 8 boss 448x448 + title/gacha 1280x720
 	for d in gd.districts:
 		for mode in ["day", "white"]:
-			var mp := "res://assets/pixel/maps/%s_%s.png" % [d["id"], mode]
-			if not FileAccess.file_exists(mp):
-				printerr("FAIL: carte manquante -> ", mp)
-				failures += 1
+			failures += _check_png_size("res://assets/pixel/maps/%s_%s.png" % [d["id"], mode], Vector2i(640, 360))
+	for mode in ["day", "white"]:
+		failures += _check_png_size("res://assets/pixel/maps/hub_refuge_%s.png" % mode, Vector2i(640, 360))
+	for b in gd.bosses:
+		failures += _check_png_size("res://assets/pixel/bosses/%s_sheet.png" % b["id"], Vector2i(448, 448))
+	failures += _check_png_size("res://assets/pixel/ui/title_bg.png", Vector2i(1280, 720))
+	failures += _check_png_size("res://assets/pixel/ui/gacha_bg.png", Vector2i(1280, 720))
 
-	# 2. Unicité des 24 quêtes d'affinité
+	# 3. Unicité des 24 quêtes d'affinité
 	var seen_intros := {}
 	for cid in gd.affinity_quests.keys():
 		var intro: String = gd.affinity_quests[cid]["dialogue"][0]["text"]
 		if seen_intros.has(intro) or "voir Maître" in intro:
-			printerr("FAIL: quête d'affinité dupliquée ou générique -> ", cid)
+			printerr("FAIL: quête d'affinité dupliquée -> ", cid)
 			failures += 1
 		seen_intros[intro] = true
 	if seen_intros.size() != 24:
 		printerr("FAIL: attendu 24 quêtes d'affinité uniques")
 		failures += 1
 
-	# 3. Faille 63e Minute persistante
+	# 4. Boutique d'Éclats d'Argent + Faille persistante
 	pm.init_new_game()
+	pm.add_silver_shards(100)
+	var s1: Dictionary = pm.buy_shop_item("pearls_160")
+	var s2: Dictionary = pm.buy_shop_item("ink_40")
+	var s3: Dictionary = pm.buy_shop_item("rare_memory")
+	if not (s1.get("ok", false) and s2.get("ok", false) and s3.get("ok", false)):
+		printerr("FAIL: buy_shop_item échoué")
+		failures += 1
+
 	pm.reset_rift_run()
 	pm.add_rift_perk("+15% ATQ")
 	pm.advance_rift_run()
@@ -61,7 +87,17 @@ func _run_tests() -> void:
 		failures += 1
 	pm.reset_rift_run()
 
-	# 4. Simulation Gacha 1000 tirages + Spark
+	# 5. DialogueOverlay contextuel sans bouton Skip
+	var dlg_packed := load("res://scenes/story/DialogueOverlay.tscn") as PackedScene
+	var dlg := dlg_packed.instantiate()
+	root.add_child(dlg)
+	dlg.call("start_dialogue", gd.call("get_chapter", "act1_ch1")["dialogue"], {"district": "quai_13", "white_hour": true})
+	if dlg.find_child("*Skip*", true, false) != null:
+		printerr("FAIL: bouton Skip interdit détecté")
+		failures += 1
+	dlg.free()
+
+	# 6. Simulation Gacha 1000 tirages
 	pm.add_pearls(200000)
 	var counts := {"UR": 0, "SSR": 0, "SR": 0, "R": 0}
 	for _k in range(100):
@@ -73,7 +109,7 @@ func _run_tests() -> void:
 	if counts["SSR"] + counts["UR"] < 12:
 		failures += 1
 
-	# 5. Chargement & instanciation des 18 scènes .tscn avec vérification script
+	# 7. Chargement & instanciation des 18 scènes .tscn
 	var scenes := [
 		"res://scenes/boot/MainBoot.tscn",
 		"res://scenes/boot/TitleScreen.tscn",
@@ -106,12 +142,12 @@ func _run_tests() -> void:
 			failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V2.0: ", scenes.size(), "/18")
+	print("Scènes vérifiées V3.0: ", scenes.size(), "/18")
 
 	pm.init_new_game()
 	if failures == 0:
-		print("ALL_V2_QA_TESTS_PASSED")
+		print("ALL_V3_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V2_QA_FAILED: ", failures)
+		printerr("V3_QA_FAILED: ", failures)
 		quit(1)
