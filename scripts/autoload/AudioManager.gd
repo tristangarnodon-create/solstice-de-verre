@@ -151,3 +151,15 @@ func set_backlash_muffle(enabled: bool) -> void:
 		_lowpass_effect.cutoff_hz = 620.0
 	else:
 		_lowpass_effect.cutoff_hz = 20000.0
+
+
+func _exit_tree() -> void:
+	for p in [music_player_a, music_player_b, voice_player]:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	for sp in sfx_pool:
+		if is_instance_valid(sp):
+			sp.stop()
+			sp.stream = null
+	_stream_cache.clear()

@@ -4,6 +4,9 @@ extends Control
 
 @onready var stage: Node = $Stage
 @onready var dialogue: Control = $DialogueLayer/DialogueOverlay
+@onready var transition_fade: ColorRect = $OverlayHUD/TransitionFade
+@onready var fps_label: Label = $OverlayHUD/FpsLabel
+var _fade_tween: Tween = null
 
 var _active_screen: Node = null
 var _pending_chapter: Dictionary = {}
@@ -35,6 +38,14 @@ func _ready() -> void:
 	_show_hub()
 
 
+func _process(_delta: float) -> void:
+	if is_instance_valid(fps_label):
+		var show_fps: bool = bool(SaveManager.settings.get("show_fps", false))
+		fps_label.visible = show_fps
+		if show_fps:
+			fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+
+
 func _swap_screen(key: String, before_add: Callable = Callable()) -> Node:
 	if _active_screen and is_instance_valid(_active_screen):
 		_active_screen.queue_free()
@@ -43,6 +54,12 @@ func _swap_screen(key: String, before_add: Callable = Callable()) -> Node:
 		before_add.call(inst)
 	stage.add_child(inst)
 	_active_screen = inst
+	if is_instance_valid(transition_fade) and is_inside_tree():
+		if _fade_tween and _fade_tween.is_valid():
+			_fade_tween.kill()
+		transition_fade.color.a = 0.72
+		_fade_tween = create_tween()
+		_fade_tween.tween_property(transition_fade, "color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
 	return inst
 
 

@@ -17,3 +17,24 @@ layer = 10
 
 [node name="DialogueOverlay" parent="DialogueLayer" instance=ExtResource("2")]
 visible = false
+
+[node name="OverlayHUD" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="TransitionFade" type="ColorRect" parent="OverlayHUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.07, 0)
+
+[node name="FpsLabel" type="Label" parent="OverlayHUD"]
+visible = false
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 110.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.84, 0.45, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "60 FPS"

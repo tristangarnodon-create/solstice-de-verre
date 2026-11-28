@@ -15,6 +15,7 @@ var settings: Dictionary = {
 	"touch_opacity": 0.72,
 	"touch_scale": 1.0,
 	"fullscreen": false,
+	"show_fps": false,
 }
 
 

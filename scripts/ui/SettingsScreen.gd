@@ -8,7 +8,10 @@ signal back_to_hub
 @onready var s_sfx: HSlider = $Margin/VBox/List/SfxRow/Slider
 @onready var s_voice: HSlider = $Margin/VBox/List/VoiceRow/Slider
 @onready var btn_quality: Button = $Margin/VBox/List/PerfRow/BtnQuality
+@onready var btn_fps: Button = $Margin/VBox/List/PerfRow/BtnFps
 @onready var btn_touch: Button = $Margin/VBox/List/TouchRow/BtnTouch
+@onready var s_touch_opacity: HSlider = $Margin/VBox/List/TouchOpacityRow/Slider
+@onready var s_touch_scale: HSlider = $Margin/VBox/List/TouchScaleRow/Slider
 @onready var save_edit: LineEdit = $Margin/VBox/List/SaveBox/SaveCode
 @onready var btn_export: Button = $Margin/VBox/List/SaveBox/BtnExport
 @onready var btn_import: Button = $Margin/VBox/List/SaveBox/BtnImport
@@ -21,14 +24,31 @@ func _ready() -> void:
 	s_music.value = float(SaveManager.settings.get("music_volume", 0.78))
 	s_sfx.value = float(SaveManager.settings.get("sfx_volume", 0.85))
 	s_voice.value = float(SaveManager.settings.get("voice_volume", 0.80))
+	s_touch_opacity.value = float(SaveManager.settings.get("touch_opacity", 0.72))
+	s_touch_scale.value = float(SaveManager.settings.get("touch_scale", 1.0))
 
 	s_music.value_changed.connect(func(v): _set_vol("music_volume", v))
 	s_sfx.value_changed.connect(func(v): _set_vol("sfx_volume", v))
 	s_voice.value_changed.connect(func(v): _set_vol("voice_volume", v))
+	s_touch_opacity.value_changed.connect(func(v):
+		SaveManager.settings["touch_opacity"] = v
+		SaveManager.save_settings()
+		InputManager.input_mode_changed.emit(InputManager.current_mode)
+	)
+	s_touch_scale.value_changed.connect(func(v):
+		SaveManager.settings["touch_scale"] = v
+		SaveManager.save_settings()
+		InputManager.input_mode_changed.emit(InputManager.current_mode)
+	)
 
 	btn_quality.pressed.connect(func():
 		var cur: String = SaveManager.settings.get("quality_mode", "high")
 		SaveManager.settings["quality_mode"] = "eco" if cur == "high" else "high"
+		SaveManager.save_settings()
+		_refresh_labels()
+	)
+	btn_fps.pressed.connect(func():
+		SaveManager.settings["show_fps"] = not bool(SaveManager.settings.get("show_fps", false))
 		SaveManager.save_settings()
 		_refresh_labels()
 	)
@@ -63,6 +83,7 @@ func _set_vol(key: String, val: float) -> void:
 func _refresh_labels() -> void:
 	var q: String = SaveManager.settings.get("quality_mode", "high")
 	btn_quality.text = "Qualité Graphique : %s" % ("Haute (Particules)" if q == "high" else "Éco (30+ FPS Mobile)")
+	btn_fps.text = "Compteur FPS : %s" % ("ON" if bool(SaveManager.settings.get("show_fps", false)) else "OFF")
 	btn_touch.text = "Overlay Tactile : %s" % ("Forcé ON" if InputManager.force_touch_overlay else "Auto (Détection)")
 	var packs := GameData.loaded_dlc_packs
 	dlc_lbl.text = "Extensions (.pck dans user://dlc/) chargées : %s" % (", ".join(packs) if not packs.is_empty() else "Aucune (jeu de base v1.0)")
