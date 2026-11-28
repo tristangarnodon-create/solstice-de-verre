@@ -6,7 +6,7 @@
 - [x] **Phase V5-1** — Renaissance architecturale pixel art des 6 cartes (`640×360` `_day`/`_white`) & 4 props (`ghost_tram`, `memory_chest`, `diurne_frozen`, `quest_portal`)
 - [x] **Phase V5-2** — Refonte spritesheets 32-bit des 24 chibis (`64×64`), 6 ennemis & 8 boss (`112×112`)
 - [x] **Phase V5-3** — Shader temps réel Heure Blanche, vie ambiante du Refuge/Quartiers & jus combat AAA
-- [ ] **Phase V5-4** — Immersion narrative (`DialogueOverlay`) & Révélation Gacha radieuse
+- [x] **Phase V5-4** — Immersion narrative (`DialogueOverlay`) & Révélation Gacha radieuse
 - [ ] **Phase V5-5** — QA V5.0 (`19/19`), Audit visuel 15 captures GPU & Re-builds Windows/Android/iOS + Push final
 
 ## Avancement V4.0 (Base Complétée)

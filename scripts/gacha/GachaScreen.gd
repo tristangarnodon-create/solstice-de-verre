@@ -54,6 +54,9 @@ var current_banner_id: String = "permanent_val_dorphee"
 var _last_results: Array = []
 var _solo_queue: Array = []
 var _solo_idx: int = 0
+var _reveal_fx: Control = null
+var _reveal_fx_t: float = 0.0
+var _reveal_col: Color = Color("#FFD966")
 
 const RARITY_COLORS := {
 	"UR": Color("#FFD966"),
@@ -89,7 +92,19 @@ func _ready() -> void:
 	btn_history.pressed.connect(_open_history)
 	btn_close_modal.pressed.connect(func(): info_modal.visible = false)
 	ProgressionManager.currency_changed.connect(_refresh_header)
+	_reveal_fx = Control.new()
+	_reveal_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_reveal_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reveal_fx.draw.connect(_draw_reveal_fx)
+	solo_overlay.add_child(_reveal_fx)
+	solo_overlay.move_child(_reveal_fx, 1)
 	refresh()
+
+
+func _process(delta: float) -> void:
+	if solo_overlay.visible and is_instance_valid(_reveal_fx):
+		_reveal_fx_t += delta
+		_reveal_fx.queue_redraw()
 
 
 func _refresh_header() -> void:
@@ -226,10 +241,21 @@ func _show_solo_card(item: Dictionary) -> void:
 
 	solo_overlay.visible = true
 	reveal_overlay.visible = false
-	solo_glow.color = Color(col.r, col.g, col.b, 0.16)
+	_reveal_col = col
+	_reveal_fx_t = 0.0
+	if is_instance_valid(_reveal_fx):
+		_reveal_fx.queue_redraw()
+	solo_glow.color = Color(col.r, col.g, col.b, 0.18)
 	var hd_p: String = str(ch.get("assets", {}).get("hd", ""))
 	if ResourceLoader.exists(hd_p):
 		solo_splash.texture = load(hd_p)
+	solo_splash.pivot_offset = solo_splash.size * 0.5
+	solo_splash.scale = Vector2(0.92, 0.92)
+	solo_splash.modulate.a = 0.0
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(solo_splash, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(solo_splash, "modulate:a", 1.0, 0.22)
 
 	var stars := "★★★★" if rar == "UR" else ("★★★" if rar == "SSR" else ("★★" if rar == "SR" else "★"))
 	solo_rarity.text = "%s %s — %s" % [stars, rar, ("NOUVEAU PERSONNAGE !" if bool(item["is_new"]) else "DOUBLON RÉSONANCE")]
@@ -375,3 +401,34 @@ func _open_shop() -> void:
 		)
 		modal_shop.add_child(btn)
 	info_modal.visible = true
+
+
+func _draw_reveal_fx() -> void:
+	if _reveal_fx == null or not solo_overlay.visible:
+		return
+	var sz := _reveal_fx.size
+	if sz.x <= 4.0:
+		return
+	var center := Vector2(sz.x * 0.26, sz.y * 0.50)
+	var ray_count := 10
+	for i in range(ray_count):
+		var a0 := float(i) * (TAU / float(ray_count)) + _reveal_fx_t * 0.28
+		var a1 := a0 + 0.16
+		var r := sz.x * 0.65
+		var poly := PackedVector2Array([
+			center,
+			center + Vector2(cos(a0), sin(a0)) * r,
+			center + Vector2(cos(a1), sin(a1)) * r,
+		])
+		var rc := Color(_reveal_col.r, _reveal_col.g, _reveal_col.b, 0.11 if i % 2 == 0 else 0.05)
+		var rc0 := Color(_reveal_col.r, _reveal_col.g, _reveal_col.b, 0.0)
+		_reveal_fx.draw_polygon(poly, PackedColorArray([rc, rc0, rc0]))
+	_reveal_fx.draw_arc(center, 220.0 + sin(_reveal_fx_t * 2.0) * 10.0, 0.0, TAU, 48, Color(_reveal_col.r, _reveal_col.g, _reveal_col.b, 0.45), 2.5, true)
+	_reveal_fx.draw_arc(center, 260.0, 0.0, TAU, 48, Color(1.0, 0.96, 0.85, 0.22), 1.5, true)
+	for m in range(22):
+		var fm := float(m)
+		var ma := fm * (TAU / 22.0) + _reveal_fx_t * (0.22 + 0.04 * float(m % 3))
+		var dist := 150.0 + float((m % 4) * 48) + sin(_reveal_fx_t * 1.8 + fm) * 16.0
+		var mp := center + Vector2(cos(ma), sin(ma)) * dist
+		var alpha := 0.35 + 0.35 * sin(_reveal_fx_t * 3.0 + fm)
+		_reveal_fx.draw_circle(mp, 2.5 if m % 2 == 0 else 1.8, Color(_reveal_col.r, _reveal_col.g, _reveal_col.b, alpha))

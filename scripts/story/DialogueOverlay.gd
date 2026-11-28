@@ -51,11 +51,15 @@ var _mg_target: int = 3
 var _mg_phase: float = 0.0
 var _mg_done_cb: Callable = Callable()
 var _suture_coords: Array[Vector2] = [Vector2(70, 56), Vector2(215, 130), Vector2(365, 52), Vector2(505, 124)]
+var _hint_pulse_t: float = 0.0
+@onready var dialogue_box: PanelContainer = $DialogueBox
+var _box_base_left: float = 44.0
 
 
 func _ready() -> void:
 	minigame_panel.visible = false
 	log_panel.visible = false
+	_box_base_left = dialogue_box.offset_left
 	mg_stage.draw.connect(_draw_mg_stage)
 	btn_log.pressed.connect(func():
 		log_text.text = "\n\n".join(_history_entries)
@@ -116,8 +120,14 @@ func _apply_portrait(panel: PanelContainer, tex_rect: TextureRect, expr_lbl: Lab
 		tex_rect.texture = load(p_path)
 	var expr_list: Array = ch.get("expressions", [])
 	expr_lbl.text = str(expr_list[e_idx].get("label", "")) if e_idx < expr_list.size() else ""
+	panel.pivot_offset = panel.size * 0.5
 	panel.modulate = Color.WHITE if is_active else Color(0.52, 0.56, 0.66, 0.86)
-	panel.scale = Vector2(1.03, 1.03) if is_active else Vector2(0.95, 0.95)
+	if is_active:
+		panel.scale = Vector2(0.98, 0.98)
+		var tw := create_tween()
+		tw.tween_property(panel, "scale", Vector2(1.03, 1.03), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		panel.scale = Vector2(0.95, 0.95)
 
 
 func _show_current_line() -> void:
@@ -141,6 +151,8 @@ func _show_current_line() -> void:
 	var ch := GameData.get_character(_current_speaker_id)
 
 	speaker_lbl.text = str(ch.get("name", _current_speaker_id))
+	var d_col := Color(GameData.disciplines.get(str(ch.get("discipline", "")), {}).get("color", "#DFC48C"))
+	speaker_lbl.add_theme_color_override("font_color", d_col)
 	title_lbl.text = "— " + str(ch.get("title", ""))
 
 	var two_speakers := (other_id != "")
@@ -163,7 +175,12 @@ func _show_current_line() -> void:
 	text_lbl.visible_characters = 0
 	visible_chars_f = 0.0
 	is_typing = true
+	next_hint.modulate.a = 1.0
 	next_hint.text = "Réplique %d/%d — Clic / [Espace] pour afficher" % [line_idx + 1, lines.size()]
+	if expr_idx == 2 or full_text.ends_with("!"):
+		var tw := create_tween()
+		for off in [-5.0, 5.0, -3.0, 0.0]:
+			tw.tween_property(dialogue_box, "offset_left", _box_base_left + off, 0.035)
 
 
 func _process(delta: float) -> void:
@@ -172,6 +189,9 @@ func _process(delta: float) -> void:
 	if _active_mg_type != "":
 		_mg_phase += delta * 2.5
 		mg_stage.queue_redraw()
+	if not is_typing:
+		_hint_pulse_t += delta
+		next_hint.modulate.a = 0.65 + 0.35 * sin(_hint_pulse_t * 3.8)
 	if is_typing:
 		visible_chars_f += delta * 52.0
 		_blip_accum += delta
