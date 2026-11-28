@@ -1,8 +1,7 @@
 extends SceneTree
-## Suite de tests QA V4.0 :
+## Suite de tests QA V5.0 :
 ## - Dimensions studio (cartes 640x360, 24 persos 384x448, 8 boss 448x448, title/gacha 1280x720)
-## - Boutique d'Éclats d'Argent, Faille persistante, 20 Missions Carnet de Veille, Réactions Mnésiques,
-##   DialogueOverlay + contexte décor, Gacha, Archives 5 onglets, DistrictMap minimap, et 19 scènes.
+## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, Réactions, DialogueOverlay, Gacha, et 19 scènes.
 
 func _init() -> void:
 	call_deferred("_run_tests")
@@ -175,12 +174,18 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V4.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V5.0: ", scenes.size(), "/19")
+
+	# 8. Shader atmosphérique Heure Blanche
+	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
+	if atmo_sh == null:
+		printerr("FAIL: shader white_hour_atmosphere.gdshader introuvable ou invalide")
+		failures += 1
 
 	pm.init_new_game()
 	if failures == 0:
-		print("ALL_V4_QA_TESTS_PASSED")
+		print("ALL_V5_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V4_QA_FAILED: ", failures)
+		printerr("V5_QA_FAILED: ", failures)
 		quit(1)

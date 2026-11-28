@@ -24,7 +24,7 @@ func refresh() -> void:
 		var disc_name: String = str(GameData.disciplines.get(b["discipline"], {}).get("name", b["discipline"])).split("(")[0].strip_edges()
 
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(560, 146)
+		card.custom_minimum_size = Vector2(540, 152)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 		var hb := HBoxContainer.new()
@@ -50,7 +50,8 @@ func refresh() -> void:
 		hb.add_child(vb)
 
 		var title := Label.new()
-		title.add_theme_font_size_override("font_size", 18)
+		title.add_theme_font_size_override("font_size", 16)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD
 		title.text = "%s — %s" % [b["name"], b["title"]]
 		vb.add_child(title)
 

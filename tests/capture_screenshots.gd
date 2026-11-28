@@ -1,7 +1,7 @@
 extends SceneTree
-## Capture de 12 vrais screenshots GPU pour l'audit visuel complet V4.0.
+## Capture de 15 vrais screenshots GPU pour l'audit visuel complet V5.0.
 
-const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v4"
+const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v5"
 
 
 func _init() -> void:
@@ -120,7 +120,17 @@ func _run_captures() -> void:
 	root.get_texture().get_image().save_png(OUT_DIR.path_join("12_archives_chronologie.png"))
 	print("CAPTURED: 12_archives_chronologie.png")
 	arch.queue_free()
+	await process_frame
+
+	# 13. BossRush — Épreuves des Rémanences (fond Quai 13)
+	await _snap(_inst("res://scenes/endgame/BossRush.tscn"), "13_boss_rush.png", 8)
+
+	# 14. RiftRoguelite — Faille de la 63e Minute (fond Basse-Horloge)
+	await _snap(_inst("res://scenes/endgame/RiftRoguelite.tscn"), "14_rift_roguelite.png", 8)
+
+	# 15. SettingsScreen — Contrôles, Tactile & FPS
+	await _snap(_inst("res://scenes/ui/SettingsScreen.tscn"), "15_settings_controls.png", 8)
 
 	pm.init_new_game()
-	print("ALL_V4_SCREENSHOTS_CAPTURED")
+	print("ALL_V5_SCREENSHOTS_CAPTURED")
 	quit(0)

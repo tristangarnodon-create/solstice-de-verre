@@ -1,13 +1,13 @@
-# DEV_STATE — Solstice de Verre (V5.0 Masterpiece Studio — EN COURS)
+# DEV_STATE — Solstice de Verre (V5.0 Masterpiece Studio — TERMINÉ)
 
-> Édition **Solstice de Verre V5.0 Masterpiece Studio Polish** en cours.
+> Édition **Solstice de Verre V5.0 Masterpiece Studio Polish** terminée, auditée sur GPU (`15/15` captures) et exportée sur Windows, Android et iOS.
 
 ## Avancement V5.0
 - [x] **Phase V5-1** — Renaissance architecturale pixel art des 6 cartes (`640×360` `_day`/`_white`) & 4 props (`ghost_tram`, `memory_chest`, `diurne_frozen`, `quest_portal`)
 - [x] **Phase V5-2** — Refonte spritesheets 32-bit des 24 chibis (`64×64`), 6 ennemis & 8 boss (`112×112`)
 - [x] **Phase V5-3** — Shader temps réel Heure Blanche, vie ambiante du Refuge/Quartiers & jus combat AAA
 - [x] **Phase V5-4** — Immersion narrative (`DialogueOverlay`) & Révélation Gacha radieuse
-- [ ] **Phase V5-5** — QA V5.0 (`19/19`), Audit visuel 15 captures GPU & Re-builds Windows/Android/iOS + Push final
+- [x] **Phase V5-5** — QA V5.0 (`ALL_V5_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel **15 captures GPU**, Correctifs Endgame & Re-builds Windows / Android / iOS vérifiés + Push final
 
 ## Avancement V4.0 (Base Complétée)
 - [x] **Phase V4-1** — Saut artistique pixel art 32-bit haute densité (bruit FBM organique sur les 6 cartes `640×360`, ombres d'occlusion ambiante, reflets vitraux, nouvelle skyline gothique `title_bg.png`, ombrage directionnel sculpté sur les 24 chibis `64×64` et 8 boss `112×112`)
@@ -16,7 +16,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V4.0 Masterpiece)
-- **Windows** : `builds/windows/SolsticeDeVerre.exe` (160,37 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (105,72 Mo — `arm64-v8a`, manifeste et assets vérifiés)
+## Livrables Compilés Locaux (V5.0 Masterpiece Studio)
+- **Windows** : `builds/windows/SolsticeDeVerre.exe` (160,63 Mo — `WIN_SMOKE_EXIT=0`)
+- **Android** : `builds/android/SolsticeDeVerre.apk` (105,98 Mo — `arm64-v8a`, manifeste et assets vérifiés)
 - **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + pipeline GitHub Actions `.github/workflows/build_ios.yml`

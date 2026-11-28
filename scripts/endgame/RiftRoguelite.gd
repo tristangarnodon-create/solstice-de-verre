@@ -41,7 +41,9 @@ func refresh() -> void:
 	]
 	for r in rooms:
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(265, 170)
+		btn.custom_minimum_size = Vector2(0, 170)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD
 		if r["type"] == "heal":
 			btn.text = "%s\n\nRécupération sûre !\nBénédiction : %s\nRécompense : +40 Perles & Étage +1" % [r["title"], r["perk"]]
 			btn.modulate = Color("#8CE8A8")
