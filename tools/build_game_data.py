@@ -235,6 +235,13 @@ def parse_characters(cahier_data):
             "id": meta["id"],
             "slug": f"{num:02d}_{slug}",
             "name": name,
+            "short_name": {
+                "seraphine": "Séraphine", "cassien": "Cassien", "eliott": "Eliott", "isolde": "Isolde", "noemi": "Noémi",
+                "kaelen": "Kaelen", "lyra": "Lyra", "darius": "Darius", "soren": "Soren", "maelis": "Maelis",
+                "aurelia": "Aurélia", "julien": "Julien", "viktorien": "Viktorien", "celeste": "Céleste", "malachie": "Malachie",
+                "alaric": "Alaric", "eleonore": "Néo", "alba": "Alba", "hadrien": "Hadrien", "yuna": "Yuna",
+                "orphee": "Orphée-Zéro", "iris": "Iris", "dante": "Dante", "veronica": "Véronica",
+            }[meta["id"]],
             "title": title,
             "age": age_m.group(1).strip() if age_m else "Inconnu",
             "faction": meta["faction"],
@@ -948,15 +955,22 @@ def main():
     chars = parse_characters(cahier)
     assert len(chars) == 24, f"Attendu 24 persos, trouvé {len(chars)}"
 
+    from story_and_affinity_v2 import get_story_acts_v2, get_affinity_quests_v2, get_hub_duos
+
     outputs = {
-        "characters.json": {"version": 1, "factions": FACTIONS_INFO, "characters": chars},
+        "characters.json": {"version": 2, "factions": FACTIONS_INFO, "characters": chars},
         "banners.json": build_banners(chars),
         "disciplines.json": build_disciplines(),
         "districts.json": build_districts(),
         "relics_memories.json": build_relics_memories(chars),
         "enemies_bosses.json": build_enemies_bosses(),
-        "story_acts.json": build_story_acts(),
-        "affinity_and_hub.json": build_affinity_and_hub(chars),
+        "story_acts.json": get_story_acts_v2(),
+        "affinity_and_hub.json": {
+            "affinity_quests": get_affinity_quests_v2(chars),
+            "relations": build_affinity_and_hub(chars)["relations"],
+            "hub_barks": build_affinity_and_hub(chars)["hub_barks"],
+            "hub_duos": get_hub_duos(),
+        },
     }
 
     for fname, payload in outputs.items():

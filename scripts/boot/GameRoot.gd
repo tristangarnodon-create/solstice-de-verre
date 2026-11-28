@@ -1,5 +1,5 @@
 extends Control
-## Orchestrateur principal du jeu reliant Hub, Campagne, Quartiers, Combat,
+## Orchestrateur principal V2.0 reliant Hub, Campagne, Quartiers, Combat,
 ## Dialogue non-passable, Gacha, Roster, Faille 63e Minute, Boss Rush, Archives et Paramètres.
 
 @onready var stage: Node = $Stage
@@ -25,7 +25,6 @@ var _scenes := {
 
 func _ready() -> void:
 	dialogue.visible = false
-	# Si le premier chapitre n'est pas encore terminé, lancer directement l'introduction narrative!
 	if not ("act1_ch1" in ProgressionManager.state.get("completed_chapters", [])):
 		var ch1 := GameData.get_chapter("act1_ch1")
 		if not ch1.is_empty():
@@ -35,10 +34,12 @@ func _ready() -> void:
 	_show_hub()
 
 
-func _swap_screen(key: String) -> Node:
+func _swap_screen(key: String, before_add: Callable = Callable()) -> Node:
 	if _active_screen and is_instance_valid(_active_screen):
 		_active_screen.queue_free()
 	var inst: Node = _scenes[key].instantiate()
+	if before_add.is_valid():
+		before_add.call(inst)
 	stage.add_child(inst)
 	_active_screen = inst
 	return inst
@@ -146,8 +147,8 @@ func _run_affinity_chapter(char_id: String) -> void:
 
 
 func _start_combat(cfg: Dictionary) -> void:
-	var arena := _swap_screen("combat")
-	arena.start_encounter(cfg)
+	# Passage de config AVANT _ready() -> élimine tout double-spawn !
+	var arena := _swap_screen("combat", func(inst): inst.config = cfg)
 	arena.combat_finished.connect(func(victory: bool, stats: Dictionary):
 		if _combat_context == "chapter":
 			if victory and not _pending_chapter.is_empty():
@@ -155,15 +156,10 @@ func _start_combat(cfg: Dictionary) -> void:
 			_show_campaign()
 		elif _combat_context == "rift":
 			if victory:
-				var rf := _swap_screen("rift")
-				rf.back_to_hub.connect(_show_hub)
-				rf.launch_rift_combat.connect(func(ncfg):
-					_combat_context = "rift"
-					_start_combat(ncfg)
-				)
-				rf.advance_after_victory()
+				ProgressionManager.advance_rift_run()
 			else:
-				_show_rift()
+				ProgressionManager.reset_rift_run()
+			_show_rift()
 		elif _combat_context == "boss_rush":
 			if victory:
 				ProgressionManager.record_boss_rank(cfg.get("boss_rush_id", ""), stats.get("rank", "B"))

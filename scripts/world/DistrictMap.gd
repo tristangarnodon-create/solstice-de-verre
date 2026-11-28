@@ -54,11 +54,10 @@ func _load_district() -> void:
 	var dist: Dictionary = GameData.districts[district_idx]
 	var white_hour := bool(ProgressionManager.state.get("is_white_hour", true))
 	var suffix := "white" if white_hour else "day"
-	var ts_path := "res://assets/pixel/tilesets/%s_%s.png" % [dist["id"], suffix]
+	var ts_path := "res://assets/pixel/maps/%s_%s.png" % [dist["id"], suffix]
 	if ResourceLoader.exists(ts_path):
 		floor_sprite.texture = load(ts_path)
-		floor_sprite.region_enabled = true
-		floor_sprite.region_rect = Rect2(0, 0, 900, 520)
+		floor_sprite.region_enabled = false
 
 	rain_particles.emitting = white_hour and SaveManager.settings.get("quality_mode", "high") == "high"
 	dist_lbl.text = "%s — %s (%s)" % [

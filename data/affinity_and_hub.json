@@ -3,45 +3,68 @@
     "seraphine": {
       "char_id": "seraphine",
       "title": "Chapitre d'Affinité — Séraphine Valmont",
-      "subtitle": "La Relieuse de Cendres",
-      "reward_pearls": 160,
+      "subtitle": "La Relieuse de Cendres · Sous les voûtes de la Grande Verrière",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "seraphine",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Séraphine ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sous les voûtes de la Grande Verrière] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Pourquoi recouds-tu encore ces livres sans mots après minuit ?",
+          "other": "seraphine",
+          "other_expr": 0
         },
         {
           "speaker": "seraphine",
           "expr": 1,
-          "text": "Sans le savoir, Séraphine porte en elle une cicatrice d'édition mnésique pratiquée par son propre mentor, **Cassien Vane** : toutes ses nuits de mars 2022 ont été réécrites. De plus, lorsqu'elle tisse le Fil d'Argent à pleine puissance, ell…",
+          "side": "left",
+          "text": "Pour que personne ne se réveille un matin avec une page arrachée comme la mienne.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "seraphine",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Rapière-aiguille Fil d'Orphée & écheveaux de fils d'argent mnésiques. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "seraphine",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "seraphine",
+          "expr": 1,
+          "side": "left",
+          "text": "Fille d'une restauratrice de manuscrits disparue tôt, Séraphine est recueillie très jeune avec sa petite sœur **Iris** par l'Archivum après la perte de leurs parents. En 2019, une Dissonance de classe majeure brise les sceaux du t…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "seraphine",
           "expr": 2,
+          "side": "left",
           "text": "Chaque livre que je couds porte le silence de quelqu'un qui n'a plus personne pour l'écouter. Alors dites-moi… pourquoi mon propre cœur sonne-t-il comme une page arrachée ?",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Séraphine Valmont",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Séraphine Valmont renforcé !"
+            "type": "suture_fil",
+            "prompt": "Recoudre un manuscrit ancien aux côtés de Séraphine",
+            "success_text": "Lien profond gravé avec Séraphine Valmont ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -49,45 +72,68 @@
     "cassien": {
       "char_id": "cassien",
       "title": "Chapitre d'Affinité — Maître Cassien Vane",
-      "subtitle": "Le Grand Conservateur",
-      "reward_pearls": 160,
+      "subtitle": "Le Grand Conservateur · Dans la Nef des Reliures silencieuses",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "cassien",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Maître ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Dans la Nef des Reliures silencieuses] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Maître Cassien, vos cheveux sont presque entièrement blancs aujourd'hui.",
+          "other": "cassien",
+          "other_expr": 0
         },
         {
           "speaker": "cassien",
           "expr": 1,
-          "text": "En 2022, lorsque la faille du Quai 13 menaça d'engloutir Basse-Horloge, Iris Valmont était la seule âme assez résonante pour servir de verrou vivant. Cassien n'a pas ordonné son meurtre : il l'a scellée vivante dans l'entre-temps du Quai 13…",
+          "side": "left",
+          "text": "J'ai oublié le visage de ma propre mère pour sceller trois failles. Je paierai encore le prix s'il le faut.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "cassien",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Sceptre-Sablier d'ébène, laiton noirci et sable de mémoire doré. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "cassien",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "cassien",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien compagnon d'armes d'Alaric Lindholm dans sa jeunesse, Cassien a assisté en 2004 à la folie collective d'un quartier entier lorsque la Cour a brisé un sceau mémoriel. Ce soir-là, il a juré que la stabilité de Val-d'Orphée pa…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "cassien",
           "expr": 2,
+          "side": "left",
           "text": "Un dirigeant qui garde les mains propres ne protège que sa propre conscience. Laissez-moi porter le sang et le mensonge ; vous garderez le droit de dormir.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Maître Cassien Vane",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Maître Cassien Vane renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Examiner l'ancien portrait effacé dans le tiroir de Cassien",
+            "success_text": "Lien profond gravé avec Maître Cassien Vane ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -95,45 +141,68 @@
     "eliott": {
       "char_id": "eliott",
       "title": "Chapitre d'Affinité — Eliott Kestrel",
-      "subtitle": "Le Veilleur aux Mains de Porcelaine",
-      "reward_pearls": 160,
+      "subtitle": "Le Veilleur aux Mains de Porcelaine · Dans la crypte d'atelier du Conservatoire",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "eliott",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Eliott ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Dans la crypte d'atelier du Conservatoire] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tes doigts de porcelaine cliquettent quand tu accordes Nocturne IV…",
+          "other": "eliott",
+          "other_expr": 0
         },
         {
           "speaker": "eliott",
           "expr": 1,
-          "text": "Ses prothèses nécessitent un calibrage mensuel effectué avec des éclats mnésiques instables : peu à peu, la porcelaine remonte vers ses épaules. Il cache à Séraphine que ses bras ne tiendront plus que quelques mois avant de se fissurer défi…",
+          "side": "left",
+          "text": "Elles ne tremblent jamais au combat. Ma seule peur, c'est de ne plus sentir la chaleur d'une main que j'aime.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "eliott",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Archet-Lame Nocturne IV & avant-bras prosthétiques articulés en porcelaine blanche et laiton. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "eliott",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "eliott",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien prodige du Conservatoire de Val-d'Orphée, Eliott devait partir en tournée européenne lorsqu'il s'est éveillé à l'Heure Blanche à 19 ans. En 2019, lors de l'attaque d'une Dissonance dans la crypte, il saisit à mains nues les…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "eliott",
           "expr": 2,
+          "side": "left",
           "text": "Mes vraies mains tremblaient quand je jouais devant du monde. Celles-ci ne tremblent jamais… même si je ne sens plus quand tes doigts effleurent les miens.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Eliott Kestrel",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Eliott Kestrel renforcé !"
+            "prompt": "Accorder les cordes d'argent de Nocturne IV avec Eliott",
+            "success_text": "Lien profond gravé avec Eliott Kestrel ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -141,45 +210,68 @@
     "isolde": {
       "char_id": "isolde",
       "title": "Chapitre d'Affinité — Isolde de Keren",
-      "subtitle": "L'Inquisitrice de Velours",
-      "reward_pearls": 160,
+      "subtitle": "L'Inquisitrice de Velours · Devant une fenêtre pluvieuse de l'Archivum",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "isolde",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Isolde ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Devant une fenêtre pluvieuse de l'Archivum] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Que cache ce minuscule médaillon d'argent que tu serres parfois en secret ?",
+          "other": "isolde",
+          "other_expr": 0
         },
         {
           "speaker": "isolde",
           "expr": 1,
-          "text": "Isolde conserve dans un médaillon scellé le dernier souvenir intact de son père — la seule faiblesse qu'elle s'autorise, et qu'elle menace de brûler à chaque crise grave. En secret, elle soupçonne déjà que Cassien cache la survie d'Iris, et…",
+          "side": "left",
+          "text": "Le visage de celui que la censure m'a obligée à condamner. Ne confonds jamais ma froideur avec de l'indifférence.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "isolde",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Les Ciseaux du Censeur (grandes lames jumelles démontables en épées courtes). — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "isolde",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "isolde",
+          "expr": 1,
+          "side": "left",
+          "text": "Originaire d'une lignée d'archivistes bretons installés à Val-d'Orphée, Isolde a assisté à 17 ans à l'effondrement psychique de son propre père, rongé par une Contamination Émotionnelle pour avoir refusé d'effacer la mémoire d'un …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "isolde",
           "expr": 2,
+          "side": "left",
           "text": "Vous appelez cela de la cruauté parce que vous n'avez jamais vu une ville entière devenir folle pour un seul souvenir mal enterré.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Isolde de Keren",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Isolde de Keren renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Refermer avec respect le médaillon fendu d'Isolde",
+            "success_text": "Lien profond gravé avec Isolde de Keren ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -187,45 +279,68 @@
     "noemi": {
       "char_id": "noemi",
       "title": "Chapitre d'Affinité — Noémi Soler",
-      "subtitle": "L'Apprentie aux Lanternes",
-      "reward_pearls": 160,
+      "subtitle": "L'Apprentie aux Lanternes · Sur la digue balayée d'embruns salés",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "noemi",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Noémi ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur la digue balayée d'embruns salés] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Pourquoi allumes-tu toujours deux lanternes quand une seule suffit ?",
+          "other": "noemi",
+          "other_expr": 0
         },
         {
           "speaker": "noemi",
           "expr": 1,
-          "text": "Noémi n'a jamais accepté de « relier » (enfermer) la Rémanence de son père : elle la cache dans sa propre Lanterne d'Opaline, lui permettant de rester libre tant qu'elle l'alimente discrètement de ses petits souvenirs joyeux du quotidien.",
+          "side": "left",
+          "text": "Une pour éclairer nos pas, et une pour que les Échos perdus retrouvent le chemin de la maison.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "noemi",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Lanterne-Encensoir d'Opaline suspendue à une crosse recourbée. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "noemi",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "noemi",
+          "expr": 1,
+          "side": "left",
+          "text": "Fille d'un gardien de phare disparu en mer alors qu'elle avait neuf ans, Noémi s'est éveillée l'hiver suivant en voyant la silhouette lumineuse de son père allumer sa lanterne sur la digue pendant l'Heure Blanche. Recueillie par l…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "noemi",
           "expr": 2,
+          "side": "left",
           "text": "Si les fantômes ont encore froid à quatre heures du matin, alors c'est peut-être qu'on n'a pas allumé assez de lumières pour eux, non ?",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Noémi Soler",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Noémi Soler renforcé !"
+            "prompt": "Allumer la lanterne d'opaline au rythme du phare du port",
+            "success_text": "Lien profond gravé avec Noémi Soler ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -233,45 +348,68 @@
     "kaelen": {
       "char_id": "kaelen",
       "title": "Chapitre d'Affinité — Kaelen « Cendre » Moreau",
-      "subtitle": "Le Déserteur",
-      "reward_pearls": 160,
+      "subtitle": "Le Déserteur · Contre un mur de briques de Pont-Brisé",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "kaelen",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Kaelen ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Contre un mur de briques de Pont-Brisé] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Qu'est-ce que tu notes si vite dans ce petit carnet noir chaque matin ?",
+          "other": "kaelen",
+          "other_expr": 0
         },
         {
           "speaker": "kaelen",
           "expr": 1,
-          "text": "Pour payer son évasion et ses combats contre les mercenaires de la Cour, Kaelen brûle sans compter sa propre mémoire. Il a déjà oublié le nom de ses parents biologiques, l'odeur de la maison de son enfance — et il porte un carnet caché où i…",
+          "side": "left",
+          "text": "Les prénoms de Lyra, de Soren, de Maelis… et le tien. La Combustion efface vite quand on se bat sans compter.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "kaelen",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — La Faux-Pendule brisée (longue arme d'hast forgée à partir d'une grande aiguille d'horloge et de fer noirci). — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "kaelen",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "kaelen",
+          "expr": 1,
+          "side": "left",
+          "text": "Orphelin survivant de la Nuit de Porcelaine en 2011, Kaelen fut adopté par Cassien Vane et formé pour devenir l'exécuteur le plus redoutable de l'Ordre. En 2022, lors de la purge du Quai 13, on lui ordonna de sceller un tunnel où …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "kaelen",
           "expr": 2,
+          "side": "left",
           "text": "On m'a dit que la cendre était ce qu'il restait après le mensonge. Moi, je brûle mes propres nuits pour que personne d'autre n'ait à oublier son nom.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Kaelen « Cendre » Moreau",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Kaelen « Cendre » Moreau renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Recopier une page usée du carnet pour alléger la mémoire de Kaelen",
+            "success_text": "Lien profond gravé avec Kaelen « Cendre » Moreau ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -279,45 +417,68 @@
     "lyra": {
       "char_id": "lyra",
       "title": "Chapitre d'Affinité — Lyra Takahashi",
-      "subtitle": "L'Écho-Tisseuse",
-      "reward_pearls": 160,
+      "subtitle": "L'Écho-Tisseuse · Dans les coulisses d'un théâtre abandonné",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "lyra",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Lyra ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Dans les coulisses d'un théâtre abandonné] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tu souris toujours avant de frapper, Lyra. C'est un masque ?",
+          "other": "lyra",
+          "other_expr": 0
         },
         {
           "speaker": "lyra",
           "expr": 1,
-          "text": "En secret, Lyra a déjà passé un accord partiel avec **Véronica Kovács** : elle lui fournit parfois des renseignements sur les déplacements de la Cour pour faire tomber Delacroix, quitte à exposer des cibles secondaires sans consulter Darius…",
+          "side": "left",
+          "text": "Dans les bas-fonds, si tu montres une seule larme aux requins, tu es déjà morte. Mais ici… je peux poser mes éventails.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "lyra",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Éventails-Dagues Chrysanthèmes de Braise & rubans de soie incandescente. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "lyra",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "lyra",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancienne danseuse classique prometteuse à l'Opéra de Val-d'Orphée, Lyra a vu la carrière et la santé mentale de son frère aîné détruites par la *Poussière d'Or* vendue par Julien Delacroix. Lorsqu'elle a tenté de porter plainte au…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "lyra",
           "expr": 2,
+          "side": "left",
           "text": "Tu veux négocier avec la Cour en parlant de morale ? Laisse-moi rire. Avec des requins, on ne parle pas — on coupe les nageoires et on regarde s'ils savent encore sourire sous l'eau.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Lyra Takahashi",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Lyra Takahashi renforcé !"
+            "type": "suture_fil",
+            "prompt": "Nouer les rubans de soie vermillon autour de ses éventails-dagues",
+            "success_text": "Lien profond gravé avec Lyra Takahashi ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -325,45 +486,68 @@
     "darius": {
       "char_id": "darius",
       "title": "Chapitre d'Affinité — Darius Vance",
-      "subtitle": "Le Chirurgien des Oubliés",
-      "reward_pearls": 160,
+      "subtitle": "Le Chirurgien des Oubliés · Dans le couloir calme de la Lanternerie",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "darius",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Darius ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Dans le couloir calme de la Lanternerie] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Vous n'avez pas dormi depuis quarante-huit heures, Docteur Vance.",
+          "other": "darius",
+          "other_expr": 0
         },
         {
           "speaker": "darius",
           "expr": 1,
-          "text": "Pour stabiliser les patients en phase terminale de Névrose Blanche, Darius a parfois injecté de minuscules doses de ses propres souvenirs apaisants — perdant ainsi presque toute mémoire de la femme qu'il a aimée avant 2016. Il sait qu'un jo…",
+          "side": "left",
+          "text": "Tant qu'un gamin de Pont-Brisé grelotte devant ma porte, le sommeil attendra. Passe-moi plutôt ces fioles vertes.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "darius",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Gantelets-Scalpels chirurgicaux & harnais de fioles mnésiques luminescentes. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "darius",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "darius",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien chirurgien humanitaire brillant et compagnon de mission de **Père Malachie Vernet**, Darius a découvert l'Heure Blanche lorsque l'hôpital Saint-Luc a été frappé par une vague de Névrose Blanche en 2016. Tandis que Malachie …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "darius",
           "expr": 2,
+          "side": "left",
           "text": "Ne me demande pas qui tu étais hier. Regarde mes mains, respire encore une fois, et laisse-moi recoudre ce qui peut encore sentir la chaleur du jour.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Darius Vance",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Darius Vance renforcé !"
+            "type": "calibrage_horloge",
+            "prompt": "Doser avec précision le sérum d'urgence mnésique",
+            "success_text": "Lien profond gravé avec Darius Vance ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -371,45 +555,68 @@
     "soren": {
       "char_id": "soren",
       "title": "Chapitre d'Affinité — Soren Lind",
-      "subtitle": "Le Bouclier de Verre",
-      "reward_pearls": 160,
+      "subtitle": "Le Bouclier de Verre · Sur la passerelle suspendue au-dessus du fleuve",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "soren",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Soren ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur la passerelle suspendue au-dessus du fleuve] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tu écris aussi des souvenirs en cachette pour Maelis ?",
+          "other": "soren",
+          "other_expr": 0
         },
         {
           "speaker": "soren",
           "expr": 1,
-          "text": "À chaque combat où il utilise le plein pouvoir de leur lien gémellaire, c'est **Soren** qui dévie le contrecoup sur sa propre mémoire. Il a déjà oublié presque toute leur enfance avant leurs dix ans — et fait semblant de rire quand Maelis é…",
+          "side": "left",
+          "text": "Elle mérite de se rappeler le goût des fraises et le rire de notre été, même si je dois oublier jusqu'à mon propre nom.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "soren",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Égide-Miroir fracturée (grand bouclier hexagonal en verre trempé cerclé de fer qui reflète les attaques). — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "soren",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "soren",
+          "expr": 1,
+          "side": "left",
+          "text": "Orphelins survivants de la Nuit de Porcelaine (2011), Soren et Maelis avaient quatre ans lorsqu'un mur de verre enflammé s'effondra sur eux. Soren protégea sa sœur de son corps, recevant une entaille profonde au-dessus de l'épaule…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "soren",
           "expr": 2,
+          "side": "left",
           "text": "Tant que tu te souviens encore du goût des fraises qu'on volait sur les quais, Maelis… je peux bien oublier tout le reste à ta place.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Soren Lind",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Soren Lind renforcé !"
+            "type": "suture_fil",
+            "prompt": "Protéger le carnet des jumeaux Lind dans une reliure imperméable",
+            "success_text": "Lien profond gravé avec Soren Lind ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -417,45 +624,68 @@
     "maelis": {
       "char_id": "maelis",
       "title": "Chapitre d'Affinité — Maelis Lind",
-      "subtitle": "La Voix de Cristal",
-      "reward_pearls": 160,
+      "subtitle": "La Voix de Cristal · Accoudée à la rambarde givrée de Pont-Brisé",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "maelis",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Maelis ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Accoudée à la rambarde givrée de Pont-Brisé] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tes doigts saignent un peu sur les cordes dorées de ta harpe…",
+          "other": "maelis",
+          "other_expr": 0
         },
         {
           "speaker": "maelis",
           "expr": 1,
-          "text": "Maelis a déjà compris depuis des semaines que Soren oublie leur passé : elle reconnaît ses micro-hésitations et la façon dont il recopie discrètement leurs anecdotes dans un carnet. Elle fait semblant de ne rien voir, tout en apprenant secr…",
+          "side": "left",
+          "text": "Chaque note tendue rappelle à Soren qui nous sommes. Si quelqu'un le menace, cette corde deviendra une flèche.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "maelis",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Harpe-Arc de Fil d'Or (instrument hybrique pouvant être joué comme une harpe ou bandé comme un arc de lumière). — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "maelis",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "maelis",
+          "expr": 1,
+          "side": "left",
+          "text": "Jumelle de **Soren**, sauvée par lui lors de la Nuit de Porcelaine en 2011. Elle a perdu pendant plusieurs mois l'usage de la parole après l'incendie, jusqu'au jour où elle a touché une vieille harpe abandonnée dans le grenier de …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "maelis",
           "expr": 2,
+          "side": "left",
           "text": "Tu crois que je suis fragile parce que je joue de la harpe, Soren ? Écoute bien ce que fait une corde tendue à se rompre quand on menace ce que j'aime.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Maelis Lind",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Maelis Lind renforcé !"
+            "prompt": "Faire vibrer l'accord gémellaire sur la harpe-arc de Maelis",
+            "success_text": "Lien profond gravé avec Maelis Lind ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -463,45 +693,68 @@
     "aurelia": {
       "char_id": "aurelia",
       "title": "Chapitre d'Affinité — Lady Aurélia de Montclair",
-      "subtitle": "La Souveraine des Larmes",
-      "reward_pearls": 160,
+      "subtitle": "La Souveraine des Larmes · Face aux miroirs fissurés du Pavillon Valserose",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "aurelia",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Lady ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Face aux miroirs fissurés du Pavillon Valserose] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Ces larmes de cristal doré dans vos coupes… elles ont un goût amer.",
+          "other": "aurelia",
+          "other_expr": 0
         },
         {
           "speaker": "aurelia",
           "expr": 1,
-          "text": "Les célèbres « larmes de cristal » qu'Aurélia boit ou vend à prix d'or ne suffisent plus : pour maintenir la projection de Raphaël intacte pendant l'Éclipse, elle doit absorber chaque mois des souvenirs d'enfants vivants. Elle sait qu'elle …",
+          "side": "left",
+          "text": "Dix ans sans entendre le rire de mon fils Raphaël… Dites-moi combien vous paieriez pour revoir un seul de ses matins.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "aurelia",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Ombrelle-Rapière Valserose (dentelle noire blindée cachant une lame fine sertie de rubis mnésiques). — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "aurelia",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "aurelia",
+          "expr": 1,
+          "side": "left",
+          "text": "Dans sa jeunesse, Aurélia fut brièvement fiancée à **Cassien Vane** avant que leurs familles et leurs visions de l'Heure Blanche ne les séparent. Mariée par alliance politique à un magnat portuaire, elle eut un fils, Raphaël, qui …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "aurelia",
           "expr": 2,
+          "side": "left",
           "text": "On me reproche de mettre un prix sur le bonheur des autres. Mais vous qui jugez avec tant d'aisance… combien donneriez-vous pour entendre encore une seule fois le rire de celui que vous avez enterré ?",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Lady Aurélia de Montclair",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Lady Aurélia de Montclair renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Observer le reflet vrai sans fard dans le miroir fêlé",
+            "success_text": "Lien profond gravé avec Lady Aurélia de Montclair ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -509,45 +762,68 @@
     "julien": {
       "char_id": "julien",
       "title": "Chapitre d'Affinité — Julien « Le Souriant » Delacroix",
-      "subtitle": "Le Commissaire-Priseur",
-      "reward_pearls": 160,
+      "subtitle": "Le Commissaire-Priseur · Sur le balcon désert dominant la Haute-Ville",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "julien",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Julien ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur le balcon désert dominant la Haute-Ville] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Ton sourire parfait disparaît dès que les invités tournent le dos.",
+          "other": "julien",
+          "other_expr": 0
         },
         {
           "speaker": "julien",
           "expr": 1,
-          "text": "Julien s'est fait greffer un dispositif expérimental d'Hadrien Rostand qui lui permet de stocker ses propres souvenirs dans des cartes externes pour ne jamais subir l'Effacement Blanc. Conséquence imprévue : il est devenu **psychiquement cr…",
+          "side": "left",
+          "text": "Les émotions coûtent trop cher pour les garder pour soi. Mieux vaut les peser en carats et les vendre aux plus faibles.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "julien",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Jeu de Cartes-Lames de Verre Doré gravées de valeurs mnésiques. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "julien",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "julien",
+          "expr": 1,
+          "side": "left",
+          "text": "Fils cadet d'une famille de banquiers ruinés, Julien a compris dès l'adolescence que les scrupules sont un luxe de faibles. Lorsqu'il s'est éveillé durant l'Heure Blanche, il a rapidement vu l'opportunité commerciale de la *Poussi…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "julien",
           "expr": 2,
+          "side": "left",
           "text": "Voyons, ma chère… ne faites pas cette tête tragique. Votre premier baiser m'a rapporté quatre cent mille francs ce soir. N'est-ce pas rassurant de savoir que votre passé vaut enfin quelque chose ?",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Julien « Le Souriant » Delacroix",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Julien « Le Souriant » Delacroix renforcé !"
+            "type": "calibrage_horloge",
+            "prompt": "Mélanger et arrêter les Cartes-Lames dorées en plein vol",
+            "success_text": "Lien profond gravé avec Julien « Le Souriant » Delacroix ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -555,45 +831,68 @@
     "viktorien": {
       "char_id": "viktorien",
       "title": "Chapitre d'Affinité — Viktorien Orlov",
-      "subtitle": "Le Baron d'Obsidienne",
-      "reward_pearls": 160,
+      "subtitle": "Le Baron d'Obsidienne · Sous les néons bleus de l'Entrepôt 9-B",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "viktorien",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Viktorien ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sous les néons bleus de l'Entrepôt 9-B] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Cette vitre médicale au fond du hangar… c'est votre fille ?",
+          "other": "viktorien",
+          "other_expr": 0
         },
         {
           "speaker": "viktorien",
           "expr": 1,
-          "text": "La machine qui maintient Nadia en vie dans l'Entrepôt 9-B consomme l'équivalent de trois âmes complètes par mois. Viktorien connaît parfaitement l'origine humaine de ce carburant — et il signe chaque livraison sans ciller, même lorsqu'il y …",
+          "side": "left",
+          "text": "Elle dort dans du verre froid depuis l'hiver 2020. Pour qu'elle ouvre les yeux, j'ai accepté d'être le monstre des quais.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "viktorien",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Espadon d'Obsidienne Glas (lame monumentale de verre volcanique noir traversée de veines d'or). — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "viktorien",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "viktorien",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien capitaine de brise-glace et contrebandier baltique installé sur les Quais de Brume, Viktorien a tout perdu en une nuit de tempête lorsque sa fille unique, Nadia, fut victime d'un accident de Névrose Blanche qui la plongea d…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "viktorien",
           "expr": 2,
+          "side": "left",
           "text": "Je ne suis pas un poète, gamin. Si le monde entier doit perdre ses beaux rêves pour que ma fille ouvre encore les yeux demain matin, je tiendrai la pelle moi-même.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Viktorien Orlov",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Viktorien Orlov renforcé !"
+            "type": "calibrage_horloge",
+            "prompt": "Stabiliser la pression de la cuve cryogénique de sa fille",
+            "success_text": "Lien profond gravé avec Viktorien Orlov ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -601,45 +900,68 @@
     "celeste": {
       "char_id": "celeste",
       "title": "Chapitre d'Affinité — Céleste Vasseur",
-      "subtitle": "La Poupée de Porcelaine",
-      "reward_pearls": 160,
+      "subtitle": "La Poupée de Porcelaine · Dans un coin sombre d'un salon doré vide",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "celeste",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Céleste ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Dans un coin sombre d'un salon doré vide] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Ces dessins dans ton carnet ne ressemblent pas à la Cour de l'Éclipse.",
+          "other": "celeste",
+          "other_expr": 0
         },
         {
           "speaker": "celeste",
           "expr": 1,
-          "text": "Chaque nuit à 04h00, Céleste cache sous le parquet de sa chambre une boîte contenant des esquisses de visages qu'elle dessine de mémoire sans savoir qui ils sont — parmi eux, Soren et Maelis Lind enfants, ses anciens camarades de l'orphelin…",
+          "side": "left",
+          "text": "C'est le ciel bleu sans vitrine ni chaînes d'or. Un jour, mes fissures kintsugi seront mes ailes, pas ma prison.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "celeste",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Rubans de chaînes d'or & pointes de danseuse armées ; cicatrice de kintsugi doré sur la joue droite. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "celeste",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "celeste",
+          "expr": 1,
+          "side": "left",
+          "text": "Rescapée de l'orphelinat de Saint-Germain en 2011 avec une fracture au visage réparée par alchimie dorée (*kintsugi*), Céleste fut achetée par Julien Delacroix pour devenir la muse des Enchères de l'Éclipse. Pour la rendre docile,…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "celeste",
           "expr": 2,
+          "side": "left",
           "text": "Ne me regardez pas avec pitié. Les poupées qu'on aime trop finissent en vitrine, et celles qui désobéissent finissent en éclats. J'ai juste… oublié comment on fait pour partir.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Céleste Vasseur",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Céleste Vasseur renforcé !"
+            "type": "suture_fil",
+            "prompt": "Transformer une chaîne dorée en fermoir pour son carnet de croquis",
+            "success_text": "Lien profond gravé avec Céleste Vasseur ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -647,45 +969,68 @@
     "malachie": {
       "char_id": "malachie",
       "title": "Chapitre d'Affinité — Père Malachie Vernet",
-      "subtitle": "Le Confesseur d'Ombre",
-      "reward_pearls": 160,
+      "subtitle": "Le Confesseur d'Ombre · Dans la pénombre d'un confessionnal des Quais",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "malachie",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Père ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Dans la pénombre d'un confessionnal des Quais] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Père Malachie, croyez-vous vraiment absoudre les âmes en les vidant ?",
+          "other": "malachie",
+          "other_expr": 0
         },
         {
           "speaker": "malachie",
           "expr": 1,
-          "text": "Malachie a lui-même vidé sa propre mémoire de toute foi véritable depuis des années : il est athée dans le secret de son âme et garde dans sa sacristie une collection secrète des derniers souvenirs d'amour maternel de ses victimes, qu'il éc…",
+          "side": "left",
+          "text": "L'homme heureux est celui qui ne se souvient plus de sa faute. Ceux qui me haïssent me remercient quand il est trop tard.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "malachie",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Encensoir-Fléau en argent noirci & chapelet de perles de verre mnésique. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "malachie",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "malachie",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien prêtre-médecin aux côtés de **Darius Vance**, Malachie a perdu la foi traditionnelle après avoir vu des innocents mourir dans d'atroces souffrances sans réponse divine. Lorsqu'il découvrit qu'il pouvait littéralement « extr…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "malachie",
           "expr": 2,
+          "side": "left",
           "text": "Ne vous accusez point de ce que vous avez fait pour survivre, mon enfant. Confiez-moi plutôt ce souvenir qui vous empêche de dormir… je saurai en faire une offrande plus utile que vos larmes.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Père Malachie Vernet",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Père Malachie Vernet renforcé !"
+            "prompt": "Dissiper l'encens lourd pour entendre la voix sincère derrière la grille",
+            "success_text": "Lien profond gravé avec Père Malachie Vernet ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -693,45 +1038,68 @@
     "alaric": {
       "char_id": "alaric",
       "title": "Chapitre d'Affinité — Professeur Alaric Lindholm",
-      "subtitle": "L'Horloger Aveugle",
-      "reward_pearls": 160,
+      "subtitle": "L'Horloger Aveugle · Au milieu des rouages du Méridien Zéro",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "alaric",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Professeur ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Au milieu des rouages du Méridien Zéro] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Comment parvenez-vous à marcher parmi ces engrenages sans voir ?",
+          "other": "alaric",
+          "other_expr": 0
         },
         {
           "speaker": "alaric",
           "expr": 1,
-          "text": "Alaric possède le plan original du **Méridien Zéro** — et sait depuis cinq ans que l'allongement de l'Heure Blanche n'est pas un accident naturel, mais le réveil progressif de l'horloge souterraine installée sous le Quai 13 en 1924. Il a ca…",
+          "side": "left",
+          "text": "Quand j'ai sacrifié ma vue pour éveiller Alba, j'ai gagné le chant exact de chaque seconde. Écoute comme le temps respire.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "alaric",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Astrolabe Sphérique du Méridien flottant en laiton doré & bandeau de soie scellé sur les yeux. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "alaric",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "alaric",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien ami de jeunesse de Cassien Vane, Alaric quitta l'Archivum pour diriger l'Observatoire du Méridien Zéro à Basse-Horloge. En 2019, il mena l'expérience interdite consistant à greffer un cœur de verre mnésique dans un automate…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "alaric",
           "expr": 2,
+          "side": "left",
           "text": "J'ai sacrifié ma vue pour voir battre le cœur d'une fille de laiton. À présent que ses yeux s'éveillent, je réalise que ma plus belle mécanique mérite mieux que nos horloges : elle mérite la liberté.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Professeur Alaric Lindholm",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Professeur Alaric Lindholm renforcé !"
+            "type": "calibrage_horloge",
+            "prompt": "Régler le balancier d'une montre à gousset avec Alaric",
+            "success_text": "Lien profond gravé avec Professeur Alaric Lindholm ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -739,45 +1107,68 @@
     "eleonore": {
       "char_id": "eleonore",
       "title": "Chapitre d'Affinité — Éléonore « Néo » Chen",
-      "subtitle": "La Cartographe des Failles",
-      "reward_pearls": 160,
+      "subtitle": "La Cartographe des Failles · Sur les toits de cuivre de Basse-Horloge",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "eleonore",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Éléonore ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur les toits de cuivre de Basse-Horloge] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Un café froid et trois cadrans holographiques à quatre heures du matin ?",
+          "other": "eleonore",
+          "other_expr": 0
         },
         {
           "speaker": "eleonore",
           "expr": 1,
-          "text": "Néo a déjà localisé l'entrée physique du Quai 13 sur ses cartes depuis trois mois — mais elle a falsifié ses propres rapports officiels pour empêcher Hadrien d'y envoyer une équipe de forage avant qu'Alaric et Séraphine ne puissent interven…",
+          "side": "left",
+          "text": "C'est mon meilleur bureau. Hadrien a choisi le pouvoir ; moi je cartographie chaque faille pour sauver ceux d'en bas.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "eleonore",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Compas-Épée télescopique & gantelet projecteur de cadrans lumineux cyan. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "eleonore",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "eleonore",
+          "expr": 1,
+          "side": "left",
+          "text": "Fille d'architectes ferroviaires ayant travaillé sur l'extension oubliée du métro de Val-d'Orphée, Néo découvrit dès 19 ans une carte de 1924 montrant des galeries effacées sous la Grande Verrière. Recrutée par Alaric Lindholm, el…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "eleonore",
           "expr": 2,
+          "side": "left",
           "text": "Si tes équations prévoient la mort de trois cent mille personnes comme un \"effet de bord acceptable\", Hadrien, ce n'est pas de la science — c'est juste de la lâcheté avec une règle à calcul.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Éléonore « Néo » Chen",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Éléonore « Néo » Chen renforcé !"
+            "type": "calibrage_horloge",
+            "prompt": "Trianguler deux failles de 03h59 sur son compas cyan",
+            "success_text": "Lien profond gravé avec Éléonore « Néo » Chen ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -785,45 +1176,68 @@
     "alba": {
       "char_id": "alba",
       "title": "Chapitre d'Affinité — Automaton-09 « Alba »",
-      "subtitle": "La Mémoire Artificielle",
-      "reward_pearls": 160,
+      "subtitle": "La Mémoire Artificielle · Près d'une fenêtre donnant sur la pluie figée",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "alba",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Automaton-09 ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Près d'une fenêtre donnant sur la pluie figée] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tu observes cette goutte d'eau suspendue depuis vingt minutes, Alba.",
+          "other": "alba",
+          "other_expr": 0
         },
         {
           "speaker": "alba",
           "expr": 1,
-          "text": "Alba n'est pas « vide » à l'origine : la graine de Rémanence qui anime son cœur provient d'un fragment oublié de la catastrophe de 1924 offert secrètement à Alaric par **Orphée-Zéro**. C'est pourquoi Alba entend parfois les pensées du Tramw…",
+          "side": "left",
+          "text": "Elle ne tombe ni ne disparaît. Est-ce que le cœur humain ressent la même suspension quand il découvre la tendresse ?",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "alba",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Lame-Diapason cristalline reliée directement à son cœur de verre apparent dans sa poitrine. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "alba",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "alba",
+          "expr": 1,
+          "side": "left",
+          "text": "Seul automate réussi de la série expérimentale lancée par **Alaric Lindholm**, Alba fut assemblée avec de la porcelaine synthétique, du titane noir et un cœur de verre contenant une graine de Rémanence vierge. Là où les séries 01 …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "alba",
           "expr": 2,
+          "side": "left",
           "text": "Le Professeur dit que mes engrenages sont trop précis pour hésiter. Pourtant, quand je regarde les passants figés sous la pluie… il y a quelque chose dans ma cage de laiton qui bat une seconde trop tard. Est-ce cela, la tristesse ?",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Automaton-09 « Alba »",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Automaton-09 « Alba » renforcé !"
+            "prompt": "Faire résonner la Lame-Diapason à l'unisson du cœur ambré d'Alba",
+            "success_text": "Lien profond gravé avec Automaton-09 « Alba » ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -831,45 +1245,68 @@
     "hadrien": {
       "char_id": "hadrien",
       "title": "Chapitre d'Affinité — Hadrien Rostand",
-      "subtitle": "Le Chronomancien Ambitieux",
-      "reward_pearls": 160,
+      "subtitle": "Le Chronomancien Ambitieux · Devant un tableau noir couvert d'équations",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "hadrien",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Hadrien ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Devant un tableau noir couvert d'équations] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Ces migraines ne vous lâchent jamais, Hadrien.",
+          "other": "hadrien",
+          "other_expr": 0
         },
         {
           "speaker": "hadrien",
           "expr": 1,
-          "text": "Hadrien souffre déjà des premiers symptômes héréditaires de la même dégénérescence cérébrale que sa mère. Sa course frénétique vers l'Éclipse de Verre est aussi une course contre sa propre montre biologique — il refuse de disparaître dans l…",
+          "side": "left",
+          "text": "La Treizième Heure réclame un tribut même à ceux qui veulent la dompter. Mais demain, la mort pliera devant mes calculs.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "hadrien",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Aiguilles d'Horloge Jumelles (deux rapières asymétriques : Grande Aiguille & Petite Aiguille) & monocle mécanique de visée temporelle. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "hadrien",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "hadrien",
+          "expr": 1,
+          "side": "left",
+          "text": "Enfant prodige issu d'une lignée modeste obsédée par la réussite, Hadrien a vu sa mère sombrer dans une démence précoce avant même ses 15 ans, oubliant jusqu'à son existence. Ce traumatisme a forgé sa haine absolue de l'impuissanc…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "hadrien",
           "expr": 2,
+          "side": "left",
           "text": "Vous pleurez parce que le temps vous arrache ce que vous aimez, puis vous appelez \"monstre\" celui qui construit l'horloge capable de le retenir. Hypocrites. Remerciez-moi demain, quand personne ne mourra plus jamais sans votre permission.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Hadrien Rostand",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Hadrien Rostand renforcé !"
+            "type": "calibrage_horloge",
+            "prompt": "Corriger un paramètre critique sur le tableau du Méridien",
+            "success_text": "Lien profond gravé avec Hadrien Rostand ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -877,45 +1314,68 @@
     "yuna": {
       "char_id": "yuna",
       "title": "Chapitre d'Affinité — Yuna Mori",
-      "subtitle": "La Souffleuse de Verre",
-      "reward_pearls": 160,
+      "subtitle": "La Souffleuse de Verre · Devant le four ardent de son atelier de verre",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "yuna",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Yuna ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Devant le four ardent de son atelier de verre] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tu n'as pas peur de ces petites brûlures sur tes poignets ?",
+          "other": "yuna",
+          "other_expr": 0
         },
         {
           "speaker": "yuna",
           "expr": 1,
-          "text": "Yuna a conservé dans une sphère de verre ambré le dernier souffle d'air et la voix chantée de sa grand-mère avant sa mort — et elle utilise parfois la chaleur de son four pendant l'Heure Blanche pour forger secrètement des lanternes gratuit…",
+          "side": "left",
+          "text": "Le verre ne devient solide que lorsqu'on accepte qu'il passe par le feu puis refroidisse lentement. Tiens, une bille ambrée pour toi.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "yuna",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Canne de Verrier Incandescente terminée par une sphère de verre mnésique en fusion. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "yuna",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "yuna",
+          "expr": 1,
+          "side": "left",
+          "text": "Issue d'une lignée de souffleurs de verre installée à Val-d'Orphée depuis l'après-guerre, Yuna a vu l'atelier familial incendié par des hommes de main d'Orlov en 2020 après que son père eut refusé de fabriquer des fioles illégales…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "yuna",
           "expr": 2,
+          "side": "left",
           "text": "Le verre ne devient solide que lorsqu'on accepte qu'il passe par le feu puis refroidisse lentement. Si on essaie de le forcer, il éclate. Comme les gens, en fait.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Yuna Mori",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Yuna Mori renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Façonner une bille de verre lumineuse avec Yuna et Noémi",
+            "success_text": "Lien profond gravé avec Yuna Mori ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -923,45 +1383,68 @@
     "orphee": {
       "char_id": "orphee",
       "title": "Chapitre d'Affinité — Orphée-Zéro",
-      "subtitle": "La Première Rémanence",
-      "reward_pearls": 160,
+      "subtitle": "La Première Rémanence · Sur le banc de fer rouillé du Quai 13",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "orphee",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Orphée-Zéro ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur le banc de fer rouillé du Quai 13] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Un siècle entier à veiller seul sur ces eaux inversées…",
+          "other": "orphee",
+          "other_expr": 0
         },
         {
           "speaker": "orphee",
           "expr": 1,
-          "text": "Orphée-Zéro n'existe que tant que Val-d'Orphée reste fracturée par la Treizième Heure : si Séraphine et les siens referment définitivement l'Heure Blanche, Orphée-Zéro disparaîtra à jamais dans le silence — et il aide pourtant Séraphine de …",
+          "side": "left",
+          "text": "Chaque papillon posé sur mon manteau porte encore un prénom de 1924. Tant que tu t'en souviendras avec moi, ils ne disparaîtront pas.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "orphee",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Clé-Lame du Quai 13 & essaim de papillons de verre translucide. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "orphee",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "orphee",
+          "expr": 1,
+          "side": "left",
+          "text": "Lors du Grand Incendie du Quai 13 en 1924, un jeune conducteur ou musicien — dont le prénom véritable n'est plus connu que de **Dante Ferraro** — resta dans le tunnel enfumé pour guider les enfants vers l'issue avant que la voûte …",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "orphee",
           "expr": 2,
+          "side": "left",
           "text": "J'ai oublié la couleur de mes propres yeux il y a soixante ans, Relieuse. Mais je me souviens encore de trois cent douze noms qu'aucun monument de pierre n'a jamais gravés.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Orphée-Zéro",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Orphée-Zéro renforcé !"
+            "prompt": "Recueillir trois noms oubliés de 1924 portés par les papillons",
+            "success_text": "Lien profond gravé avec Orphée-Zéro ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -969,45 +1452,68 @@
     "iris": {
       "char_id": "iris",
       "title": "Chapitre d'Affinité — Iris Valmont",
-      "subtitle": "L'Écho de la Petite Sœur",
-      "reward_pearls": 160,
+      "subtitle": "L'Écho de la Petite Sœur · Pieds nus sur les dalles humides de la Ligne 13",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "iris",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Iris ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Pieds nus sur les dalles humides de la Ligne 13] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Tu as gardé la boîte à musique tout ce temps, Iris ?",
+          "other": "iris",
+          "other_expr": 0
         },
         {
           "speaker": "iris",
           "expr": 1,
-          "text": "La boîte à musique qu'Iris serre contre elle ne joue plus de mélodie mécanique : c'est son propre battement de cœur mnésique qui produit la musique. Le fragment retrouvé par Noémi au début de l'histoire était volontairement laissé par Iris …",
+          "side": "left",
+          "text": "Quand j'avais trop peur du noir, j'ouvrais le couvercle et j'imaginais que Séraphine revenait me border avec un sourire.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "iris",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Rubans de verre bleu céleste & Boîte à Musique flottante de l'Étoile Polaire. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "iris",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "iris",
+          "expr": 1,
+          "side": "left",
+          "text": "Enfant dotée dès sa naissance d'une résonance mnésique exceptionnelle, Iris fut attirée en 2022 par l'anomalie béante du Quai 13 lors d'une visite d'inspection. Lorsque le sceau menaça d'exploser, Iris comprit que sa propre résona…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "iris",
           "expr": 2,
+          "side": "left",
           "text": "Grande sœur… quand les horloges s'arrêtent, j'ai encore un peu peur du noir. Mais si tu tends l'oreille jusqu'au dernier quai, tu verras que je n'ai jamais lâché ton ruban.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
             "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Iris Valmont",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Iris Valmont renforcé !"
+            "prompt": "Remonter délicatement la clé de la boîte à musique d'Iris",
+            "success_text": "Lien profond gravé avec Iris Valmont ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -1015,45 +1521,68 @@
     "dante": {
       "char_id": "dante",
       "title": "Chapitre d'Affinité — Dante « Le Passeur » Ferraro",
-      "subtitle": "Le Gardien du Tramway Fantôme",
-      "reward_pearls": 160,
+      "subtitle": "Le Gardien du Tramway Fantôme · Sur le marchepied du Tramway Fantôme",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "dante",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Dante ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur le marchepied du Tramway Fantôme] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Un café brûlant à 04h00 avant le dernier départ, Dante ?",
+          "other": "dante",
+          "other_expr": 0
         },
         {
           "speaker": "dante",
           "expr": 1,
-          "text": "Dante n'est plus tout à fait diurne : lors de son troisième hiver sur la ligne 13, il a volontairement laissé un morceau de sa propre mortalité dans le moteur du tramway pour empêcher l'épave de dérailler avec trente Échos d'enfants à bord.…",
+          "side": "left",
+          "text": "C'est la règle de la Ligne 13 : les vivants gardent les pieds sur terre, et moi je veille à ce qu'aucun passager ne rate son quai.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "dante",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Lanterne de Signalisation Ferroviaire & lourde Clé de Rail en bronze patiné. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "dante",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "dante",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancien conducteur de tramway nocturne des transports municipaux, Dante hérita malgré lui du service de la ligne 13 lorsque son vieux mentor disparut en 2010 en lui confiant la lourde clé de bronze. Durant seize ans, Dante a vu déf…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "dante",
           "expr": 2,
+          "side": "left",
           "text": "Ici, personne ne paie son ticket en pièces d'or. Tu laisses un regret sur le marchepied, tu t'assois près de la vitre, et je t'emmène là où le temps ne cogne plus à ta porte.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Dante « Le Passeur » Ferraro",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Dante « Le Passeur » Ferraro renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Composter un vieux billet de tramway de l'année 1924",
+            "success_text": "Lien profond gravé avec Dante « Le Passeur » Ferraro ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -1061,45 +1590,68 @@
     "veronica": {
       "char_id": "veronica",
       "title": "Chapitre d'Affinité — Véronica « Nuit-Blanche » Kovács",
-      "subtitle": "La Chasseuse de Factions",
-      "reward_pearls": 160,
+      "subtitle": "La Chasseuse de Factions · Sur le parapet d'un viaduc face à l'aube froide",
+      "reward_pearls": 180,
       "dialogue": [
         {
           "speaker": "veronica",
           "expr": 0,
-          "text": "Tu as trouvé un moment entre deux patrouilles pour venir voir Véronica ? Assieds-toi donc un instant."
+          "side": "left",
+          "text": "[Sur le parapet d'un viaduc face à l'aube froide] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
+        },
+        {
+          "speaker": "seraphine",
+          "expr": 0,
+          "side": "right",
+          "text": "Cette photo froissée dans ta main… c'est ton frère ?",
+          "other": "veronica",
+          "other_expr": 0
         },
         {
           "speaker": "veronica",
           "expr": 1,
-          "text": "Tous les cachets exorbitants que Véronica réclame aux factions rivales financent secrètement les soins privés à long terme de son frère endormi dans une clinique côtière loin de la Cour — et elle garde dans la crosse de *Requiem* une seule …",
+          "side": "left",
+          "text": "C'est pour lui que mon fusil Requiem ne s'enraye jamais. Quand les derniers noms coupables seront rayés, je poserai enfin l'arme.",
+          "other": "seraphine",
+          "other_expr": 1,
           "choices": [
             {
-              "label": "Écouter en silence et partager un souvenir",
-              "reply": "Merci de ne pas me juger trop vite. À Val-d'Orphée, personne ne porte ses cicatrices par plaisir.",
+              "label": "Écouter en silence et soutenir sa résolution",
+              "reply": "À Val-d'Orphée, être simplement compris sans avoir à se justifier vaut plus que tout l'or de la Cour.",
               "affinity": [
                 "veronica",
-                20
+                22
               ]
             },
             {
-              "label": "Demander ce qui le/la fait tenir chaque nuit",
-              "reply": "Mon arme — Fusil-Baïonnette gravé « Requiem » tirant des balles d'argent mnésique perforantes. — me rappelle pourquoi je n'ai pas le droit de renoncer.",
+              "label": "Partager un fragment de ta propre histoire",
+              "reply": "Je vois… Nous portons tous une cicatrice de l'Heure Blanche. Merci de me l'avoir confiée.",
               "affinity": [
                 "veronica",
-                20
+                22
               ]
             }
           ]
         },
         {
           "speaker": "veronica",
+          "expr": 1,
+          "side": "left",
+          "text": "Ancienne tireuse d'élite engagée brièvement comme auxiliaire par la branche dure de l'Ordre, Véronica vit son jeune frère — un simple coursier éveillé — arrêté et entièrement effacé par **Isolde de Keren** en 2021 pour avoir invol…",
+          "other": "seraphine",
+          "other_expr": 1
+        },
+        {
+          "speaker": "veronica",
           "expr": 2,
+          "side": "left",
           "text": "Moi, je ne crois ni aux grands livres, ni aux larmes en bouteille, ni aux pendules savantes. Je crois au contrat signé, à la poudre sèche, et à l'idée que certains noms méritent d'être rayés avant l'aube.",
+          "other": "seraphine",
+          "other_expr": 2,
           "mini_action": {
-            "type": "ecoute_echo",
-            "prompt": "Recueillir l'Écho Intime de Véronica « Nuit-Blanche » Kovács",
-            "success_text": "Souvenir gravé dans les Archives Mnésiques : Lien avec Véronica « Nuit-Blanche » Kovács renforcé !"
+            "type": "inspection_souvenir",
+            "prompt": "Nettoyer la lunette de visée du fusil Requiem sous l'aube",
+            "success_text": "Lien profond gravé avec Véronica « Nuit-Blanche » Kovács ! Son Secret et son bonus d'Affinité sont renforcés."
           }
         }
       ]
@@ -1418,5 +1970,63 @@
         "Moi, je ne crois ni aux grands livres, ni aux larmes en bouteille, ni aux pendules savantes. Je crois au contrat signé, à la poudre sèche, et à l'idée que certains noms méritent d'être rayés avant l'aube."
       ]
     }
-  }
+  },
+  "hub_duos": [
+    {
+      "a": "seraphine",
+      "b": "eliott",
+      "lines": [
+        "Eliott : « Tes vis de porcelaine tiennent bien ? »",
+        "Séraphine : « Grâce à toi, chaque nuit un peu mieux. »"
+      ]
+    },
+    {
+      "a": "noemi",
+      "b": "yuna",
+      "lines": [
+        "Noémi : « Regarde la nouvelle bille ambrée que tu m'as soufflée ! »",
+        "Yuna : « Chut, ne dis pas au Conclave qu'on se voit sur les toits ! »"
+      ]
+    },
+    {
+      "a": "kaelen",
+      "b": "lyra",
+      "lines": [
+        "Lyra : « Tu as noté mon prénom aujourd'hui, Cendre ? »",
+        "Kaelen : « Toujours en première ligne du carnet. »"
+      ]
+    },
+    {
+      "a": "soren",
+      "b": "maelis",
+      "lines": [
+        "Soren : « Prends ma cape, il fait froid sur Pont-Brisé. »",
+        "Maelis : « Garde-la, jumeau têtu, tu es déjà blessé ! »"
+      ]
+    },
+    {
+      "a": "alaric",
+      "b": "alba",
+      "lines": [
+        "Alba : « Professeur, j'ai entendu la pluie s'arrêter à 03h59. »",
+        "Alaric : « Alors ton cœur bat désormais au vrai rythme du monde. »"
+      ]
+    },
+    {
+      "a": "orphee",
+      "b": "dante",
+      "lines": [
+        "Dante : « Toujours à l'heure au dernier quai, l'Ancien ? »",
+        "Orphée-Zéro : « Merci de ne jamais oublier mon vrai prénom, Passeur. »"
+      ]
+    },
+    {
+      "a": "seraphine",
+      "b": "iris",
+      "lines": [
+        "Iris : « Grande sœur, ton ruban bleu nuit te va encore si bien ! »",
+        "Séraphine : « Je ne l'enlèverai plus jamais, petite Iris. »"
+      ]
+    }
+  ]
 }

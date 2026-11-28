@@ -1,5 +1,5 @@
 extends Control
-## Épreuves des Rémanences : Boss Rush haute difficulté à rangs S / SS / SSS.
+## Épreuves des Rémanences V2.0 : Boss Rush haute difficulté à rangs B / A / S / SS / SSS.
 
 signal back_to_hub
 signal launch_boss(cfg: Dictionary)
@@ -20,10 +20,11 @@ func refresh() -> void:
 	for b in GameData.bosses:
 		var bid: String = b["id"]
 		var best: String = ranks.get(bid, "—")
+		var disc_name: String = GameData.disciplines.get(b["discipline"], {}).get("name", b["discipline"])
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(280, 120)
-		btn.text = "%s\n%s\nMeilleur Rang : %s | +%d Perles (1ère fois)" % [
-			b["name"], b["title"], best, int(b.get("reward_pearls", 300))
+		btn.custom_minimum_size = Vector2(310, 130)
+		btn.text = "%s\n%s\nPhases: %d | %s\nMeilleur Rang : %s | +%d Perles" % [
+			b["name"], b["title"], int(b["phases"]), disc_name.split("(")[0].strip_edges(), best, int(b.get("reward_pearls", 300))
 		]
 		btn.pressed.connect(func():
 			AudioManager.play_sfx("ui_confirm")

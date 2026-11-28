@@ -11,7 +11,7 @@
           "district": "grande_verriere",
           "white_hour": true,
           "reward_pearls": 320,
-          "reward_ink": 20,
+          "reward_ink": 25,
           "unlock_chars": [
             "noemi"
           ],
@@ -27,50 +27,103 @@
             {
               "speaker": "seraphine",
               "expr": 0,
-              "text": "Trois heures cinquante-neuf. Les horloges du port hésitent… et la pluie reste suspendue dans l'air froid."
+              "side": "left",
+              "text": "Trois heures cinquante-neuf. Sur l'estuaire, le carillon du port hésite au milieu de sa course… puis les gouttes de pluie s'arrêtent à un doigt des pavés."
             },
             {
               "speaker": "noemi",
               "expr": 0,
-              "text": "Séraphine ! La lanterne d'opaline vibre déjà, mais… regarde mon cadran. L'Heure Blanche ne dure plus soixante minutes. On est à soixante-trois !",
+              "side": "right",
+              "text": "Séraphine ! Attends-moi ! Ma lanterne d'opaline chauffe déjà comme de la braise, et pourtant… regarde mon cadran d'Archiviste.",
+              "other": "seraphine",
+              "other_expr": 0
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 0,
+              "side": "left",
+              "text": "Soixante-trois minutes ? Impossible. L'Heure Blanche n'a jamais dépassé soixante depuis le solstice de 1924.",
+              "other": "noemi",
+              "other_expr": 1
+            },
+            {
+              "speaker": "noemi",
+              "expr": 1,
+              "side": "right",
+              "text": "C'est pour ça que les ombres des passants tremblent autant ce soir. Regarde cet homme figé près du réverbère : il pleure alors qu'il dort debout.",
+              "other": "seraphine",
+              "other_expr": 0,
               "choices": [
                 {
-                  "label": "Rester calme et inspecter la faille",
-                  "reply": "Reste près de moi, Noémi. Une durée anormale attire toujours les Dissonances vers les passants figés.",
+                  "label": "Rester calme et évaluer la faille",
+                  "reply": "Reste près de moi, Noémi. Quand l'Heure Blanche s'étire, les Dissonances rôdent toujours autour des Diurnes vulnérables.",
                   "affinity": [
                     "noemi",
-                    10
+                    12
                   ]
                 },
                 {
-                  "label": "Demander si elle a encore du carburant",
-                  "reply": "Vérifie tes Éclats de Rémanence. On n'utilisera la Combustion Propre qu'en dernier recours.",
+                  "label": "Vérifier nos réserves d'Éclats de Rémanence",
+                  "reply": "Vérifie ta fiole d'Éclats. Nous n'utiliserons la Combustion Propre qu'en cas d'urgence — je ne veux pas te voir blanchir si jeune.",
                   "affinity": [
                     "noemi",
-                    10
+                    15
                   ]
                 }
               ]
             },
             {
+              "speaker": "noemi",
+              "expr": 0,
+              "side": "right",
+              "text": "Bien reçu ! Oh — regarde ce qui brille entre les rails humides juste à côté de ta botte. On dirait un ressort de laiton et un morceau de bois peint.",
+              "other": "seraphine",
+              "other_expr": 0
+            },
+            {
               "speaker": "seraphine",
               "expr": 1,
-              "text": "Attends… Ce bruit sur les pavés… Une boîte à musique ? Non, impossible… Pourquoi cette mélodie me serre-t-elle la gorge ?",
+              "side": "left",
+              "text": "Une boîte à musique… Le mécanisme est fendu en deux, mais il reste une bobine de fil d'argent nouée autour. Pourquoi est-ce que mes mains tremblent rien qu'en le touchant ?",
+              "other": "noemi",
+              "other_expr": 1,
               "mini_action": {
                 "type": "suture_fil",
-                "prompt": "Recoudre le fil d'argent du fragment trouvé sur les rails",
-                "success_text": "Une note cristalline résonne : le souvenir semble artificiellement coupé…"
+                "prompt": "Recoudre les 4 nœuds du Fil d'Argent sur la boîte à musique brisée",
+                "success_text": "La mélodie reprend trois notes cristallines… Un goût de chocolat chaud te revient soudain, suivi d'une douleur vive derrière les tempes."
               }
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 1,
+              "side": "left",
+              "text": "Cette berceuse… Je la connais. Pourtant, dès que j'essaie de me souvenir de qui la chantait, ma mémoire heurte un mur blanc tout lisse.",
+              "other": "noemi",
+              "other_expr": 1
             },
             {
               "speaker": "noemi",
               "expr": 1,
-              "text": "Attention ! Des Dissonances jaillissent de l'ombre ! Et il y a des Diurnes figés juste derrière nous !"
+              "side": "right",
+              "text": "Séraphine, ta mèche blanche à la tempe s'illumine ! Et… regarde le brouillard derrière l'arche ! Des Échos se déchirent !",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "seraphine",
               "expr": 2,
-              "text": "Ne les laisse pas effleurer les passants. Rapière en main — on nettoie le secteur !"
+              "side": "left",
+              "text": "Des Dissonances attirées par le fragment ! Noémi, éclaire le passant figé avec ta lanterne pour le couvrir — Loi du Diurne absolue !",
+              "other": "noemi",
+              "other_expr": 2
+            },
+            {
+              "speaker": "noemi",
+              "expr": 2,
+              "side": "right",
+              "text": "Si les fantômes ont froid à quatre heures, c'est qu'on n'a pas allumé assez de lumières ! Je suis prête !",
+              "other": "seraphine",
+              "other_expr": 2
             }
           ]
         },
@@ -80,7 +133,7 @@
           "district": "pont_brise",
           "white_hour": true,
           "reward_pearls": 400,
-          "reward_ink": 25,
+          "reward_ink": 30,
           "unlock_chars": [
             "soren"
           ],
@@ -97,50 +150,105 @@
             {
               "speaker": "kaelen",
               "expr": 1,
-              "text": "Rengaine ton aiguille, petite sœur de l'Ordre. Si j'avais voulu massacrer ton escouade, je ne serais pas en train de protéger ce viaduc."
+              "side": "right",
+              "text": "Rengaine ton aiguille, petite sœur de l'Ordre. Si j'avais voulu massacrer ton escouade, je ne serais pas en train de couvrir ce viaduc.",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "seraphine",
               "expr": 2,
-              "text": "Kaelen Moreau… Tu as trahi l'Archivum en 2022. Que fais-tu près de ce convoi de la Cour ?"
+              "side": "left",
+              "text": "Kaelen Moreau… Quatre ans de cavale après la purge de 2022. Et tu oses rôder en plein Pont-Brisé avec la Faux-Pendule à l'épaule ?",
+              "other": "kaelen",
+              "other_expr": 1
             },
             {
               "speaker": "kaelen",
               "expr": 2,
-              "text": "J'intercepte leurs cargaisons de Diurnes endormis pendant que ton cher Maître Cassien regarde ailleurs !",
+              "side": "right",
+              "text": "Quelqu'un doit bien intercepter les camionnettes de la Cour de l'Éclipse pendant que votre cher Maître Cassien regarde ailleurs.",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 2,
+              "side": "left",
+              "text": "Cassien ne ferme jamais les yeux sur la traite de mémoire ! Il protège la stabilité de Val-d'Orphée !",
+              "other": "kaelen",
+              "other_expr": 2,
               "choices": [
                 {
-                  "label": "« Cassien protège la ville ! »",
-                  "reply": "C'est ce qu'il t'a fait croire en recousant tes propres nuits de mars 2022 ?",
+                  "label": "« Prouve-moi tes accusations sur 2022 ! »",
+                  "reply": "Regarde ce carnet dans ma poche. Chaque matin j'y réécris les noms des miens avant que la Combustion ne me les vole. Mais toi, qui a écrit tes nuits de mars 2022 ?",
                   "affinity": [
                     "kaelen",
-                    5
+                    10
                   ]
                 },
                 {
-                  "label": "« Que sais-tu sur mars 2022 ? »",
-                  "reply": "Je sais que j'ai refusé d'exécuter des innocents. Et je sais que tu as oublié pourquoi tu as une mèche blanche.",
+                  "label": "« Qu'as-tu vu sur le Quai 13 ce soir-là ? »",
+                  "reply": "Des ordres de silence signés de l'Archivum, des civils condamnés, et une enfant qu'on n'a jamais retrouvée dans les décombres…",
                   "affinity": [
                     "kaelen",
-                    12
+                    15
                   ]
                 }
               ]
             },
             {
+              "speaker": "seraphine",
+              "expr": 1,
+              "side": "left",
+              "text": "Une enfant… Tu parles d'Iris ? Non, elle a péri dans l'effondrement ! J'ai assisté à sa veillée !",
+              "other": "kaelen",
+              "other_expr": 0
+            },
+            {
               "speaker": "orphee",
               "expr": 0,
-              "text": "Ce n'est pas ton chagrin qui manque, Relieuse. C'est la page que ton Maître a arrachée.",
+              "side": "right",
+              "text": "À trois heures cinquante-neuf, même les veillées funèbres peuvent être reliées avec du fil mensonger, Relieuse.",
+              "other": "seraphine",
+              "other_expr": 1
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 1,
+              "side": "left",
+              "text": "Qui est là ?! L'air gèle… Des papillons de verre translucide se posent sur mon manteau !",
+              "other": "orphee",
+              "other_expr": 0
+            },
+            {
+              "speaker": "orphee",
+              "expr": 0,
+              "side": "right",
+              "text": "Je m'appelle Orphée-Zéro. Ce n'est pas ton chagrin qui manque, Séraphine Valmont… c'est la page que ton Maître a arrachée.",
+              "other": "seraphine",
+              "other_expr": 1,
               "mini_action": {
                 "type": "ecoute_echo",
-                "prompt": "Accorder ton ouïe à l'essaim de papillons d'Orphée-Zéro",
-                "success_text": "À travers le cristal, tu entends brièvement une voix d'enfant chanter…"
+                "prompt": "Accorder ton ouïe aux 3 battements d'ailes de cristal d'Orphée-Zéro",
+                "success_text": "Dans le cristal résonne une voix fluette : « Grande sœur, je n'ai jamais lâché ton ruban… »"
               }
             },
             {
               "speaker": "kaelen",
               "expr": 0,
-              "text": "Des spadassins de la Cour approchent. On réglera nos comptes après — protège les civils figés !"
+              "side": "right",
+              "text": "Assez parlé ! Des spadassins de la Cour encerclent la passerelle de verre ! Soren, tiens les civils derrière ton égide !",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "soren",
+              "expr": 0,
+              "side": "left",
+              "text": "Compris, Cendre ! Archiviste, si tu tiens à sauver ces Diurnes, bats-toi à nos côtés maintenant !",
+              "other": "kaelen",
+              "other_expr": 2
             }
           ]
         },
@@ -149,48 +257,95 @@
           "title": "L'Hospice de la Lanternerie",
           "district": "pont_brise",
           "white_hour": false,
-          "reward_pearls": 320,
-          "reward_ink": 25,
+          "reward_pearls": 360,
+          "reward_ink": 30,
           "unlock_chars": [],
           "combat": null,
           "dialogue": [
             {
               "speaker": "darius",
               "expr": 0,
-              "text": "Entrez sans faire de bruit. Ceux qui dorment ici sont au bord du Statut de Verre — leurs doigts commencent déjà à se fissurer comme de la porcelaine."
+              "side": "left",
+              "text": "Essuyez vos bottes et baissez la voix. Ici, derrière cette vieille imprimerie, les Diurnes dorment sous les lampes vertes pour ne pas sombrer dans le Statut de Verre."
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 0,
+              "side": "left",
+              "text": "Ce garçon sur le lit du fond… ses phalanges ont l'éclat froid de la porcelaine. C'est une Extraction de la Cour ?",
+              "other": "darius",
+              "other_expr": 0
+            },
+            {
+              "speaker": "darius",
+              "expr": 2,
+              "side": "right",
+              "text": "Pire. C'est de la Poussière d'Or coupée avec des résidus d'Heure Blanche. Ils vendent du bonheur pur aux riches d'Ivoire et jettent les coquilles vides sur nos quais.",
+              "other": "seraphine",
+              "other_expr": 1
             },
             {
               "speaker": "lyra",
               "expr": 0,
-              "text": "Voilà donc la prodige de la Grande Verrière. Dis-moi, Relieuse, ça fait quoi de voir ce que coûte la paix de la Haute-Ville ?"
-            },
-            {
-              "speaker": "soren",
-              "expr": 1,
-              "text": "Fais attention à la Poussière d'Or qui circule en bas… Ma sœur Maelis a failli en respirer hier soir.",
+              "side": "right",
+              "text": "Alors, la prodige de la Grande Verrière ? Ça fait quel effet de voir la facture que paie la Cité Basse pour vos beaux livres silencieux ?",
+              "other": "seraphine",
+              "other_expr": 1,
               "choices": [
                 {
-                  "label": "Promettre d'enquêter sur la Poussière d'Or",
-                  "reply": "Alors suis la piste des Quais de Brume. C'est là que la Cour embarque les flacons.",
+                  "label": "Examiner les sutures mnésiques du patient avec Darius",
+                  "reply": "Darius hoche la tête avec respect : tu repères tout de suite la coupure nette d'un scalpel rituel de la Cour.",
                   "affinity": [
                     "darius",
-                    12
+                    14
                   ]
                 },
                 {
-                  "label": "Examiner les blessures mnésiques d'un patient",
-                  "reply": "Darius apprécie ton geste : les fils sont tranchés net, signe d'une Extraction chirurgicale.",
+                  "label": "Reconnaître l'aveuglement de l'Ordre devant Lyra",
+                  "reply": "Lyra hausse un sourcil surpris : « Au moins tu ne te caches pas derrière tes dogmes. Ne gâche pas ça. »",
                   "affinity": [
                     "lyra",
-                    10
+                    14
                   ]
                 }
               ]
             },
             {
-              "speaker": "darius",
+              "speaker": "soren",
+              "expr": 1,
+              "side": "left",
+              "text": "J'ai failli perdre Maelis hier soir quand une patrouille a renversé des fioles sur le pont… Je préfère oublier ma propre enfance que de la voir s'éteindre.",
+              "other": "darius",
+              "other_expr": 1
+            },
+            {
+              "speaker": "maelis",
+              "expr": 1,
+              "side": "right",
+              "text": "Ne dis plus jamais ça, Soren ! Nos souvenirs nous appartiennent à tous les deux !",
+              "other": "soren",
+              "other_expr": 1
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 1,
+              "side": "left",
+              "text": "Darius… Si quelqu'un a trafiqué les registres de l'Archivum pour alimenter ce marché noir, je le trouverai. Donnez-moi une piste.",
+              "other": "darius",
+              "other_expr": 2,
+              "mini_action": {
+                "type": "inspection_souvenir",
+                "prompt": "Relever les 3 traces de Poussière d'Or sur l'ordonnance saisie",
+                "success_text": "Les résidus portent le cachet maritime de l'Entrepôt 9-B sur les Quais de Brume… et un sceau du Conclave."
+              }
+            },
+            {
+              "speaker": "lyra",
               "expr": 2,
-              "text": "Ne me demande pas qui ils étaient hier. Aide-moi plutôt à empêcher que la 63e minute ne les efface demain."
+              "side": "right",
+              "text": "Avec des requins, on ne négocie pas — on coupe les nageoires. Rendez-vous au viaduc ce soir à 03h59 si tu n'as pas peur de salir ton manteau.",
+              "other": "seraphine",
+              "other_expr": 2
             }
           ]
         },
@@ -200,7 +355,7 @@
           "district": "pont_brise",
           "white_hour": true,
           "reward_pearls": 640,
-          "reward_ink": 40,
+          "reward_ink": 45,
           "unlock_chars": [
             "eliott"
           ],
@@ -212,23 +367,69 @@
           "dialogue": [
             {
               "speaker": "eliott",
-              "expr": 2,
-              "text": "Séraphine ! La passerelle de verre tremble, la faille de Pont-Brisé vient de vomir une Rémanence de classe majeure !"
+              "expr": 0,
+              "side": "right",
+              "text": "Séraphine ! Enfin je te retrouve ! L'Ordre a détecté une distorsion critique sous la passerelle de 1978… et tu es ici avec des Éphémères ?!",
+              "other": "seraphine",
+              "other_expr": 0
             },
             {
               "speaker": "seraphine",
               "expr": 2,
-              "text": "Eliott, tes mains de porcelaine… Tu peux encore tenir ton Archet-Lame ?"
+              "side": "left",
+              "text": "Eliott, range Nocturne IV contre eux. Sans Kaelen et Soren, deux Diurnes auraient déjà péri !",
+              "other": "eliott",
+              "other_expr": 1
             },
             {
               "speaker": "eliott",
-              "expr": 0,
-              "text": "Celles-ci ne tremblent jamais. Reste derrière mon accord majeur si elle charge !"
+              "expr": 1,
+              "side": "right",
+              "text": "Tes mains… elles sont glacées, et ta mèche blanche s'est élargie. Tu as forcé ta Reliure sans me prévenir ?",
+              "other": "seraphine",
+              "other_expr": 1,
+              "choices": [
+                {
+                  "label": "« Ne t'inquiète pas, je tiens encore debout. »",
+                  "reply": "Tu dis toujours ça… Et chaque fois je serre mes vis de porcelaine un peu plus fort pour ne pas trembler à ta place.",
+                  "affinity": [
+                    "eliott",
+                    15
+                  ]
+                },
+                {
+                  "label": "« Reste près de moi, j'ai besoin de ton Archet. »",
+                  "reply": "Eliott incline la tête, le regard ambre illuminé d'une dévotion calme : « Jusqu'au bout du quai, Séraphine. »",
+                  "affinity": [
+                    "eliott",
+                    18
+                  ]
+                }
+              ]
             },
             {
               "speaker": "kaelen",
               "expr": 2,
-              "text": "Elle va briser la passerelle ! Préparez vos parades parfaites et brisez sa posture !"
+              "side": "right",
+              "text": "Les présentations attendront ! Le fleuve bouillonne — la Dissonance de 1978 vient de se condenser en colosse de verre noir !",
+              "other": "eliott",
+              "other_expr": 2
+            },
+            {
+              "speaker": "eliott",
+              "expr": 2,
+              "side": "left",
+              "text": "Une Rémanence de classe majeure ! Surveillez ses éclats rouges et déclenchez vos Parades Parfaites [K] pour briser sa posture !",
+              "other": "kaelen",
+              "other_expr": 2
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 2,
+              "side": "left",
+              "text": "Reliure et Dissonance combinées… Faisons résonner nos Disciplines ! En avant !",
+              "other": "eliott",
+              "other_expr": 2
             }
           ]
         }
@@ -244,9 +445,11 @@
           "title": "Les Quais de Brume",
           "district": "quais_brume",
           "white_hour": true,
-          "reward_pearls": 400,
-          "reward_ink": 30,
-          "unlock_chars": [],
+          "reward_pearls": 420,
+          "reward_ink": 35,
+          "unlock_chars": [
+            "kaelen"
+          ],
           "combat": {
             "type": "boss",
             "boss_id": "viktorien_orlov",
@@ -256,22 +459,76 @@
             {
               "speaker": "veronica",
               "expr": 0,
-              "text": "Si vous comptez entrer dans l'Entrepôt 9-B, évitez de faire du bruit. Le Baron Orlov paie cher pour ses cuves médicales."
+              "side": "right",
+              "text": "Baissez la tête derrière ces conteneurs. L'Entrepôt 9-B appartient au Baron Orlov, et ses hommes tirent d'abord avant d'effacer la scène.",
+              "other": "seraphine",
+              "other_expr": 0
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 0,
+              "side": "left",
+              "text": "Véronica Kovács… La chasseuse sans faction. Pourquoi nous aider à infiltrer les docks ?",
+              "other": "veronica",
+              "other_expr": 0
+            },
+            {
+              "speaker": "veronica",
+              "expr": 1,
+              "side": "right",
+              "text": "Parce que la Cour me doit encore le nom de celui qui a signé l'exécution de mon frère. Et parce que ces cuves frigorifiques sont remplies de souvenirs volés à Pont-Brisé.",
+              "other": "seraphine",
+              "other_expr": 1
             },
             {
               "speaker": "viktorien",
               "expr": 2,
-              "text": "Des Archivistes et des rats de Pont-Brisé sur mes quais… Vous ne toucherez pas à cette cargaison."
+              "side": "right",
+              "text": "Ainsi donc l'Archiviste et la chienne de guerre ont suivi la piste jusqu'à mes quais.",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
-              "speaker": "seraphine",
+              "speaker": "kaelen",
               "expr": 2,
-              "text": "Vous volez la mémoire d'hommes et de femmes innocents, Baron !"
+              "side": "left",
+              "text": "Orlov ! Ouvre ces cuves tout de suite ! Des gosses de la Cité Basse sont en train de mourir pendant que tu remplis tes cargaisons !",
+              "other": "viktorien",
+              "other_expr": 1
             },
             {
               "speaker": "viktorien",
               "expr": 0,
-              "text": "Pour que ma fille ouvre les yeux demain matin, je tiendrai la pelle moi-même. En garde !"
+              "side": "right",
+              "text": "Vous ne comprenez rien à la faim d'un père. Pour que ma fille ouvre les yeux demain matin, je tiendrai la pelle moi-même — même si je dois vous enterrer sous la glace !",
+              "other": "kaelen",
+              "other_expr": 2,
+              "choices": [
+                {
+                  "label": "« Il existe d'autres remèdes sans détruire des innocents ! »",
+                  "reply": "Des mots faciles pour ceux qui n'ont jamais vu un enfant s'éteindre ! Montrez-moi votre acier !",
+                  "affinity": [
+                    "viktorien",
+                    10
+                  ]
+                },
+                {
+                  "label": "« Nous arrêterons d'abord l'hémorragie, ensuite nous parlerons. »",
+                  "reply": "Orlov serre Glas à deux mains : « Alors survivez à la marée d'obsidienne ! »",
+                  "affinity": [
+                    "veronica",
+                    12
+                  ]
+                }
+              ]
+            },
+            {
+              "speaker": "veronica",
+              "expr": 2,
+              "side": "left",
+              "text": "Esquivez quand son espadon Glas frappe le sol ! Il charge en ligne droite juste après !",
+              "other": "viktorien",
+              "other_expr": 2
             }
           ]
         },
@@ -280,35 +537,71 @@
           "title": "Trêve au Pavillon Valserose",
           "district": "quartier_ivoire",
           "white_hour": false,
-          "reward_pearls": 320,
-          "reward_ink": 30,
+          "reward_pearls": 400,
+          "reward_ink": 35,
           "unlock_chars": [],
           "combat": null,
           "dialogue": [
             {
               "speaker": "aurelia",
               "expr": 0,
-              "text": "Bienvenue au Gala d'Hiver, chers invités. Ce soir, les armes restent au vestiaire… du moins, celles qui se voient."
+              "side": "right",
+              "text": "Soyez les bienvenus au Grand Gala d'Hiver du Pavillon Valserose. Sous nos lustres de cristal, les haines se plient aux bonnes manières.",
+              "other": "cassien",
+              "other_expr": 0
             },
             {
-              "speaker": "celeste",
-              "expr": 1,
-              "text": "S'il vous plaît… Ne me regardez pas comme une œuvre en vitrine. Si Julien voit que je vous parle, il vendra un autre de mes étés…",
-              "mini_action": {
-                "type": "inspection_souvenir",
-                "prompt": "Cacher discrètement le carnet de croquis de Céleste sous sa cape",
-                "success_text": "Céleste relève les yeux vers toi avec une lueur d'espoir fragile."
-              }
+              "speaker": "cassien",
+              "expr": 2,
+              "side": "left",
+              "text": "Trêve ne signifie pas absolution, Aurélia. Chaque flacon servi dans cette salle pèse le poids d'une vie brisée.",
+              "other": "aurelia",
+              "other_expr": 2
             },
             {
               "speaker": "aurelia",
               "expr": 1,
-              "text": "Cassien… Tu es donc venu. Toujours aussi prompt à juger mes larmes derrière ton manteau d'encre ?"
+              "side": "right",
+              "text": "Toujours aussi prompt à me juger sans tendresse, Cassien… Mais tu sais mieux que quiconque ce qu'on est prêt à sacrifier pour garder en vie un seul visage aimé.",
+              "other": "cassien",
+              "other_expr": 1
             },
             {
-              "speaker": "cassien",
+              "speaker": "celeste",
               "expr": 1,
-              "text": "Aurélia. Ce que tu fais aux Diurnes dépasse même ce que l'Heure Blanche peut pardonner."
+              "side": "right",
+              "text": "Excusez-moi… Mademoiselle Valmont ? Ne me regardez pas trop longtemps, s'il vous plaît… Julien surveille chacun de mes pas.",
+              "other": "seraphine",
+              "other_expr": 0
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 1,
+              "side": "left",
+              "text": "Tes poignets portent des chaînes d'or… et cette fissure dorée sur ta joue ? Qui t'a fait ça, Céleste ?",
+              "other": "celeste",
+              "other_expr": 1,
+              "mini_action": {
+                "type": "inspection_souvenir",
+                "prompt": "Glisser le carnet de croquis de Céleste hors de vue des gardes de Julien",
+                "success_text": "Céleste serre ta main une seconde : « Ce soir à minuit, l'enchère principale concerne votre propre nom… Fuyez ou frappez fort ! »"
+              }
+            },
+            {
+              "speaker": "celeste",
+              "expr": 2,
+              "side": "right",
+              "text": "Merci… S'il vous plaît, aidez Soren et les Éphémères si ça tourne mal. J'ai peur de ce que Julien va révéler sur la scène !",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 2,
+              "side": "left",
+              "text": "Mon propre nom aux enchères ? Qu'est-ce que la Cour détient qui m'appartient ?",
+              "other": "celeste",
+              "other_expr": 1
             }
           ]
         },
@@ -317,8 +610,8 @@
           "title": "L'Enchère du Lot 01-Iris",
           "district": "quartier_ivoire",
           "white_hour": true,
-          "reward_pearls": 520,
-          "reward_ink": 35,
+          "reward_pearls": 560,
+          "reward_ink": 40,
           "unlock_chars": [],
           "combat": {
             "type": "boss",
@@ -329,40 +622,60 @@
             {
               "speaker": "julien",
               "expr": 0,
-              "text": "Mesdames et messieurs, notre pièce maîtresse : un souvenir d'enfance authentique arraché à une sœur endormie… Le rire d'une certaine Iris Valmont !"
+              "side": "right",
+              "text": "Mesdames et messieurs de la Haute-Ville ! Voici notre pièce rare de la treizième heure : un été entier d'enfance arraché aux archives scellées… le rire d'Iris Valmont !",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "seraphine",
               "expr": 2,
-              "text": "Quoi ?! Répète ce nom, Julien Delacroix ! Comment oses-tu—"
+              "side": "left",
+              "text": "C'est impossible… Julien Delacroix ! Ce flacon contient la voix de ma sœur ! Comment as-tu osé profaner nos archives ?!",
+              "other": "julien",
+              "other_expr": 0
             },
             {
               "speaker": "julien",
               "expr": 2,
-              "text": "Oh, ne vous fâchez pas contre moi, Demoiselle Valmont. Demandez plutôt à l'Archiviste qui nous a cédé l'archive scellée en 2022 !",
+              "side": "right",
+              "text": "Profaner ? Oh, quelle dureté ! Nous l'avons acheté honnêtement à un intermédiaire très bien placé du Conclave des Horlogers !",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "eleonore",
+              "expr": 2,
+              "side": "left",
+              "text": "Un membre du Conclave ? Hadrien… Non, tu n'aurais quand même pas vendu des vies à la Cour pour payer tes équations ?",
+              "other": "julien",
+              "other_expr": 1,
               "choices": [
                 {
-                  "label": "Arracher le flacon de force par les armes",
-                  "reply": "Parfait ! Voyons combien vaut la colère d'une Relieuse face à mes Cartes-Lames !",
+                  "label": "Exiger de Julien le nom du commanditaire",
+                  "reply": "Battez-moi d'abord, Demoiselle Valmont ! Voyons combien pèse une Relieuse face à mes Cartes-Lames dorées !",
                   "affinity": [
-                    "seraphine",
-                    10
+                    "eleonore",
+                    12
                   ]
                 },
                 {
-                  "label": "Exiger le nom du complice au Conclave",
-                  "reply": "Un indice gratuit ? Cherchez du côté de ceux qui financent l'Horloge Souveraine…",
+                  "label": "Arracher le flacon pour protéger la mémoire d'Iris",
+                  "reply": "Séraphine concentre ses fils d'argent jusqu'à fendre le marbre sous ses bottes.",
                   "affinity": [
-                    "eleonore",
-                    10
+                    "seraphine",
+                    15
                   ]
                 }
               ]
             },
             {
-              "speaker": "seraphine",
+              "speaker": "julien",
               "expr": 2,
-              "text": "Tu vas me rendre ce flacon jusqu'à la dernière goutte de verre !"
+              "side": "right",
+              "text": "N'est-ce pas rassurant de savoir que votre passé vaut enfin quelque chose ? En garde — adjugé au néant !",
+              "other": "seraphine",
+              "other_expr": 2
             }
           ]
         },
@@ -383,17 +696,42 @@
             {
               "speaker": "malachie",
               "expr": 2,
-              "text": "Pauvres brebis attachées à vos chaînes… Laissez donc entrer les Rémanences que j'ai confessées ce soir !"
+              "side": "right",
+              "text": "Les cloches sonnent 04h45 et la peur emplit les lustres… Confiez-moi donc ces souvenirs qui vous empêchent de dormir !",
+              "other": "aurelia",
+              "other_expr": 2
             },
             {
               "speaker": "aurelia",
               "expr": 2,
-              "text": "Malachie ! Tu oses lâcher des Dissonances dans mon propre Pavillon ?! Protégez les miroirs !"
+              "side": "left",
+              "text": "Malachie ! Tu as brisé les scellés des caves et lâché des Rémanences enragées dans mon propre Pavillon ?! Tu veux tous nous détruire ?",
+              "other": "malachie",
+              "other_expr": 2
+            },
+            {
+              "speaker": "malachie",
+              "expr": 0,
+              "side": "right",
+              "text": "Je ne fais qu'offrir l'absolution par le néant, Madame. Regardez : même votre petite poupée a fini par vous trahir sous la terreur.",
+              "other": "aurelia",
+              "other_expr": 1
+            },
+            {
+              "speaker": "darius",
+              "expr": 2,
+              "side": "left",
+              "text": "Malachie ! Autrefois tu soignais les pauvres à mes côtés — aujourd'hui tu collectionnes leurs cauchemars comme des reliques !",
+              "other": "malachie",
+              "other_expr": 2
             },
             {
               "speaker": "kaelen",
               "expr": 2,
-              "text": "Les Éphémères tiennent l'aile est, Soren a été capturé pendant la fuite de Céleste — abattez Malachie tout de suite !"
+              "side": "left",
+              "text": "Soren a été capturé pendant l'évacuation de l'aile est ! Abattez Père Malachie avant que son encens noir ne corrompe toute la Haute-Ville !",
+              "other": "darius",
+              "other_expr": 2
             }
           ]
         }
@@ -409,8 +747,8 @@
           "title": "Les Registres Interdits",
           "district": "grande_verriere",
           "white_hour": true,
-          "reward_pearls": 480,
-          "reward_ink": 35,
+          "reward_pearls": 520,
+          "reward_ink": 40,
           "unlock_chars": [],
           "combat": {
             "type": "wave",
@@ -425,22 +763,55 @@
             {
               "speaker": "eliott",
               "expr": 1,
-              "text": "Le Septième Niveau… même moi je n'y suis descendu qu'une seule fois. Regarde ce registre de mars 2022, Séraphine."
+              "side": "right",
+              "text": "Le Septième Niveau sous la Grande Verrière… L'air y sent la poussière centenaire et l'ozone froid. Regarde l'étagère centrale, Séraphine.",
+              "other": "seraphine",
+              "other_expr": 1
             },
             {
               "speaker": "seraphine",
               "expr": 1,
-              "text": "Il est scellé par le propre Fil d'Argent de Maître Cassien… Mon écriture est raturée en marge.",
+              "side": "left",
+              "text": "Un grimoire sans titre, cousu avec un fil d'argent double… C'est l'écriture de Maître Cassien sur le fermoir !",
+              "other": "eliott",
+              "other_expr": 1,
               "mini_action": {
                 "type": "suture_fil",
-                "prompt": "Défaire le sceau d'argent inversé sur le registre 2022",
-                "success_text": "La page révèle la vérité : « Iris Valmont — Vaisseau de confinement vivant du Quai 13. Édition mnésique pratiquée sur S. Valmont. »"
+                "prompt": "Défaire les 4 nœuds du sceau privé de Maître Cassien",
+                "success_text": "Le livre s'ouvre : « Mars 2022 — Iris Valmont, vaisseau de confinement vivant du Quai 13. Édition mnésique pratiquée sur Séraphine Valmont pour préserver sa raison. »"
               }
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 2,
+              "side": "left",
+              "text": "Non… Non, ce n'est pas vrai ! Iris n'est pas morte en 2022… Il l'a scellée vivante dans l'entre-temps du Quai 13 et m'a recousu la tête pour que j'oublie ?!",
+              "other": "eliott",
+              "other_expr": 1
+            },
+            {
+              "speaker": "eliott",
+              "expr": 1,
+              "side": "right",
+              "text": "Séraphine, respire… Cassien pensait qu'il n'avait pas d'autre choix pour empêcher la faille d'engloutir la ville…",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "isolde",
               "expr": 2,
-              "text": "Vous n'auriez jamais dû descendre ici. Le Silence exige que personne ne rouvre cette tombe !"
+              "side": "right",
+              "text": "Vous n'auriez jamais dû descendre ici. Le Silence exige que certains cercueils restent fermés à double tour !",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "noemi",
+              "expr": 1,
+              "side": "left",
+              "text": "Inquisitrice Isolde ?! Vous allez vraiment lever la main sur vos propres frères d'armes ?",
+              "other": "isolde",
+              "other_expr": 0
             }
           ]
         },
@@ -449,8 +820,8 @@
           "title": "Le Verdict de Velours",
           "district": "grande_verriere",
           "white_hour": true,
-          "reward_pearls": 560,
-          "reward_ink": 40,
+          "reward_pearls": 600,
+          "reward_ink": 45,
           "unlock_chars": [],
           "combat": {
             "type": "boss",
@@ -461,17 +832,52 @@
             {
               "speaker": "isolde",
               "expr": 0,
-              "text": "Vous n'avez jamais vu une ville devenir folle pour un seul souvenir mal enterré. Posez vos armes."
+              "side": "right",
+              "text": "Vous n'avez jamais vu une ville devenir folle pour un seul souvenir mal enterré. Posez vos armes et livrez ce registre.",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "veronica",
               "expr": 2,
-              "text": "Toujours prompte à signer les exécutions, Isolde ? Cette fois, c'est toi qui réponds de tes ciseaux."
+              "side": "left",
+              "text": "Toujours prête à obéir aux ordres froids, Isolde ? Il y a quatre ans, tes ciseaux ont coupé le fil de mon frère sans même trembler.",
+              "other": "isolde",
+              "other_expr": 1
+            },
+            {
+              "speaker": "isolde",
+              "expr": 1,
+              "side": "right",
+              "text": "Ton frère portait une Dissonance mortelle, Véronica… Tu crois que je dors mieux la nuit depuis ce soir-là ?",
+              "other": "veronica",
+              "other_expr": 2,
+              "choices": [
+                {
+                  "label": "« Le mensonge ne sauve jamais personne, Isolde ! »",
+                  "reply": "Alors montre-moi si ta vérité résiste aux Ciseaux du Censeur !",
+                  "affinity": [
+                    "veronica",
+                    14
+                  ]
+                },
+                {
+                  "label": "« Laisse-nous descendre libérer Iris et sauver la ville ! »",
+                  "reply": "Isolde serre la mâchoire : « Mon devoir précède votre pitié. En garde ! »",
+                  "affinity": [
+                    "seraphine",
+                    12
+                  ]
+                }
+              ]
             },
             {
               "speaker": "isolde",
               "expr": 2,
-              "text": "Très bien. Voyons si votre vérité survit à la sentence de l'Archivum !"
+              "side": "right",
+              "text": "Que la sentence de l'Archivum s'abatte sur les parjures !",
+              "other": "seraphine",
+              "other_expr": 2
             }
           ]
         },
@@ -480,8 +886,8 @@
           "title": "Duel de Larmes et d'Acier",
           "district": "grande_verriere",
           "white_hour": true,
-          "reward_pearls": 700,
-          "reward_ink": 50,
+          "reward_pearls": 750,
+          "reward_ink": 55,
           "unlock_chars": [],
           "combat": {
             "type": "boss",
@@ -492,17 +898,42 @@
             {
               "speaker": "cassien",
               "expr": 1,
-              "text": "Tu as lu les registres… Alors tu sais pourquoi je ne peux pas te laisser descendre au Quai 13."
+              "side": "right",
+              "text": "Tu as donc ouvert le Septième Registre, Séraphine… Tes yeux brillent exactement comme ceux de ta mère quand elle refusait de reculer.",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "seraphine",
               "expr": 2,
-              "text": "Vous m'avez volé son nom, Maître ! Pendant quatre ans, Iris m'a attendue toute seule dans le noir !"
+              "side": "left",
+              "text": "Pourquoi, Maître ?! Vous nous avez élevées, Kaelen, Iris et moi ! Comment avez-vous pu la laisser quatre ans seule dans le noir du Quai 13 ?!",
+              "other": "cassien",
+              "other_expr": 1
             },
             {
               "speaker": "cassien",
               "expr": 0,
-              "text": "Si tu ouvres le verrou du Quai 13, Val-d'Orphée s'effondrera. Mais si tu dois me briser pour aller la voir… alors prouve-moi que tu es prête à porter le monde !"
+              "side": "right",
+              "text": "Parce qu'un dirigeant qui garde les mains propres ne protège que sa propre conscience. Laissez-moi porter le sang et le mensonge ; vous garderez le droit de dormir.",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "kaelen",
+              "expr": 2,
+              "side": "left",
+              "text": "Arrête tes sermons, vieil homme ! Ce soir, ta fille de cœur vient reprendre sa sœur — et moi je ne fuirai plus !",
+              "other": "cassien",
+              "other_expr": 2
+            },
+            {
+              "speaker": "cassien",
+              "expr": 2,
+              "side": "right",
+              "text": "Si vous brisez le verrou du Quai 13 sans pouvoir soutenir le ciel de Val-d'Orphée, tout périra. Prouvez-moi que votre acier dépasse le mien !",
+              "other": "seraphine",
+              "other_expr": 2
             }
           ]
         },
@@ -511,8 +942,8 @@
           "title": "Le Schisme et la Grande Régulation",
           "district": "basse_horloge",
           "white_hour": false,
-          "reward_pearls": 400,
-          "reward_ink": 40,
+          "reward_pearls": 480,
+          "reward_ink": 45,
           "unlock_chars": [
             "yuna"
           ],
@@ -521,22 +952,60 @@
             {
               "speaker": "alaric",
               "expr": 2,
-              "text": "Les cloches de Basse-Horloge s'emballent. Hadrien Rostand a détourné l'énergie du Méridien Zéro — l'Heure Blanche vient de passer à 94 minutes !"
-            },
-            {
-              "speaker": "alba",
-              "expr": 1,
-              "text": "Professeur… mon cœur de verre ambré bat trop vite. Est-ce que Hadrien veut vraiment détruire toute la ville ?"
+              "side": "right",
+              "text": "Écoutez le beffroi de Basse-Horloge… Toutes les cloches sonnent à contre-temps. L'Heure Blanche vient de franchir les quatre-vingt-quatorze minutes.",
+              "other": "eleonore",
+              "other_expr": 2
             },
             {
               "speaker": "eleonore",
               "expr": 2,
-              "text": "Il croit pouvoir figer la mort elle-même. On a besoin des Éphémères et des Archivistes réformistes — maintenant !"
+              "side": "left",
+              "text": "Hadrien a piraté l'Observatoire du Méridien Zéro. Il veut forcer l'Éclipse de Verre pour s'arroger la souveraineté sur le temps lui-même !",
+              "other": "alaric",
+              "other_expr": 2
+            },
+            {
+              "speaker": "alba",
+              "expr": 1,
+              "side": "right",
+              "text": "Professeur Alaric… il y a quelque chose dans ma cage de laiton qui bat une seconde trop tard. Est-ce cela, la peur pour les êtres humains ?",
+              "other": "alaric",
+              "other_expr": 1,
+              "choices": [
+                {
+                  "label": "Rassurer Alba sur son humanité naissante",
+                  "reply": "Alba incline la tête vers toi : « Merci. Ma plus belle équation, c'est d'avoir choisi mes amis. »",
+                  "affinity": [
+                    "alba",
+                    16
+                  ]
+                },
+                {
+                  "label": "Demander à Yuna comment protéger les quartiers bas",
+                  "reply": "Yuna montre ses billes de verre ambré incandescentes : « Le verre trempé retient les Rémanences le temps d'évacuer ! »",
+                  "affinity": [
+                    "yuna",
+                    16
+                  ]
+                }
+              ]
             },
             {
               "speaker": "yuna",
               "expr": 0,
-              "text": "Noémi, tiens bon ! J'ai reforgé des lanternes de verre trempé pour évacuer les Diurnes de Basse-Horloge."
+              "side": "left",
+              "text": "Noémi, tiens bon ! J'ai reforgé vingt lanternes de cristal pour guider les civils vers l'Archivum pendant que vous montez à l'Observatoire !",
+              "other": "noemi",
+              "other_expr": 2
+            },
+            {
+              "speaker": "alaric",
+              "expr": 0,
+              "side": "right",
+              "text": "Ma plus belle mécanique mérite mieux que nos horloges : elle mérite la liberté. En route vers le Méridien Zéro !",
+              "other": "alba",
+              "other_expr": 2
             }
           ]
         }
@@ -552,9 +1021,11 @@
           "title": "L'Horloge Souveraine",
           "district": "basse_horloge",
           "white_hour": true,
-          "reward_pearls": 750,
-          "reward_ink": 55,
-          "unlock_chars": [],
+          "reward_pearls": 780,
+          "reward_ink": 60,
+          "unlock_chars": [
+            "alba"
+          ],
           "combat": {
             "type": "boss",
             "boss_id": "hadrien_rostand",
@@ -564,22 +1035,47 @@
             {
               "speaker": "hadrien",
               "expr": 2,
-              "text": "Cent dix-neuf minutes ! Encore quelques tours de balancier et personne ne mourra plus jamais sans ma permission !"
+              "side": "right",
+              "text": "Cent dix-neuf minutes ! Regardez ces nuages de porcelaine se fendre au-dessus de l'estuaire ! Bientôt personne ne mourra plus sans ma permission !",
+              "other": "eleonore",
+              "other_expr": 2
             },
             {
               "speaker": "eleonore",
               "expr": 2,
-              "text": "Tu ne sauves personne, Hadrien ! Tu figes deux millions d'âmes dans du verre mort !"
+              "side": "left",
+              "text": "Si tes équations prévoient la mort de deux millions de Diurnes comme un détail d'arrondi, ce n'est pas de la science, Hadrien !",
+              "other": "hadrien",
+              "other_expr": 2
+            },
+            {
+              "speaker": "hadrien",
+              "expr": 1,
+              "side": "right",
+              "text": "Tu n'as jamais compris la terreur du vide, Néo… Mes migraines me déchirent chaque nuit pendant que je calcule comment sauver l'humanité de l'oubli !",
+              "other": "eleonore",
+              "other_expr": 1
             },
             {
               "speaker": "alba",
               "expr": 2,
-              "text": "Professeur Alaric… je choisis d'être mortelle pour cette seconde. Laissez-moi briser son pendule !",
+              "side": "left",
+              "text": "Alors reposez vos aiguilles, Hadrien. Professeur… je choisis de devenir mortelle le temps d'un battement pour briser son balancier !",
+              "other": "hadrien",
+              "other_expr": 2,
               "mini_action": {
                 "type": "calibrage_horloge",
-                "prompt": "Synchroniser les engrenages d'Alba avec le Méridien Zéro",
-                "success_text": "L'astrolabe d'Alaric s'aligne : le bouclier temporel d'Hadrien se fissure !"
+                "prompt": "Synchroniser l'Astrolabe d'Alaric et le cœur d'Alba sur 03h59",
+                "success_text": "L'engrenage maître cède dans un fracas de laiton ! Le bouclier temporel d'Hadrien se brise !"
               }
+            },
+            {
+              "speaker": "hadrien",
+              "expr": 2,
+              "side": "right",
+              "text": "Non ! Pas si près du zénith ! Vous ne m'enlèverez pas l'éternité !",
+              "other": "alba",
+              "other_expr": 2
             }
           ]
         },
@@ -588,8 +1084,8 @@
           "title": "Dernier Départ de la Ligne 13",
           "district": "quai_13",
           "white_hour": true,
-          "reward_pearls": 640,
-          "reward_ink": 50,
+          "reward_pearls": 680,
+          "reward_ink": 55,
           "unlock_chars": [
             "dante"
           ],
@@ -606,17 +1102,34 @@
             {
               "speaker": "dante",
               "expr": 0,
-              "text": "Montez sur le marchepied. Ce vieux tramway n'a qu'un seul aller simple pour le Quai 13."
+              "side": "right",
+              "text": "Le tramway de 1924 ne s'arrête qu'une fois par siècle pour les vivants. Tu laisses un regret sur le marchepied, et je t'emmène là où le temps ne cogne plus.",
+              "other": "seraphine",
+              "other_expr": 0
             },
             {
               "speaker": "orphee",
               "expr": 1,
-              "text": "Mes trois cent douze papillons vont ouvrir une brèche dans le mur d'obsidienne. Préparez-vous à traverser."
+              "side": "left",
+              "text": "Trois cent douze âmes dorment dans mes papillons de verre depuis le Grand Incendie. Ce soir, elles ouvrent le dernier tunnel pour vous.",
+              "other": "dante",
+              "other_expr": 1
             },
             {
               "speaker": "kaelen",
               "expr": 2,
-              "text": "Soren, Maelis et moi on garde les quais derrière vous ! Allez chercher ta sœur, Séraphine !"
+              "side": "right",
+              "text": "Soren, Maelis, Darius et moi on verrouille l'accès derrière le quai ! Va chercher ta petite sœur, Séraphine — ne regarde pas en arrière !",
+              "other": "seraphine",
+              "other_expr": 2
+            },
+            {
+              "speaker": "seraphine",
+              "expr": 2,
+              "side": "left",
+              "text": "Merci à tous… Traverser la dernière brèche, libérer Iris, et empêcher l'Éclipse de dévorer Val-d'Orphée !",
+              "other": "orphee",
+              "other_expr": 2
             }
           ]
         },
@@ -627,7 +1140,9 @@
           "white_hour": true,
           "reward_pearls": 1200,
           "reward_ink": 80,
-          "unlock_chars": [],
+          "unlock_chars": [
+            "iris"
+          ],
           "combat": {
             "type": "boss",
             "boss_id": "eclipse_de_verre",
@@ -636,18 +1151,43 @@
           "dialogue": [
             {
               "speaker": "iris",
-              "expr": 1,
-              "text": "Séraphine… ? Tu es vraiment là ? Regarde, j'ai encore le ruban bleu nuit dans mes cheveux…"
+              "expr": 0,
+              "side": "right",
+              "text": "… Grande sœur ? Tu as gardé mon ruban bleu nuit, ou c'est juste un rêve de l'eau noire ?",
+              "other": "seraphine",
+              "other_expr": 1
             },
             {
               "speaker": "seraphine",
               "expr": 1,
-              "text": "Iris ! Je suis désolée… J'ai mis quatre ans à me souvenir de ta voix."
+              "side": "left",
+              "text": "Iris ! C'est moi ! Je suis là, je ne lâcherai plus jamais ta main !",
+              "other": "iris",
+              "other_expr": 1
+            },
+            {
+              "speaker": "iris",
+              "expr": 1,
+              "side": "right",
+              "text": "Si tu tends l'oreille jusqu'au dernier quai, tu verras que je n'ai jamais lâché le tien… Mais quelque chose d'immense s'éveille sous les rails !",
+              "other": "seraphine",
+              "other_expr": 2
             },
             {
               "speaker": "orphee",
               "expr": 2,
-              "text": "L'Éclipse de Verre atteint sa 120e minute. Elle va dévorer le ciel si le cœur de la faille n'est pas brisé maintenant !"
+              "side": "left",
+              "text": "La cent vingtième minute sonne ! La barrière entre les morts et les vivants cède — abattez le Cœur de l'Éclipse de Verre !",
+              "other": "iris",
+              "other_expr": 2
+            },
+            {
+              "speaker": "cassien",
+              "expr": 1,
+              "side": "right",
+              "text": "Depuis la Nef des Reliures, je tiens le dôme… Frappez de toutes vos Réactions Mnésiques, mes enfants !",
+              "other": "seraphine",
+              "other_expr": 2
             }
           ]
         },
@@ -657,39 +1197,56 @@
           "district": "quai_13",
           "white_hour": false,
           "reward_pearls": 1600,
-          "reward_ink": 100,
+          "reward_ink": 120,
           "unlock_chars": [],
           "combat": null,
           "dialogue": [
             {
               "speaker": "iris",
               "expr": 2,
-              "text": "Ne pleure pas, grande sœur. Si on referme l'Heure Blanche pour que la ville voie le matin… je sais que je dois m'endormir pour de vrai."
-            },
-            {
-              "speaker": "orphee",
-              "expr": 2,
-              "text": "Et moi, je rendrai enfin leurs noms aux trois cent douze de 1924. Ce fut un honneur de veiller sous la pluie avec vous."
+              "side": "right",
+              "text": "Regarde le plafond du tunnel… On dirait que la pluie recommence enfin à tomber vers le sol.",
+              "other": "seraphine",
+              "other_expr": 1
             },
             {
               "speaker": "seraphine",
               "expr": 1,
-              "text": "Au revoir, Orphée. Au revoir, ma petite Iris…",
+              "side": "left",
+              "text": "Non, attends… Si on referme la Treizième Heure pour que Val-d'Orphée retrouve ses matins, ta forme de Rémanence va…",
+              "other": "iris",
+              "other_expr": 2
+            },
+            {
+              "speaker": "iris",
+              "expr": 2,
+              "side": "right",
+              "text": "C'est bien ainsi, Séraphine. Je n'ai plus froid. J'ai attendu quatre ans juste pour entendre encore une fois ma grande sœur prononcer mon prénom.",
+              "other": "seraphine",
+              "other_expr": 1
+            },
+            {
+              "speaker": "orphee",
+              "expr": 2,
+              "side": "right",
+              "text": "Et mes trois cent douze noms peuvent enfin regagner le silence apaisé d'un vrai matin. Merci d'avoir veillé sous la pluie avec nous.",
+              "other": "seraphine",
+              "other_expr": 1,
               "choices": [
                 {
                   "label": "Refermer la Faille et accueillir l'Aube (Fin Canonique)",
-                  "reply": "Les nuages de porcelaine se dissipent en pluie tiède de 04h00. Val-d'Orphée se réveille enfin, libre — et dans ta paume reste la boîte à musique silencieuse.",
+                  "reply": "Les nuages de porcelaine se fondent en pluie tiède de 04h00. Val-d'Orphée se réveille enfin libre — et dans ta paume demeure la boîte à musique silencieuse.",
                   "affinity": [
                     "iris",
-                    30
+                    35
                   ]
                 },
                 {
-                  "label": "Conserver un ultime Éclat de la Boîte à Musique",
-                  "reply": "La faille se referme dans un chant cristallin : tant qu'une note vibrera en ton cœur, Iris vivra dans les Archives de la Nouvelle Aube.",
+                  "label": "Conserver une ultime note cristalline de la Boîte à Musique",
+                  "reply": "La faille se scelle dans un arpège d'azur : tant qu'une note vibrera en ton cœur, le souvenir d'Iris veillera sur chaque Veilleur de l'Aube.",
                   "affinity": [
                     "seraphine",
-                    30
+                    35
                   ]
                 }
               ]
@@ -697,7 +1254,10 @@
             {
               "speaker": "seraphine",
               "expr": 2,
-              "text": "L'aube se lève sur Val-d'Orphée. Mais les traces de la Treizième Heure appellent encore des Veilleurs — notre histoire continue !"
+              "side": "left",
+              "text": "Au revoir, Orphée. Au revoir, ma petite Iris… L'aube appartient désormais aux vivants — et les Archives restent ouvertes pour ceux qui veulent encore se souvenir.",
+              "other": "iris",
+              "other_expr": 2
             }
           ]
         }

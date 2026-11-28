@@ -32,6 +32,7 @@ theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="BtnBack" type="Button" parent="Margin/VBox/Header"]
 layout_mode = 2
@@ -42,6 +43,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 horizontal_alignment = 2
 text = "Perles : 0"
+
+[node name="BtnHistory" type="Button" parent="Margin/VBox/Header"]
+layout_mode = 2
+text = "Historique"
 
 [node name="Body" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
@@ -105,6 +110,48 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Résonance x10 (1600 Perles — SR+ Garanti)"
 
+[node name="CinematicOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.04, 0.09, 0.96)
+
+[node name="Dial" type="TextureRect" parent="CinematicOverlay"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -150.0
+offset_right = 120.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="CinematicOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 120.0
+offset_right = 260.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+text = "03h59…"
+
 [node name="RevealOverlay" type="ColorRect" parent="."]
 visible = false
 layout_mode = 1
@@ -145,4 +192,35 @@ columns = 5
 custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
 size_flags_horizontal = 4
+text = "Fermer"
+
+[node name="HistoryPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -240.0
+offset_right = 360.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="HistoryPanel"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="HistoryPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Text" type="RichTextLabel" parent="HistoryPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BtnCloseHist" type="Button" parent="HistoryPanel/VBox"]
+layout_mode = 2
 text = "Fermer"

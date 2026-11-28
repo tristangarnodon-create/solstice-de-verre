@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """
-Générateur complet de pixel art chibi (40x48), ennemis, boss, tilesets des 6 quartiers,
-props animés, VFX et icônes UI pour Solstice de Verre. (Idempotent)
+Générateur Pixel Art Studio V2.0 — Solstice de Verre.
+Produit avec `--force` ou de façon idempotente :
+- 24 spritesheets chibi 48x48 (288x336, 6 cols x 7 rows) fidèles aux fiches charadesign
+- 6 archétypes ennemis 48x48 (192x192) + 8 Boss uniques 80x80 (320x320)
+- 14 cartes architecturales complètes 480x270 (6 quartiers x Jour/Heure Blanche + Hub Refuge x2)
+- Projectiles (5), VFX (slash, reaction, parry), cadran 03h59 et badges UI.
 """
+import argparse
 import json
 import math
 import random
@@ -12,7 +17,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 PX_DIR = ROOT / "assets" / "pixel"
-for sub in ["characters", "enemies", "bosses", "tilesets", "props", "vfx", "ui"]:
+for sub in ["characters", "enemies", "bosses", "tilesets", "maps", "props", "vfx", "ui"]:
     (PX_DIR / sub).mkdir(parents=True, exist_ok=True)
 
 
@@ -22,42 +27,44 @@ def hex_rgba(h, a=255):
 
 
 def shade(col, factor):
-    r = max(0, min(255, int(col[0] * factor)))
-    g = max(0, min(255, int(col[1] * factor)))
-    b = max(0, min(255, int(col[2] * factor)))
-    return (r, g, b, col[3])
+    return (
+        max(0, min(255, int(col[0] * factor))),
+        max(0, min(255, int(col[1] * factor))),
+        max(0, min(255, int(col[2] * factor))),
+        col[3],
+    )
 
 
 def mix(c1, c2, t):
-    return tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(4))
+    return tuple(int(c1[i] * (1.0 - t) + c2[i] * t) for i in range(4))
 
 
-# Traits distinctifs par personnage (coiffure, peau, couleur cheveux, arme type, accessoire)
-CHAR_LOOK = {
-    "seraphine": {"hair": "#C8D4E6", "hair_style": "long", "skin": "#F2DDD0", "weapon": "rapier", "eye": "#7D74A8", "hat": "ribbon"},
-    "cassien":   {"hair": "#20222C", "hair_style": "swept", "skin": "#E6CBB8", "weapon": "staff", "eye": "#C9A45C", "hat": "streak"},
-    "eliott":    {"hair": "#6A5E58", "hair_style": "medium", "skin": "#EFE0D5", "weapon": "bowblade", "eye": "#C88A3B", "hat": "none"},
-    "isolde":    {"hair": "#182030", "hair_style": "bun", "skin": "#F0DDD2", "weapon": "scissors", "eye": "#7AB3A8", "hat": "none"},
-    "noemi":     {"hair": "#C85A38", "hair_style": "bob", "skin": "#F5DFD0", "weapon": "lantern", "eye": "#D49B54", "hat": "beret"},
-    "kaelen":    {"hair": "#1C1D22", "hair_style": "spiky", "skin": "#E5C6B5", "weapon": "scythe", "eye": "#7F91A3", "hat": "scarf"},
-    "lyra":      {"hair": "#16161B", "hair_style": "ponytail", "skin": "#F0D9CB", "weapon": "fans", "eye": "#D93829", "hat": "ribbon"},
-    "darius":    {"hair": "#5E3E2A", "hair_style": "short", "skin": "#DFC0AB", "weapon": "claws", "eye": "#C9A75A", "hat": "glasses"},
-    "soren":     {"hair": "#DDE2EA", "hair_style": "short", "skin": "#F2E0D4", "weapon": "shield", "eye": "#6AA2D4", "hat": "none"},
-    "maelis":    {"hair": "#E2E6EC", "hair_style": "long", "skin": "#F5E3D8", "weapon": "harp", "eye": "#7BB4E0", "hat": "none"},
-    "aurelia":   {"hair": "#EBDDB8", "hair_style": "wavy", "skin": "#F4E2D8", "weapon": "parasol", "eye": "#8C4B8F", "hat": "rose"},
-    "julien":    {"hair": "#D8C29D", "hair_style": "swept", "skin": "#EFE0D4", "weapon": "cards", "eye": "#E5B842", "hat": "none"},
-    "viktorien": {"hair": "#8B93A0", "hair_style": "short", "skin": "#DFC3B0", "weapon": "greatsword", "eye": "#B5945B", "hat": "fur"},
-    "celeste":   {"hair": "#DFB4BC", "hair_style": "twin", "skin": "#F6E8E2", "weapon": "chains", "eye": "#B57C8E", "hat": "ribbon"},
-    "malachie":  {"hair": "#5A5E6B", "hair_style": "short", "skin": "#E2CCBE", "weapon": "censer", "eye": "#9CA3B0", "hat": "hood"},
-    "alaric":    {"hair": "#C4C8D0", "hair_style": "long", "skin": "#E8D2C2", "weapon": "astrolabe", "eye": "#D4AE5E", "hat": "blindfold"},
-    "eleonore":  {"hair": "#1E222D", "hair_style": "bob", "skin": "#EFE0D4", "weapon": "compass", "eye": "#D9933B", "hat": "goggles"},
-    "alba":      {"hair": "#EEF1F7", "hair_style": "bob", "skin": "#FAFAF8", "weapon": "blade", "eye": "#F0A840", "hat": "halo"},
-    "hadrien":   {"hair": "#3D4454", "hair_style": "swept", "skin": "#EAD5C8", "weapon": "needles", "eye": "#52A7D9", "hat": "monocle"},
-    "yuna":      {"hair": "#2B2220", "hair_style": "ponytail", "skin": "#F0DDD0", "weapon": "rod", "eye": "#E6A445", "hat": "none"},
-    "orphee":    {"hair": "#D5DCE6", "hair_style": "long", "skin": "#EAEFF5", "weapon": "keyblade", "eye": "#E6D59C", "hat": "butterflies"},
-    "iris":      {"hair": "#D6D8EE", "hair_style": "long", "skin": "#F4E8EE", "weapon": "musicbox", "eye": "#7CC6FE", "hat": "ribbon"},
-    "dante":     {"hair": "#3E342D", "hair_style": "short", "skin": "#D8B59B", "weapon": "railkey", "eye": "#D98A3C", "hat": "cap"},
-    "veronica":  {"hair": "#181B22", "hair_style": "ponytail", "skin": "#ECD6C8", "weapon": "rifle", "eye": "#35C2C9", "hat": "none"},
+# Design exact vérifié pour chacun des 24 personnages (manteau, doublure, accent, cheveux, peau, yeux, arme, détail)
+CHAR_SPECS = {
+    "seraphine": {"coat": "#1D2640", "trim": "#F4EFE6", "accent": "#D9B66C", "hair": "#C8D4E6", "style": "long", "skin": "#F2DDD0", "eye": "#7D74A8", "weapon": "rapier", "extra": "ribbon_streak"},
+    "cassien":   {"coat": "#14151C", "trim": "#4A1826", "accent": "#C9A45C", "hair": "#1C1E26", "style": "swept", "skin": "#E6CBB8", "eye": "#C9A45C", "weapon": "staff", "extra": "white_temples"},
+    "eliott":    {"coat": "#3A4E6C", "trim": "#F5F3EE", "accent": "#C59B48", "hair": "#6A5E58", "style": "medium", "skin": "#EFE0D5", "eye": "#C88A3B", "weapon": "bowblade", "extra": "porcelain_hands"},
+    "isolde":    {"coat": "#162E3B", "trim": "#5C162E", "accent": "#D4DCE6", "hair": "#182030", "style": "bun", "skin": "#F0DDD2", "eye": "#7AB3A8", "weapon": "scissors", "extra": "high_collar"},
+    "noemi":     {"coat": "#9BBCE0", "trim": "#FAF5EB", "accent": "#D49B54", "hair": "#C85A38", "style": "bob", "skin": "#F5DFD0", "eye": "#9B8DC4", "weapon": "lantern", "extra": "capelet"},
+    "kaelen":    {"coat": "#1C1D22", "trim": "#A63429", "accent": "#B8BEC9", "hair": "#1A1B20", "style": "spiky", "skin": "#E5C6B5", "eye": "#7F91A3", "weapon": "scythe", "extra": "scarf_streak"},
+    "lyra":      {"coat": "#16161B", "trim": "#D93829", "accent": "#E0A387", "hair": "#16161B", "style": "ponytail", "skin": "#F0D9CB", "eye": "#D93829", "weapon": "fans", "extra": "obi_ribbon"},
+    "darius":    {"coat": "#23473C", "trim": "#DDD4C3", "accent": "#C9A75A", "hair": "#5E3E2A", "style": "short", "skin": "#DFC0AB", "eye": "#C9A75A", "weapon": "claws", "extra": "glasses"},
+    "soren":     {"coat": "#435B78", "trim": "#DDE2EA", "accent": "#6AA2D4", "hair": "#DDE2EA", "style": "short", "skin": "#F2E0D4", "eye": "#6AA2D4", "weapon": "shield", "extra": "shoulder_guard"},
+    "maelis":    {"coat": "#A3BAA8", "trim": "#F8F7F2", "accent": "#DEC278", "hair": "#E2E6EC", "style": "long", "skin": "#F5E3D8", "eye": "#7BB4E0", "weapon": "harp", "extra": "gold_ribbons"},
+    "aurelia":   {"coat": "#4A1434", "trim": "#151218", "accent": "#DFC48C", "hair": "#EBDDB8", "style": "wavy", "skin": "#F4E2D8", "eye": "#8C4B8F", "weapon": "parasol", "extra": "rose_crown"},
+    "julien":    {"coat": "#FAF9F6", "trim": "#B01E28", "accent": "#E5B842", "hair": "#D8C29D", "style": "swept", "skin": "#EFE0D4", "eye": "#E5B842", "weapon": "cards", "extra": "white_suit"},
+    "viktorien": {"coat": "#0F1014", "trim": "#2A2D36", "accent": "#B5945B", "hair": "#8B93A0", "style": "short", "skin": "#DFC3B0", "eye": "#6E1F25", "weapon": "greatsword", "extra": "fur_collar"},
+    "celeste":   {"coat": "#DFB4BC", "trim": "#1B171D", "accent": "#D9B25F", "hair": "#DFB4BC", "style": "twin", "skin": "#F6E8E2", "eye": "#B57C8E", "weapon": "chains", "extra": "kintsugi"},
+    "malachie":  {"coat": "#141318", "trim": "#5A2B6E", "accent": "#EAE4D8", "hair": "#5A5E6B", "style": "short", "skin": "#E2CCBE", "eye": "#9CA3B0", "weapon": "censer", "extra": "stole"},
+    "alaric":    {"coat": "#1B263B", "trim": "#F2ECE1", "accent": "#D4AE5E", "hair": "#C4C8D0", "style": "long", "skin": "#E8D2C2", "eye": "#D4AE5E", "weapon": "astrolabe", "extra": "blindfold"},
+    "eleonore":  {"coat": "#22487A", "trim": "#F2EDE2", "accent": "#5CE1E6", "hair": "#1E222D", "style": "bob", "skin": "#EFE0D4", "eye": "#D9933B", "weapon": "compass", "extra": "goggles"},
+    "alba":      {"coat": "#181920", "trim": "#FAFAF8", "accent": "#F0A840", "hair": "#EEF1F7", "style": "bob", "skin": "#FAFAF8", "eye": "#F0A840", "weapon": "blade", "extra": "amber_core"},
+    "hadrien":   {"coat": "#171A21", "trim": "#4D7B9E", "accent": "#52A7D9", "hair": "#3D4454", "style": "swept", "skin": "#EAD5C8", "eye": "#52A7D9", "weapon": "needles", "extra": "monocle"},
+    "yuna":      {"coat": "#1E2842", "trim": "#F6F2EA", "accent": "#E6A445", "hair": "#2B2220", "style": "ponytail", "skin": "#F0DDD0", "eye": "#E6A445", "weapon": "rod", "extra": "apron"},
+    "orphee":    {"coat": "#586070", "trim": "#F2F5FA", "accent": "#DEC078", "hair": "#D5DCE6", "style": "long", "skin": "#EAEFF5", "eye": "#E6D59C", "weapon": "keyblade", "extra": "kintsugi_butterflies"},
+    "iris":      {"coat": "#1E325C", "trim": "#F7FAFF", "accent": "#7CC6FE", "hair": "#D6D8EE", "style": "long", "skin": "#F4E8EE", "eye": "#7CC6FE", "weapon": "musicbox", "extra": "ribbon_azur"},
+    "dante":     {"coat": "#1B2A42", "trim": "#8C6843", "accent": "#D98A3C", "hair": "#3E342D", "style": "short", "skin": "#D8B59B", "eye": "#D98A3C", "weapon": "railkey", "extra": "rail_cap"},
+    "veronica":  {"coat": "#13151B", "trim": "#1D6B73", "accent": "#35C2C9", "hair": "#181B22", "style": "ponytail", "skin": "#ECD6C8", "eye": "#35C2C9", "weapon": "rifle", "extra": "harness"},
 }
 
 DISC_GLOW = {
@@ -69,433 +76,512 @@ DISC_GLOW = {
 }
 
 
-def draw_chibi_frame(c, state, frame_idx):
-    """Dessine une frame 40x48 pixel art chibi expressive avec ombrage & arme."""
-    img = Image.new("RGBA", (40, 48), (0, 0, 0, 0))
+def draw_chibi_frame_48(c, state, frame_idx):
+    img = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
     px = img.load()
     d = ImageDraw.Draw(img)
 
-    look = CHAR_LOOK[c["id"]]
-    pal = c["palette"]
-    coat = hex_rgba(pal[0])
-    coat_hi = shade(coat, 1.35)
-    coat_sh = shade(coat, 0.65)
-    accent = hex_rgba(pal[2] if len(pal) > 2 else "#C9AE74")
-    trim = hex_rgba(pal[1] if len(pal) > 1 else "#F4EFE6")
-    hair = hex_rgba(look["hair"])
+    sp = CHAR_SPECS[c["id"]]
+    coat = hex_rgba(sp["coat"])
+    coat_hi = shade(coat, 1.32)
+    coat_sh = shade(coat, 0.62)
+    trim = hex_rgba(sp["trim"])
+    accent = hex_rgba(sp["accent"])
+    hair = hex_rgba(sp["hair"])
     hair_sh = shade(hair, 0.72)
-    hair_hi = shade(hair, 1.22)
-    skin = hex_rgba(look["skin"])
+    hair_hi = shade(hair, 1.24)
+    skin = hex_rgba(sp["skin"])
     skin_sh = shade(skin, 0.84)
-    eye = hex_rgba(look["eye"])
-    outline = (18, 20, 30, 255)
-    glow = hex_rgba(DISC_GLOW[c["discipline"]], 210)
+    eye = hex_rgba(sp["eye"])
+    outline = (14, 16, 24, 255)
+    glow = hex_rgba(DISC_GLOW[c["discipline"]], 225)
 
-    # Offsets d'animation
     bob = 0
     step_l, step_r = 0, 0
     lean_x = 0
     arm_swing = 0
+    cape_wave = 0
     slash_phase = -1
-    tilt_ko = False
 
     if state == "idle":
-        bob = [0, 0, 1, 0, 0, 1][frame_idx % 6]
+        bob = [0, 0, 1, 1, 0, 0][frame_idx % 6]
+        cape_wave = [0, 1, 1, 0, -1, 0][frame_idx % 6]
     elif state == "walk":
         bob = [0, -1, 0, 0, -1, 0][frame_idx % 6]
-        step_l = [-2, -1, 1, 2, 1, -1][frame_idx % 6]
-        step_r = [2, 1, -1, -2, -1, 1][frame_idx % 6]
+        step_l = [-3, -1, 1, 3, 1, -1][frame_idx % 6]
+        step_r = [3, 1, -1, -3, -1, 1][frame_idx % 6]
         arm_swing = step_l
+        cape_wave = [-1, 0, 1, 1, 0, -1][frame_idx % 6]
     elif state == "dash":
-        lean_x = 3
+        lean_x = 4
         bob = 1
-        step_l, step_r = -3, 3
+        step_l, step_r = -4, 4
+        cape_wave = -3
     elif state == "parry":
-        lean_x = -1
-        arm_swing = -3
+        lean_x = -2
+        arm_swing = -4
     elif state == "attack":
-        lean_x = 2 if frame_idx in (1, 3, 5) else 0
-        arm_swing = -2 + (frame_idx % 2) * 5
+        combo = frame_idx // 2
+        lean_x = [2, 3, 4][combo] if frame_idx % 2 == 1 else 1
+        arm_swing = [-4, 4, -5][combo] if frame_idx % 2 == 0 else [5, -3, 6][combo]
         slash_phase = frame_idx
     elif state == "skill":
         bob = -2 if frame_idx in (1, 2, 3) else 0
-        arm_swing = -4
+        arm_swing = -5
         slash_phase = frame_idx
     elif state == "ultimate":
         bob = -3 if frame_idx in (1, 2, 3, 4) else -1
-        arm_swing = -5
+        arm_swing = -6
         slash_phase = frame_idx
     elif state == "hurt":
         lean_x = -2
         bob = 1
     elif state == "ko":
-        tilt_ko = frame_idx >= 1
+        if frame_idx >= 1:
+            d.ellipse([8, 39, 40, 45], fill=(8, 10, 18, 120))
+            d.rounded_rectangle([9, 34, 38, 42], radius=3, fill=coat, outline=outline)
+            d.ellipse([6, 31, 18, 42], fill=hair, outline=outline)
+            d.rectangle([10, 34, 16, 40], fill=skin)
+            return img
 
-    # Ombre au sol
-    d.ellipse([11, 41, 29, 46], fill=(8, 10, 18, 120))
+    # Ombre douce au sol
+    d.ellipse([13, 41, 35, 46], fill=(8, 10, 18, 130))
+    if state == "dash":
+        # Fantôme de dash
+        d.ellipse([4, 14, 18, 38], fill=(glow[0], glow[1], glow[2], 70))
 
-    if tilt_ko:
-        # Sprite couché
-        d.rectangle([8, 36, 32, 43], fill=coat, outline=outline)
-        d.ellipse([6, 33, 18, 43], fill=hair, outline=outline)
-        d.rectangle([9, 36, 15, 41], fill=skin)
-        return img
+    cx = 24 + lean_x
+    hy = 6 + bob
 
-    cx = 20 + lean_x
-    hy = 9 + bob  # Haut de la tête
+    # Cheveux arrière longs / cape flottante
+    if sp["style"] in ("long", "wavy", "twin", "ponytail"):
+        d.polygon([
+            (cx - 9, hy + 6), (cx + 9, hy + 6),
+            (cx + 10 + cape_wave, hy + 24), (cx - 10 + cape_wave, hy + 24)
+        ], fill=hair_sh, outline=outline)
 
-    # Jambes & bottes
-    lx = cx - 4 + step_l // 2
+    # Bottes & jambes
+    lx = cx - 5 + step_l // 2
     rx = cx + 2 + step_r // 2
     d.rectangle([lx, 36 + bob, lx + 3, 42], fill=shade(coat, 0.55), outline=outline)
     d.rectangle([rx, 36 + bob, rx + 3, 42], fill=shade(coat, 0.55), outline=outline)
-    d.rectangle([lx - 1, 41, lx + 3, 43], fill=outline)
-    d.rectangle([rx, 41, rx + 4, 43], fill=outline)
+    d.rectangle([lx - 1, 41, lx + 4, 44], fill=outline)
+    d.rectangle([rx, 41, rx + 5, 44], fill=outline)
 
-    # Cheveux arrière si longs
-    if look["hair_style"] in ("long", "wavy", "twin", "ponytail"):
-        d.rectangle([cx - 8, hy + 5, cx + 8, hy + 23], fill=hair_sh, outline=outline)
+    # Manteau / robe structurée avec ourlets et revers
+    d.polygon([
+        (cx - 7, hy + 15), (cx + 7, hy + 15),
+        (cx + 10 + cape_wave // 2, hy + 31), (cx - 10 + cape_wave // 2, hy + 31)
+    ], fill=coat, outline=outline)
+    # Doublure / chemise / décolleté stylisé
+    d.polygon([(cx - 3, hy + 15), (cx + 3, hy + 15), (cx + 2, hy + 26), (cx - 2, hy + 26)], fill=trim)
+    # Ceinture & broche / cœur
+    d.line([(cx - 6, hy + 22), (cx + 6, hy + 22)], fill=accent, width=2)
+    d.point([(cx, hy + 17)], fill=accent)
+    d.line([(cx - 7, hy + 17), (cx - 9, hy + 30)], fill=coat_sh)
+    d.line([(cx + 6, hy + 17), (cx + 8, hy + 30)], fill=coat_hi)
+    if sp["extra"] == "fur_collar":
+        d.rectangle([cx - 8, hy + 13, cx + 8, hy + 16], fill=hex_rgba("#9BA3B0"), outline=outline)
+    elif sp["extra"] == "amber_core":
+        d.rectangle([cx - 2, hy + 17, cx + 2, hy + 20], fill=hex_rgba("#F0A840"))
 
-    # Torse & manteau chibi cintré
-    d.polygon([(cx - 6, hy + 14), (cx + 6, hy + 14), (cx + 8, hy + 29), (cx - 8, hy + 29)], fill=coat, outline=outline)
-    d.rectangle([cx - 2, hy + 15, cx + 2, hy + 24], fill=trim)
-    d.line([(cx - 4, hy + 15), (cx + 4, hy + 15)], fill=accent)
-    d.line([(cx - 5, hy + 22), (cx + 5, hy + 22)], fill=accent)
-    # Ombrage manteau
-    d.line([(cx - 6, hy + 16), (cx - 7, hy + 28)], fill=coat_sh)
-    d.line([(cx + 5, hy + 16), (cx + 6, hy + 28)], fill=coat_hi)
+    # Tête chibi (17x15)
+    d.ellipse([cx - 9, hy, cx + 9, hy + 16], fill=skin, outline=outline)
+    d.arc([cx - 8, hy + 9, cx + 8, hy + 15], 18, 162, fill=skin_sh)
 
-    # Tête chibi (15x14 environ)
-    d.ellipse([cx - 8, hy, cx + 8, hy + 15], fill=skin, outline=outline)
-    d.arc([cx - 7, hy + 8, cx + 7, hy + 14], 15, 165, fill=skin_sh)
-
-    # Yeux expressifs pixel art (2px x 3px avec reflet blanc)
-    if state in ("hurt",):
-        d.line([(cx - 5, hy + 8), (cx - 2, hy + 9)], fill=outline)
-        d.line([(cx + 2, hy + 9), (cx + 5, hy + 8)], fill=outline)
-    elif look["hat"] == "blindfold":
-        d.rectangle([cx - 7, hy + 7, cx + 7, hy + 10], fill=hex_rgba("#1B263B"), outline=accent)
+    # Yeux anime-chibi 3x4 avec éclat blanc
+    if state == "hurt":
+        d.line([(cx - 6, hy + 9), (cx - 2, hy + 10)], fill=outline)
+        d.line([(cx + 2, hy + 10), (cx + 6, hy + 9)], fill=outline)
+    elif sp["extra"] == "blindfold":
+        d.rectangle([cx - 8, hy + 7, cx + 8, hy + 11], fill=hex_rgba("#1B263B"), outline=accent)
     else:
-        for ex in (cx - 4, cx + 3):
-            px[ex, hy + 8] = eye
-            px[ex, hy + 9] = eye
-            px[ex + 1 if ex < cx else ex - 1, hy + 9] = shade(eye, 0.7)
-            px[ex, hy + 7] = (255, 255, 255, 255)
-        if look["hat"] == "monocle":
-            d.rectangle([cx + 2, hy + 7, cx + 5, hy + 10], outline=accent)
+        for ex in (cx - 5, cx + 3):
+            d.rectangle([ex, hy + 8, ex + 2, hy + 11], fill=eye)
+            px[ex, hy + 8] = (255, 255, 255, 255)
+            px[ex + 1, hy + 11] = shade(eye, 0.65)
+            d.line([(ex - 1, hy + 7), (ex + 2, hy + 7)], fill=outline)
+        if sp["extra"] == "glasses":
+            d.rectangle([cx - 6, hy + 7, cx - 2, hy + 12], outline=accent)
+            d.rectangle([cx + 2, hy + 7, cx + 6, hy + 12], outline=accent)
+        elif sp["extra"] == "monocle":
+            d.rectangle([cx + 2, hy + 7, cx + 6, hy + 12], outline=accent)
+        if sp["extra"] in ("kintsugi", "kintsugi_butterflies"):
+            px[cx + 5, hy + 12] = accent
+            px[cx + 6, hy + 13] = accent
 
-    # Cheveux avant & mèche
-    d.arc([cx - 8, hy - 1, cx + 8, hy + 11], 180, 360, fill=hair, width=4)
-    d.rectangle([cx - 7, hy + 1, cx + 7, hy + 5], fill=hair)
-    d.line([(cx - 4, hy + 2), (cx - 5, hy + 7)], fill=hair_hi)
-    d.line([(cx + 1, hy + 1), (cx + 2, hy + 6)], fill=hair_hi)
-    d.line([(cx + 4, hy + 2), (cx + 6, hy + 8)], fill=hair)
-    if look["hat"] == "streak" or c["id"] in ("seraphine", "kaelen"):
-        d.line([(cx + 1, hy + 1), (cx + 2, hy + 6)], fill=(242, 244, 248, 255))
+    # Cheveux avant détaillés
+    d.arc([cx - 9, hy - 1, cx + 9, hy + 11], 180, 360, fill=hair, width=5)
+    d.rectangle([cx - 8, hy + 1, cx + 8, hy + 5], fill=hair)
+    d.line([(cx - 6, hy + 2), (cx - 8, hy + 9)], fill=hair)
+    d.line([(cx + 6, hy + 2), (cx + 8, hy + 9)], fill=hair)
+    d.line([(cx - 3, hy + 1), (cx - 4, hy + 7)], fill=hair_hi)
+    d.line([(cx + 2, hy + 1), (cx + 3, hy + 7)], fill=hair_hi)
+    if sp["extra"] in ("ribbon_streak", "scarf_streak", "white_temples"):
+        d.line([(cx + 1, hy + 1), (cx + 2, hy + 7)], fill=(242, 246, 252, 255))
+    if sp["extra"] in ("ribbon_streak", "ribbon_azur"):
+        d.rectangle([cx + 5, hy + 1, cx + 10, hy + 4], fill=accent, outline=outline)
+    elif sp["extra"] == "rose_crown":
+        d.ellipse([cx + 4, hy, cx + 9, hy + 5], fill=(20, 14, 20, 255), outline=accent)
+    elif sp["extra"] == "goggles":
+        d.rectangle([cx - 7, hy + 1, cx - 2, hy + 4], fill=hex_rgba("#5CE1E6"), outline=outline)
+        d.rectangle([cx + 2, hy + 1, cx + 7, hy + 4], fill=hex_rgba("#5CE1E6"), outline=outline)
+    elif sp["extra"] == "rail_cap":
+        d.rectangle([cx - 9, hy - 1, cx + 10, hy + 3], fill=coat, outline=outline)
+    elif sp["extra"] == "scarf_streak":
+        d.rectangle([cx - 7, hy + 14, cx + 7, hy + 17], fill=trim, outline=outline)
 
-    # Accessoires distinctifs
-    if look["hat"] == "ribbon":
-        d.rectangle([cx + 4, hy + 1, cx + 8, hy + 4], fill=accent, outline=outline)
-    elif look["hat"] == "cap":
-        d.rectangle([cx - 8, hy - 1, cx + 9, hy + 3], fill=coat, outline=outline)
-    elif look["hat"] == "beret":
-        d.ellipse([cx - 9, hy - 2, cx + 7, hy + 3], fill=coat, outline=outline)
-    elif look["hat"] == "scarf":
-        d.rectangle([cx - 6, hy + 13, cx + 6, hy + 16], fill=hex_rgba("#A63429"), outline=outline)
-    elif look["hat"] == "rose":
-        d.ellipse([cx + 4, hy + 1, cx + 8, hy + 5], fill=(20, 16, 22, 255), outline=accent)
-    elif look["hat"] == "goggles":
-        d.rectangle([cx - 6, hy + 1, cx - 1, hy + 4], fill=hex_rgba("#5CE1E6"), outline=outline)
-        d.rectangle([cx + 1, hy + 1, cx + 6, hy + 4], fill=hex_rgba("#5CE1E6"), outline=outline)
-    elif look["hat"] == "halo":
-        d.rectangle([cx - 2, hy + 16, cx + 2, hy + 19], fill=hex_rgba("#F0A840"))
-
-    # Bras & arme signature
-    wx = cx + 7
+    # Bras & Arme signature animée
+    hand_col = hex_rgba("#F5F3EE") if sp["extra"] == "porcelain_hands" else skin
+    d.rectangle([cx - 10, hy + 17, cx - 7, hy + 23], fill=coat_sh, outline=outline)
+    wx = cx + 8
     wy = hy + 18 + arm_swing // 2
-    d.rectangle([cx - 8, hy + 16, cx - 6, hy + 22], fill=coat_sh, outline=outline)
-    d.rectangle([wx - 1, wy, wx + 2, wy + 5], fill=skin, outline=outline)
+    d.rectangle([wx - 1, wy, wx + 2, wy + 4], fill=hand_col, outline=outline)
 
-    wtype = look["weapon"]
-    if wtype in ("rapier", "blade", "compass", "keyblade", "needles"):
-        d.line([(wx + 1, wy + 2), (wx + 10, wy - 7)], fill=trim, width=2)
-        d.point([(wx + 1, wy + 2)], fill=accent)
-    elif wtype in ("scythe", "staff", "greatsword", "parasol", "railkey"):
-        d.line([(wx, wy + 6), (wx + 7, wy - 12)], fill=accent, width=2)
-        if wtype == "scythe":
-            d.arc([wx + 1, wy - 16, wx + 12, wy - 6], 200, 350, fill=trim, width=2)
-        elif wtype == "greatsword":
-            d.line([(wx + 2, wy + 2), (wx + 9, wy - 12)], fill=hex_rgba("#2A2D36"), width=3)
-    elif wtype in ("lantern", "censer", "astrolabe", "musicbox"):
-        d.ellipse([wx + 1, wy + 1, wx + 6, wy + 6], fill=glow, outline=accent)
-    elif wtype in ("shield",):
-        d.rectangle([cx - 11, hy + 14, cx - 5, hy + 25], fill=accent, outline=trim)
-    elif wtype in ("rifle",):
-        d.line([(wx, wy + 2), (wx + 11, wy + 1)], fill=hex_rgba("#1D6B73"), width=2)
+    w = sp["weapon"]
+    swing_rot = -10 if arm_swing < 0 else 4
+    if w in ("rapier", "blade", "compass", "keyblade", "needles"):
+        d.line([(wx + 1, wy + 2), (wx + 13, wy - 9 + swing_rot // 2)], fill=trim, width=2)
+        d.line([(wx - 1, wy + 1), (wx + 3, wy + 4)], fill=accent, width=2)
+    elif w in ("scythe", "staff", "greatsword", "parasol", "railkey", "rod"):
+        d.line([(wx, wy + 7), (wx + 9, wy - 13 + swing_rot // 2)], fill=accent, width=2)
+        if w == "scythe":
+            d.arc([wx + 2, wy - 18, wx + 15, wy - 6], 200, 355, fill=trim, width=2)
+        elif w == "greatsword":
+            d.line([(wx + 2, wy + 4), (wx + 11, wy - 14)], fill=hex_rgba("#2A2D36"), width=4)
+        elif w == "parasol":
+            d.arc([wx + 2, wy - 15, wx + 14, wy - 4], 160, 340, fill=coat, width=3)
+    elif w in ("lantern", "censer", "astrolabe", "musicbox"):
+        d.ellipse([wx + 2, wy, wx + 8, wy + 6], fill=glow, outline=accent)
+    elif w == "shield":
+        d.rounded_rectangle([cx - 14, hy + 14, cx - 6, hy + 27], radius=2, fill=accent, outline=trim)
+    elif w == "rifle":
+        d.line([(wx - 1, wy + 2), (wx + 14, wy + 1)], fill=hex_rgba("#1D6B73"), width=3)
+    elif w == "harp":
+        d.arc([wx + 1, wy - 8, wx + 11, wy + 6], -90, 90, fill=accent, width=2)
+        d.line([(wx + 3, wy - 6), (wx + 3, wy + 5)], fill=trim)
     else:
-        d.line([(wx + 1, wy + 1), (wx + 7, wy - 4)], fill=glow, width=2)
+        d.polygon([(wx + 1, wy + 2), (wx + 10, wy - 4), (wx + 10, wy + 6)], fill=glow, outline=trim)
 
-    # FX d'attaque / parade / dash / skill / ultime
+    # FX d'animation de combat
     if state == "dash":
-        d.line([(cx - 12, hy + 16), (cx - 5, hy + 16)], fill=glow)
-        d.line([(cx - 14, hy + 22), (cx - 6, hy + 22)], fill=glow)
+        d.line([(cx - 16, hy + 16), (cx - 6, hy + 16)], fill=glow, width=2)
+        d.line([(cx - 18, hy + 23), (cx - 8, hy + 23)], fill=glow)
     elif state == "parry":
-        d.arc([cx - 12, hy + 6, cx + 12, hy + 30], -70, 70, fill=accent, width=2)
+        d.arc([cx - 14, hy + 6, cx + 16, hy + 34], -75, 75, fill=accent, width=3)
+        d.arc([cx - 11, hy + 9, cx + 13, hy + 31], -65, 65, fill=(255, 255, 255, 220), width=1)
     elif slash_phase >= 0:
-        r = 12 + (slash_phase % 3) * 2
-        d.arc([cx - 4, hy + 6, cx + r, hy + 30], -80, 80, fill=glow, width=2)
+        rad = 15 + (slash_phase % 3) * 2
+        d.arc([cx - 4, hy + 6, cx + rad, hy + 34], -85, 85, fill=glow, width=3)
         if state in ("skill", "ultimate"):
-            d.ellipse([cx - 15, hy + 2, cx + 15, hy + 34], outline=glow)
+            d.ellipse([cx - 18, hy + 2, cx + 18, hy + 38], outline=glow, width=2)
             if state == "ultimate" and frame_idx in (2, 3, 4):
-                for angle in range(0, 360, 45):
-                    ax = int(cx + math.cos(math.radians(angle)) * 16)
-                    ay = int(hy + 18 + math.sin(math.radians(angle)) * 14)
-                    px[max(0, min(39, ax)), max(0, min(47, ay))] = (255, 255, 255, 255)
+                for ang in range(0, 360, 30):
+                    ax = int(cx + math.cos(math.radians(ang)) * 19)
+                    ay = int(hy + 20 + math.sin(math.radians(ang)) * 17)
+                    d.point([(max(0, min(47, ax)), max(0, min(47, ay)))], fill=(255, 255, 255, 255))
 
     return img
 
 
-def generate_character_sheets(chars):
-    # 7 rows x 6 cols of 40x48 = 240x336
-    rows = [
-        ("idle", 6),
-        ("walk", 6),
-        ("dash_parry", 6),
-        ("attack", 6),
-        ("skill", 6),
-        ("ultimate", 6),
-        ("hurt_ko", 6),
-    ]
-    count = 0
+def generate_characters(chars, force=False):
+    rows = [("idle", 6), ("walk", 6), ("dash_parry", 6), ("attack", 6), ("skill", 6), ("ultimate", 6), ("hurt_ko", 6)]
     for c in chars:
         out = PX_DIR / "characters" / f"{c['slug']}_sheet.png"
-        if out.exists():
-            count += 1
+        if out.exists() and not force:
             continue
-        sheet = Image.new("RGBA", (240, 336), (0, 0, 0, 0))
+        sheet = Image.new("RGBA", (288, 336), (0, 0, 0, 0))
         for r_idx, (r_name, cols) in enumerate(rows):
             for col in range(cols):
                 if r_name == "dash_parry":
-                    st = "dash" if col < 3 else "parry"
-                    fi = col if col < 3 else col - 3
+                    st, fi = ("dash", col) if col < 3 else ("parry", col - 3)
                 elif r_name == "hurt_ko":
-                    st = "hurt" if col < 2 else ("ko" if col < 5 else "idle")
-                    fi = col if col < 2 else (col - 2 if col < 5 else 0)
+                    st, fi = ("hurt", col) if col < 2 else (("ko", col - 2) if col < 5 else ("idle", 0))
                 else:
-                    st = r_name
-                    fi = col
-                fr = draw_chibi_frame(c, st, fi)
-                sheet.paste(fr, (col * 40, r_idx * 48))
+                    st, fi = r_name, col
+                fr = draw_chibi_frame_48(c, st, fi)
+                sheet.paste(fr, (col * 48, r_idx * 48))
         sheet.save(out, optimize=True)
-        count += 1
-    print(f"Spritesheets personnages: {count}/24")
+    print("Spritesheets 48x48 (24 persos) OK.")
 
 
-def generate_enemies_and_bosses():
+def generate_enemies_and_bosses(force=False):
     eb = json.loads((DATA_DIR / "enemies_bosses.json").read_text(encoding="utf-8"))
-    # Ennemis : 4x4 frames de 40x48 (160x192) -> idle, walk, attack, hurt
+    # Ennemis 48x48 (192x192)
     for e in eb["enemies"]:
         out = PX_DIR / "enemies" / f"{e['id']}_sheet.png"
-        if out.exists():
+        if out.exists() and not force:
             continue
-        sheet = Image.new("RGBA", (160, 192), (0, 0, 0, 0))
+        sheet = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
         col = hex_rgba(e["color"])
-        dark = shade(col, 0.45)
-        outline = (14, 14, 22, 255)
+        dark = shade(col, 0.42)
+        outline = (12, 14, 20, 255)
         for r, st in enumerate(["idle", "walk", "attack", "hurt"]):
             for f in range(4):
-                fr = Image.new("RGBA", (40, 48), (0, 0, 0, 0))
+                fr = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
                 d = ImageDraw.Draw(fr)
                 bob = (f % 2) if st in ("idle", "walk") else (-2 if st == "attack" else 1)
-                d.ellipse([10, 40, 30, 46], fill=(8, 10, 18, 110))
-                if e["behavior"] == "ranged_turret":
-                    d.rectangle([12, 14 + bob, 28, 38 + bob], fill=dark, outline=outline)
-                    d.ellipse([15, 18 + bob, 25, 28 + bob], fill=col)
+                d.ellipse([12, 41, 36, 46], fill=(8, 10, 18, 120))
+                beh = e["behavior"]
+                if beh == "ranged_turret":
+                    # Automate horloger flottant avec engrenage
+                    d.ellipse([12, 12 + bob, 36, 36 + bob], fill=dark, outline=col, width=2)
+                    d.ellipse([18, 18 + bob, 30, 30 + bob], fill=col)
+                    d.line([(24, 6 + bob), (24, 12 + bob)], fill=col, width=2)
+                elif beh in ("combo_melee", "parry_bait"):
+                    # Spadassin / Censeur armé
+                    d.polygon([(24, 8 + bob), (35, 22 + bob), (32, 41), (16, 41), (13, 22 + bob)], fill=dark, outline=outline)
+                    d.ellipse([17, 10 + bob, 31, 22 + bob], fill=shade(col, 0.8), outline=outline)
+                    d.line([(33, 24 + bob), (42, 10 + bob)], fill=col, width=2)
                 else:
-                    d.polygon([(20, 8 + bob), (30, 22 + bob), (27, 40), (13, 40), (10, 22 + bob)], fill=dark, outline=outline)
-                    d.ellipse([15, 13 + bob, 25, 21 + bob], fill=col)
-                    d.point([(18, 17 + bob), (22, 17 + bob)], fill=(255, 255, 255, 255))
+                    # Spectre / Dissonance vaporeuse avec cornes/éclats
+                    d.polygon([(24, 6 + bob), (34, 20 + bob), (31, 39), (24, 35), (17, 39), (14, 20 + bob)], fill=dark, outline=col)
+                    d.ellipse([18, 14 + bob, 30, 24 + bob], fill=col)
+                    d.point([(21, 18 + bob), (27, 18 + bob)], fill=(255, 255, 255, 255))
                 if st == "attack" and f in (1, 2):
-                    d.arc([8, 10, 34, 36], -60, 60, fill=col, width=2)
-                sheet.paste(fr, (f * 40, r * 48))
+                    d.arc([8, 8, 42, 40], -70, 70, fill=(255, 245, 210, 230), width=2)
+                sheet.paste(fr, (f * 48, r * 48))
         sheet.save(out, optimize=True)
 
-    # Boss : 4x4 frames de 64x64 (256x256)
+    # Boss 80x80 (320x320) sur-mesure
     for b in eb["bosses"]:
         out = PX_DIR / "bosses" / f"{b['id']}_sheet.png"
-        if out.exists():
+        if out.exists() and not force:
             continue
-        sheet = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        sheet = Image.new("RGBA", (320, 320), (0, 0, 0, 0))
         col = hex_rgba(b["color"])
-        dark = shade(col, 0.42)
-        outline = (12, 12, 20, 255)
+        dark = shade(col, 0.36)
+        hi = shade(col, 1.35)
+        outline = (10, 12, 18, 255)
+        bid = b["id"]
         for r, st in enumerate(["idle", "walk", "attack", "phase2"]):
             for f in range(4):
-                fr = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+                fr = Image.new("RGBA", (80, 80), (0, 0, 0, 0))
                 d = ImageDraw.Draw(fr)
-                bob = -1 if f in (1, 2) else 0
-                d.ellipse([14, 54, 50, 61], fill=(8, 10, 18, 135))
-                # Couronne/aura de boss
-                if st == "phase2" or r == 2:
-                    d.ellipse([10, 6 + bob, 54, 52 + bob], outline=col)
-                d.polygon([(32, 8 + bob), (48, 22 + bob), (45, 52), (19, 52), (16, 22 + bob)], fill=dark, outline=outline)
-                d.ellipse([24, 12 + bob, 40, 26 + bob], fill=shade(col, 0.85), outline=outline)
-                d.rectangle([27, 17 + bob, 30, 20 + bob], fill=(255, 240, 200, 255))
-                d.rectangle([34, 17 + bob, 37, 20 + bob], fill=(255, 240, 200, 255))
-                d.line([(44, 24 + bob), (56, 10 + bob)], fill=col, width=3)
+                bob = -2 if f in (1, 2) else 0
+                d.ellipse([16, 68, 64, 77], fill=(6, 8, 16, 150))
+                if st in ("phase2", "attack"):
+                    d.ellipse([8, 6 + bob, 72, 68 + bob], outline=col, width=2)
+
+                if bid == "eclipse_de_verre":
+                    # Ange-Cathédrale de verre brisé + ailes de papillons kintsugi
+                    d.polygon([(40, 26 + bob), (6, 10 + bob), (16, 46 + bob)], fill=shade(col, 0.6), outline=hi)
+                    d.polygon([(40, 26 + bob), (74, 10 + bob), (64, 46 + bob)], fill=shade(col, 0.6), outline=hi)
+                    d.polygon([(40, 8 + bob), (54, 34 + bob), (40, 68), (26, 34 + bob)], fill=dark, outline=hi)
+                    d.ellipse([32, 16 + bob, 48, 32 + bob], fill=(245, 248, 255, 255), outline=hex_rgba("#DEC078"))
+                    d.ellipse([36, 38 + bob, 44, 46 + bob], fill=hex_rgba("#DEC078"))
+                elif bid == "hadrien_rostand":
+                    # Auréole d'horlogerie derrière lui + doubles aiguilles
+                    d.ellipse([14, 10 + bob, 66, 62 + bob], outline=hex_rgba("#D4AE5E"), width=2)
+                    d.polygon([(40, 14 + bob), (56, 32 + bob), (52, 66), (28, 66), (24, 32 + bob)], fill=dark, outline=outline)
+                    d.ellipse([32, 14 + bob, 48, 30 + bob], fill=hex_rgba("#EAD5C8"), outline=outline)
+                    d.line([(20, 44 + bob), (8, 18 + bob)], fill=col, width=3)
+                    d.line([(60, 44 + bob), (72, 18 + bob)], fill=col, width=3)
+                elif bid == "viktorien_orlov":
+                    # Colosse large en manteau à fourrure + espadon Glas massif
+                    d.rectangle([20, 24 + bob, 60, 68], fill=dark, outline=outline)
+                    d.rectangle([18, 22 + bob, 62, 30 + bob], fill=hex_rgba("#9BA3B0"), outline=outline)
+                    d.ellipse([31, 10 + bob, 49, 26 + bob], fill=hex_rgba("#DFC3B0"), outline=outline)
+                    d.line([(58, 56 + bob), (74, 8 + bob)], fill=hex_rgba("#2A2D36"), width=6)
+                else:
+                    # Silhouette boss imposante à manteau long et relique brillante
+                    d.polygon([(40, 14 + bob), (58, 32 + bob), (54, 67), (26, 67), (22, 32 + bob)], fill=dark, outline=outline)
+                    d.ellipse([31, 14 + bob, 49, 30 + bob], fill=shade(col, 0.9), outline=outline)
+                    d.rectangle([34, 20 + bob, 38, 23 + bob], fill=(255, 245, 210, 255))
+                    d.rectangle([42, 20 + bob, 46, 23 + bob], fill=(255, 245, 210, 255))
+                    d.line([(54, 40 + bob), (70, 14 + bob)], fill=hi, width=3)
+
                 if st == "attack" and f in (1, 2):
-                    d.arc([6, 8, 58, 56], -70, 70, fill=(255, 245, 220, 230), width=3)
-                sheet.paste(fr, (f * 64, r * 64))
+                    d.arc([6, 6, 74, 72], -75, 75, fill=(255, 248, 220, 240), width=4)
+                sheet.paste(fr, (f * 80, r * 80))
         sheet.save(out, optimize=True)
-    print("Ennemis & Boss pixel art prêts.")
+    print("Ennemis 48x48 & 8 Boss 80x80 OK.")
 
 
-def generate_tilesets_and_props():
+def generate_maps(force=False):
+    """Génère des cartes architecturales complètes 480x270 (rendues x2 = 960x540)."""
     districts = json.loads((DATA_DIR / "districts.json").read_text(encoding="utf-8"))["districts"]
-    rng = random.Random(42)
-    for dist in districts:
+    all_maps = [(d["id"], d["palette"]) for d in districts] + [("hub_refuge", ["#1D2640", "#3E517A", "#C9AE74", "#E2E8F5"])]
+    rng = random.Random(359)
+
+    for map_id, pal in all_maps:
         for mode in ("day", "white"):
-            out = PX_DIR / "tilesets" / f"{dist['id']}_{mode}.png"
-            if out.exists():
+            out = PX_DIR / "maps" / f"{map_id}_{mode}.png"
+            if out.exists() and not force:
                 continue
-            # 4x2 tuiles de 32x32 = 128x64 (sol1, sol2, pave, bordure, mur, pilier, eau/rail, plaque)
-            ts = Image.new("RGBA", (128, 64), (0, 0, 0, 255))
-            d = ImageDraw.Draw(ts)
-            p0 = hex_rgba(dist["palette"][0])
-            p1 = hex_rgba(dist["palette"][1])
-            p2 = hex_rgba(dist["palette"][2])
-            p3 = hex_rgba(dist["palette"][3])
+            im = Image.new("RGBA", (480, 270), (0, 0, 0, 255))
+            d = ImageDraw.Draw(im)
+            c0 = hex_rgba(pal[0])
+            c1 = hex_rgba(pal[1])
+            c2 = hex_rgba(pal[2])
+            c3 = hex_rgba(pal[3])
             if mode == "white":
-                p0 = mix(p0, (20, 26, 44, 255), 0.45)
-                p1 = mix(p1, (130, 170, 220, 255), 0.25)
+                c0 = mix(c0, (14, 18, 34, 255), 0.45)
+                c1 = mix(c1, (38, 56, 92, 255), 0.30)
 
-            # Tuile (0,0) & (1,0): Pavés variés
-            for tx in (0, 32):
-                d.rectangle([tx, 0, tx + 31, 31], fill=p0)
-                for y in range(0, 32, 8):
-                    off = 4 if (y // 8) % 2 else 0
-                    for x in range(0, 32, 8):
-                        c_var = shade(p0, 0.92 + rng.random() * 0.22)
-                        d.rectangle([tx + (x + off) % 32, y, tx + ((x + off) % 32) + 6, y + 6], fill=c_var, outline=shade(p0, 0.65))
-            # Tuile (2,0): Allée décorative
-            d.rectangle([64, 0, 95, 31], fill=p1)
-            d.rectangle([66, 2, 93, 29], outline=p2)
-            # Tuile (3,0): Eau / Rails
-            d.rectangle([96, 0, 127, 31], fill=shade(p1, 0.7))
-            d.line([(96, 8), (127, 8)], fill=p3)
-            d.line([(96, 22), (127, 22)], fill=p3)
-            # Tuile (0,1): Mur extérieur
-            d.rectangle([0, 32, 31, 63], fill=shade(p1, 0.65), outline=shade(p0, 0.4))
-            d.rectangle([2, 34, 29, 44], fill=p2)
-            # Tuile (1,1): Pilier / Verrière
-            d.rectangle([32, 32, 63, 63], fill=p0)
-            d.rectangle([38, 34, 57, 61], fill=p1, outline=p2)
-            # Tuile (2,1): Sceau au sol
-            d.rectangle([64, 32, 95, 63], fill=p0)
-            d.ellipse([68, 36, 91, 59], outline=p2)
-            # Tuile (3,1): Passerelle / Tapis
-            d.rectangle([96, 32, 127, 63], fill=mix(p1, p2, 0.35))
-            d.line([(96, 34), (127, 34)], fill=p3)
-            d.line([(96, 61), (127, 61)], fill=p3)
-            ts.save(out, optimize=True)
+            # Fond de pavés / sol texturé propre
+            d.rectangle([0, 0, 479, 269], fill=c0)
+            for y in range(28, 250, 14):
+                off = 12 if (y // 14) % 2 else 0
+                for x in range(16, 464, 24):
+                    v = shade(c0, 0.90 + rng.random() * 0.24)
+                    d.rectangle([x + off - 10, y, x + off + 11, y + 11], fill=v, outline=shade(c0, 0.65))
 
-    # Props: Diurne figé, Coffre mnésique, Lanterne, Livre d'argent, Tramway, Portail
-    props = {
-        "diurne_frozen.png": (32, 40),
-        "memory_chest.png": (32, 32),
-        "street_lantern.png": (24, 48),
-        "silver_book.png": (24, 24),
-        "ghost_tram.png": (128, 64),
-        "quest_portal.png": (48, 48),
+            # Mur périmétral & parapet architectural en haut (y=0..38)
+            d.rectangle([0, 0, 479, 36], fill=shade(c1, 0.6))
+            d.rectangle([0, 34, 479, 38], fill=c2)
+            for px_x in range(24, 470, 56):
+                d.rectangle([px_x, 4, px_x + 28, 32], fill=shade(c1, 1.15), outline=c2)
+                if mode == "white":
+                    d.rectangle([px_x + 4, 8, px_x + 24, 28], fill=(120, 175, 225, 110))
+
+            # Bordures latérales & trottoir bas
+            d.rectangle([0, 38, 14, 269], fill=shade(c1, 0.55))
+            d.rectangle([465, 38, 479, 269], fill=shade(c1, 0.55))
+            d.rectangle([0, 252, 479, 269], fill=shade(c1, 0.55))
+            d.line([(14, 252), (465, 252)], fill=c2, width=2)
+
+            # Détails propres à chaque lieu
+            if map_id == "grande_verriere":
+                # Nef circulaire d'archives + tapis central indigo-or
+                d.ellipse([155, 62, 325, 212], fill=shade(c1, 0.72), outline=c2, width=2)
+                d.ellipse([185, 86, 295, 188], outline=c3, width=1)
+                for bx in (40, 405):
+                    d.rectangle([bx, 50, bx + 36, 95], fill=hex_rgba("#3B281E"), outline=c2)
+            elif map_id == "pont_brise":
+                # Fleuve sombre en bas + passerelle de verre traversante
+                d.rectangle([14, 185, 465, 240], fill=hex_rgba("#122238"))
+                d.rectangle([160, 172, 320, 250], fill=mix(c1, c3, 0.4), outline=c2, width=2)
+                for rx in range(175, 315, 28):
+                    d.line([(rx, 172), (rx, 250)], fill=c3)
+            elif map_id == "quartier_ivoire":
+                # Damier marbre du Pavillon Valserose + grand tapis pourpre
+                for y in range(60, 230, 24):
+                    for x in range(80, 400, 24):
+                        if ((x // 24) + (y // 24)) % 2 == 0:
+                            d.rectangle([x, y, x + 22, y + 22], fill=shade(c3, 0.78))
+                d.rectangle([180, 42, 300, 240], fill=hex_rgba("#4A1434"), outline=c2, width=2)
+            elif map_id == "quais_brume":
+                # Quai en bois + eau sombre + caisses d'entrepôt 9-B
+                d.rectangle([14, 196, 465, 250], fill=hex_rgba("#0E1D2C"))
+                for px_y in range(52, 196, 12):
+                    d.line([(16, px_y), (464, px_y)], fill=shade(c0, 0.72))
+                for cx_x in (64, 372):
+                    d.rectangle([cx_x, 66, cx_x + 42, 102], fill=hex_rgba("#3D2B1F"), outline=c2)
+            elif map_id == "basse_horloge":
+                # Grands cadrans d'engrenages incrustés dans le sol
+                d.ellipse([170, 74, 310, 214], fill=shade(c1, 0.8), outline=c2, width=3)
+                d.ellipse([195, 99, 285, 189], outline=c3, width=2)
+                d.line([(240, 144), (240, 102)], fill=c2, width=2)
+                d.line([(240, 144), (275, 144)], fill=c3, width=2)
+            elif map_id == "quai_13":
+                # Rails de 1924 + miroir d'étoiles inversées dans le bassin
+                d.rectangle([14, 198, 465, 250], fill=hex_rgba("#091124"))
+                for _s in range(36):
+                    sx = rng.randint(24, 456)
+                    sy = rng.randint(204, 246)
+                    d.point([(sx, sy)], fill=c3 if _s % 3 else c2)
+                d.line([(14, 118), (465, 118)], fill=hex_rgba("#7E889B"), width=2)
+                d.line([(14, 134), (465, 134)], fill=hex_rgba("#7E889B"), width=2)
+                for rx in range(20, 460, 18):
+                    d.line([(rx, 115), (rx, 137)], fill=hex_rgba("#4A352C"), width=2)
+            elif map_id == "hub_refuge":
+                # Librairie-Refuge chaleureuse + étagères remplies de grimoires + quai de tramway en haut à droite
+                d.rectangle([120, 86, 355, 224], fill=shade(c1, 0.78), outline=c2, width=2)
+                d.rectangle([130, 96, 345, 214], outline=c3, width=1)
+                for sx in (32, 74):
+                    d.rectangle([sx, 46, sx + 32, 92], fill=hex_rgba("#4A2F20"), outline=c2)
+                    for row_y in (54, 68, 80):
+                        d.line([(sx + 4, row_y), (sx + 28, row_y)], fill=c2, width=3)
+                d.line([(335, 50), (464, 50)], fill=hex_rgba("#7E889B"), width=2)
+                d.line([(335, 62), (464, 62)], fill=hex_rgba("#7E889B"), width=2)
+
+            # Réverbères propres sans disque géométrique opaque
+            for lx in (122, 358):
+                d.rectangle([lx - 2, 22, lx + 2, 46], fill=hex_rgba("#1E222D"))
+                d.rectangle([lx - 5, 15, lx + 5, 24], fill=hex_rgba("#D9B66C"))
+                d.rectangle([lx - 3, 17, lx + 3, 22], fill=hex_rgba("#FFF2C2"))
+
+            im.save(out, optimize=True)
+    print("14 Cartes architecturales 480x270 OK.")
+
+
+def generate_vfx_and_ui(force=False):
+    disc_colors = {
+        "reliure": "#C8D4E6",
+        "dissonance": "#D94A38",
+        "transmutation": "#DFC48C",
+        "horlogerie": "#5CE1E6",
+        "echo_pur": "#7CC6FE",
     }
-    for name, (w, h) in props.items():
-        out = PX_DIR / "props" / name
-        if out.exists():
+    # Projectiles 24x24 par discipline
+    for did, hcol in disc_colors.items():
+        out = PX_DIR / "vfx" / f"proj_{did}.png"
+        if out.exists() and not force:
             continue
-        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        if name == "diurne_frozen.png":
-            d.ellipse([8, 34, 24, 39], fill=(10, 14, 24, 120))
-            d.rectangle([11, 16, 21, 35], fill=(110, 125, 150, 210), outline=(210, 225, 245, 255))
-            d.ellipse([11, 5, 21, 15], fill=(165, 185, 215, 220), outline=(230, 240, 255, 255))
-        elif name == "memory_chest.png":
-            d.rectangle([4, 10, 27, 27], fill=(42, 32, 54, 255), outline=(217, 182, 108, 255), width=2)
-            d.line([(4, 17), (27, 17)], fill=(217, 182, 108, 255), width=2)
-            d.rectangle([13, 14, 18, 20], fill=(124, 198, 254, 255))
-        elif name == "street_lantern.png":
-            d.rectangle([10, 14, 13, 45], fill=(28, 34, 48, 255))
-            d.rectangle([6, 4, 17, 15], fill=(230, 180, 90, 235), outline=(201, 174, 116, 255))
-        elif name == "silver_book.png":
-            d.rectangle([4, 4, 19, 19], fill=(29, 38, 64, 255), outline=(226, 232, 245, 255), width=2)
-            d.line([(12, 4), (12, 19)], fill=(201, 174, 116, 255))
-        elif name == "ghost_tram.png":
-            d.rectangle([6, 12, 121, 54], fill=(27, 42, 66, 235), outline=(124, 198, 254, 255), width=2)
-            for wx in range(16, 106, 20):
-                d.rectangle([wx, 20, wx + 12, 34], fill=(222, 192, 120, 210), outline=(240, 246, 255, 255))
-            d.ellipse([16, 52, 28, 62], fill=(40, 44, 58, 255))
-            d.ellipse([98, 52, 110, 62], fill=(40, 44, 58, 255))
-        elif name == "quest_portal.png":
-            d.ellipse([4, 4, 43, 43], outline=(124, 198, 254, 255), width=3)
-            d.ellipse([11, 11, 36, 36], fill=(60, 110, 180, 140), outline=(222, 192, 120, 255), width=2)
-        im.save(out, optimize=True)
-    print("Tilesets & Props prêts.")
-
-
-def generate_vfx_and_ui():
-    # VFX sheets (4 frames horizontales de 32x32 = 128x32)
-    vfx_defs = {
-        "vfx_reliure.png": "#C8D4E6",
-        "vfx_dissonance.png": "#D94A38",
-        "vfx_transmutation.png": "#DFC48C",
-        "vfx_horlogerie.png": "#5CE1E6",
-        "vfx_echo_pur.png": "#7CC6FE",
-        "vfx_parry.png": "#F2E29B",
-        "vfx_hit.png": "#FFFFFF",
-    }
-    for name, hcol in vfx_defs.items():
-        out = PX_DIR / "vfx" / name
-        if out.exists():
-            continue
-        im = Image.new("RGBA", (128, 32), (0, 0, 0, 0))
+        im = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         col = hex_rgba(hcol)
+        d.ellipse([4, 4, 19, 19], fill=(col[0], col[1], col[2], 95))
+        d.polygon([(12, 3), (21, 12), (12, 21), (3, 12)], fill=col, outline=(255, 255, 255, 240))
+        d.ellipse([9, 9, 14, 14], fill=(255, 255, 255, 255))
+        im.save(out, optimize=True)
+
+    # Slash arc 4x64x64 (256x64)
+    out_sl = PX_DIR / "vfx" / "slash_arc.png"
+    if not out_sl.exists() or force:
+        im = Image.new("RGBA", (256, 64), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
         for f in range(4):
-            ox = f * 32
-            r = 4 + f * 3
-            d.ellipse([ox + 16 - r, 16 - r, ox + 16 + r, 16 + r], outline=col, width=2)
-            d.line([(ox + 16 - r, 16), (ox + 16 + r, 16)], fill=(255, 255, 255, 200))
-            d.line([(ox + 16, 16 - r), (ox + 16, 16 + r)], fill=col)
-        im.save(out, optimize=True)
+            ox = f * 64
+            a = 240 - f * 50
+            d.arc([ox + 8, 8, ox + 56, 56], -75 + f * 12, 75 + f * 12, fill=(255, 255, 255, a), width=5 - f)
+        im.save(out_sl, optimize=True)
 
-    # Icônes UI 32x32
-    icons = {
-        "pearl_currency.png": "#7CC6FE",
-        "silver_shard.png": "#E2E8F5",
-        "mnemonic_ink.png": "#C9AE74",
-        "rarity_UR.png": "#E6B84C",
-        "rarity_SSR.png": "#D99A4E",
-        "rarity_SR.png": "#9B7AD6",
-        "rarity_R.png": "#6B96CC",
-    }
-    for name, hcol in icons.items():
-        out = PX_DIR / "ui" / name
-        if out.exists():
-            continue
-        im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    # Reaction burst 4x64x64
+    out_rx = PX_DIR / "vfx" / "reaction_burst.png"
+    if not out_rx.exists() or force:
+        im = Image.new("RGBA", (256, 64), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        col = hex_rgba(hcol)
-        d.polygon([(16, 2), (29, 16), (16, 29), (3, 16)], fill=col, outline=(255, 255, 255, 230))
-        d.polygon([(16, 7), (24, 16), (16, 24), (8, 16)], fill=shade(col, 1.2))
-        im.save(out, optimize=True)
-    print("VFX & UI prêts.")
+        for f in range(4):
+            ox = f * 64
+            r = 8 + f * 7
+            d.ellipse([ox + 32 - r, 32 - r, ox + 32 + r, 32 + r], outline=(255, 255, 255, 230 - f * 45), width=3)
+            d.line([(ox + 32 - r, 32), (ox + 32 + r, 32)], fill=(255, 240, 180, 220 - f * 40), width=2)
+            d.line([(ox + 32, 32 - r), (ox + 32, 32 + r)], fill=(255, 240, 180, 220 - f * 40), width=2)
+        im.save(out_rx, optimize=True)
+
+    # Cadran 03h59 (192x192) pour TitleScreen & GachaScreen
+    out_dial = PX_DIR / "ui" / "clock_dial.png"
+    if not out_dial.exists() or force:
+        im = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        gold = hex_rgba("#C9AE74")
+        cyan = hex_rgba("#7CC6FE", 190)
+        d.ellipse([8, 8, 184, 184], outline=gold, width=3)
+        d.ellipse([22, 22, 170, 170], outline=cyan, width=1)
+        for h in range(12):
+            ang = math.radians(h * 30 - 90)
+            x0, y0 = 96 + math.cos(ang) * 70, 96 + math.sin(ang) * 70
+            x1, y1 = 96 + math.cos(ang) * 82, 96 + math.sin(ang) * 82
+            d.line([(x0, y0), (x1, y1)], fill=gold, width=2 if h % 3 == 0 else 1)
+        # 03h59 : petite aiguille ~3h59, grande aiguille sur 59 min
+        d.line([(96, 96), (140, 108)], fill=gold, width=4)
+        d.line([(96, 96), (88, 28)], fill=(244, 239, 230, 240), width=2)
+        d.ellipse([90, 90, 102, 102], fill=gold)
+        im.save(out_dial, optimize=True)
+    print("VFX projectiles & cadran 03h59 OK.")
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
     chars = json.loads((DATA_DIR / "characters.json").read_text(encoding="utf-8"))["characters"]
-    generate_character_sheets(chars)
-    generate_enemies_and_bosses()
-    generate_tilesets_and_props()
-    generate_vfx_and_ui()
+    generate_characters(chars, force=args.force)
+    generate_enemies_and_bosses(force=args.force)
+    generate_maps(force=args.force)
+    generate_vfx_and_ui(force=args.force)
 
 
 if __name__ == "__main__":

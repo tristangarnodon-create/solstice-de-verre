@@ -32,10 +32,15 @@ theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="BtnBack" type="Button" parent="Margin/VBox/Header"]
 layout_mode = 2
 text = "← Retour au Refuge"
+
+[node name="FilterOption" type="OptionButton" parent="Margin/VBox/Header"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
 
 [node name="TeamLbl" type="Label" parent="Margin/VBox/Header"]
 layout_mode = 2
@@ -55,6 +60,8 @@ layout_mode = 2
 [node name="CharGrid" type="GridContainer" parent="Margin/VBox/Body/LeftScroll"]
 layout_mode = 2
 columns = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
 
 [node name="DetailPanel" type="PanelContainer" parent="Margin/VBox/Body"]
 layout_mode = 2
@@ -64,11 +71,29 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="HDArt" type="TextureRect" parent="Margin/VBox/Body/DetailPanel/HBox"]
-custom_minimum_size = Vector2(240, 0)
+[node name="ArtCol" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox"]
+custom_minimum_size = Vector2(230, 0)
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HDArt" type="TextureRect" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol"]
+layout_mode = 2
+size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 5
+
+[node name="ChibiBox" type="PanelContainer" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+
+[node name="ChibiSprite" type="Sprite2D" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol/ChibiBox"]
+texture_filter = 1
+position = Vector2(110, 56)
+scale = Vector2(2.0, 2.0)
+
+[node name="BtnAnim" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol"]
+layout_mode = 2
+text = "Anim Chibi : Idle"
 
 [node name="Right" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox"]
 layout_mode = 2
@@ -91,15 +116,15 @@ text = "Équipe"
 
 [node name="BtnLvl" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
 layout_mode = 2
-text = "+1 Niveau (Encre)"
+text = "+1 Niveau"
 
 [node name="BtnAwaken" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
 layout_mode = 2
-text = "Éveil (Éclats)"
+text = "Éveil"
 
 [node name="BtnRelic" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
 layout_mode = 2
-text = "+Relique (Éclats)"
+text = "+Relique"
 
 [node name="MemBox" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/Right"]
 layout_mode = 2

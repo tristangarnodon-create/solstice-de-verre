@@ -1,12 +1,13 @@
 extends Node2D
-## Arène de combat Action-RPG 2D complète :
-## Vagues d'ennemis ou Boss multi-phases, Passants Diurnes figés (Loi du Diurne),
-## HUD d'équipe (1-4), Surcharge/Contrecoup, Cut-In HD d'Ultime et calcul de rang S/SS/SSS.
+## Arène de combat Action-RPG 2D V2.0 :
+## - Vraie carte architecturale 480x270 (x2 = 960x540) + pluie cristalline
+## - HUD avec avatars HD, jauges PV/ULT/Carburant, menu Pause/Retraite, Cut-In HD & Camera Shake.
 
 signal combat_finished(victory: bool, stats: Dictionary)
 
 @onready var arena_bg: Sprite2D = $ArenaFloor
 @onready var player: PlayerController = $PlayerController
+@onready var cam: Camera2D = $PlayerController/Camera2D
 @onready var enemies_root: Node2D = $Enemies
 @onready var diurnes_root: Node2D = $Diurnes
 @onready var fx_root: Node2D = $FloatingFX
@@ -16,7 +17,9 @@ signal combat_finished(victory: bool, stats: Dictionary)
 @onready var boss_panel: PanelContainer = $HUD/TopCenter/BossPanel
 @onready var boss_name_lbl: Label = $HUD/TopCenter/BossPanel/VBox/BossName
 @onready var boss_hp_bar: ProgressBar = $HUD/TopCenter/BossPanel/VBox/BossHP
-@onready var info_lbl: Label = $HUD/TopRight/InfoLabel
+@onready var info_lbl: Label = $HUD/TopRight/HBox/InfoLabel
+@onready var btn_pause: Button = $HUD/TopRight/HBox/BtnPause
+@onready var pause_panel: PanelContainer = $HUD/PausePanel
 @onready var backlash_rect: ColorRect = $HUD/BacklashOverlay
 @onready var cutin_panel: Control = $HUD/CutInOverlay
 @onready var cutin_tex: TextureRect = $HUD/CutInOverlay/Splash
@@ -33,6 +36,7 @@ var perfect_count: int = 0
 var diurne_broken: int = 0
 var active_boss: EnemyUnit = null
 var _finished: bool = false
+var _shake_amount: float = 0.0
 
 var _enemy_scene := preload("res://scenes/combat/EnemyUnit.tscn")
 var _diurne_scene := preload("res://scenes/combat/FrozenDiurne.tscn")
@@ -42,19 +46,35 @@ func _ready() -> void:
 	result_panel.visible = false
 	cutin_panel.visible = false
 	boss_panel.visible = false
+	pause_panel.visible = false
 	player.hp_changed.connect(_refresh_team_hud)
 	player.active_char_changed.connect(func(_id, _i): _refresh_team_hud({}))
 	player.fuel_changed.connect(_on_fuel_changed)
 	player.ultimate_cutin.connect(_on_ultimate_cutin)
 	player.reaction_triggered.connect(_on_reaction_triggered)
 	player.perfect_action.connect(_on_perfect_action)
+	player.camera_shake.connect(func(amt): _shake_amount = maxf(_shake_amount, amt))
 	player.player_defeated.connect(_on_player_defeated)
 	fuel_btn.pressed.connect(player.cycle_fuel)
 	btn_continue.pressed.connect(_on_continue_pressed)
+	btn_pause.pressed.connect(_toggle_pause)
+	$HUD/PausePanel/VBox/BtnResume.pressed.connect(_toggle_pause)
+	$HUD/PausePanel/VBox/BtnRetreat.pressed.connect(func():
+		get_tree().paused = false
+		_finish_combat(false)
+	)
 
 	if config.is_empty():
 		config = {"district": "pont_brise", "type": "wave", "enemies": ["echo_errant", "dissonance_mineure"], "diurnes": 2}
 	start_encounter(config)
+
+
+func _toggle_pause() -> void:
+	if _finished:
+		return
+	var p := not get_tree().paused
+	get_tree().paused = p
+	pause_panel.visible = p
 
 
 func start_encounter(cfg: Dictionary) -> void:
@@ -66,13 +86,11 @@ func start_encounter(cfg: Dictionary) -> void:
 	result_panel.visible = false
 
 	var dist_id: String = cfg.get("district", "pont_brise")
-	var ts_path := "res://assets/pixel/tilesets/%s_white.png" % dist_id
-	if ResourceLoader.exists(ts_path):
-		arena_bg.texture = load(ts_path)
-		arena_bg.region_enabled = true
-		arena_bg.region_rect = Rect2(0, 0, 960, 540)
+	var map_path := "res://assets/pixel/maps/%s_white.png" % dist_id
+	if ResourceLoader.exists(map_path):
+		arena_bg.texture = load(map_path)
+		arena_bg.region_enabled = false
 
-	# Musique adaptée
 	var ctype: String = cfg.get("type", "wave")
 	if ctype == "boss":
 		var bid: String = cfg.get("boss_id", "")
@@ -80,17 +98,17 @@ func start_encounter(cfg: Dictionary) -> void:
 	else:
 		AudioManager.play_music("combat_standard")
 
-	# Spawner Diurnes figés (Loi du Diurne)
 	for child in diurnes_root.get_children():
 		child.queue_free()
 	var d_count := int(cfg.get("diurnes", 1))
 	for i in range(d_count):
 		var d_node := _diurne_scene.instantiate()
 		diurnes_root.add_child(d_node)
-		d_node.position = Vector2(-220 + i * 440, -110 + (i % 2) * 200)
+		d_node.position = Vector2(-240 + i * 480, -90 + (i % 2) * 180)
 		d_node.integrity_broken.connect(func(): diurne_broken += 1)
 
-	player.position = Vector2(0, 80)
+	player.position = Vector2(0, 90)
+	player.rift_perks = ProgressionManager.active_rift_run.get("perks", [])
 	player.init_team(ProgressionManager.state.get("active_team", ["seraphine"]))
 	_build_team_hud()
 
@@ -110,7 +128,7 @@ func _spawn_current_encounter() -> void:
 		var bid: String = config.get("boss_id", "dissonance_quai")
 		var boss: EnemyUnit = _enemy_scene.instantiate()
 		enemies_root.add_child(boss)
-		boss.position = Vector2(0, -120)
+		boss.position = Vector2(0, -110)
 		boss.setup(bid, true, scale_mult)
 		boss.damaged.connect(_spawn_floating_text)
 		boss.died.connect(_on_enemy_died)
@@ -128,20 +146,28 @@ func _spawn_current_encounter() -> void:
 			var en: EnemyUnit = _enemy_scene.instantiate()
 			enemies_root.add_child(en)
 			var angle := (float(i) / maxf(1.0, float(list.size()))) * TAU
-			en.position = Vector2(cos(angle) * 210.0, sin(angle) * 120.0 - 40.0)
+			en.position = Vector2(cos(angle) * 210.0, sin(angle) * 110.0 - 40.0)
 			en.setup(eid, false, scale_mult)
 			en.damaged.connect(_spawn_floating_text)
 			en.died.connect(_on_enemy_died)
 
 
 func _process(delta: float) -> void:
-	if _finished:
+	if Input.is_action_just_pressed("pause"):
+		_toggle_pause()
+	if _shake_amount > 0.05:
+		cam.offset = Vector2(randf_range(-_shake_amount, _shake_amount), randf_range(-_shake_amount, _shake_amount))
+		_shake_amount = lerpf(_shake_amount, 0.0, delta * 12.0)
+	else:
+		cam.offset = Vector2.ZERO
+
+	if _finished or get_tree().paused:
 		return
 	elapsed_time += delta
 	if active_boss and is_instance_valid(active_boss):
 		boss_hp_bar.value = active_boss.hp
-	info_lbl.text = "Temps: %02d:%02d | Parades/Esq: %d | Diurnes indemnes: %s" % [
-		int(elapsed_time) / 60, int(elapsed_time) % 60, perfect_count, ("OUI" if diurne_broken == 0 else "NON")
+	info_lbl.text = "Temps: %02d:%02d | Parades/Esq: %d | Diurnes: %s" % [
+		int(elapsed_time) / 60, int(elapsed_time) % 60, perfect_count, ("Intacts" if diurne_broken == 0 else "Touchés")
 	]
 
 
@@ -152,8 +178,12 @@ func _build_team_hud() -> void:
 		var cid: String = player.team_ids[i]
 		var ch := GameData.get_character(cid)
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(148, 54)
-		btn.text = "[%d] %s" % [i + 1, ch.get("name", cid).split(" ")[0]]
+		btn.custom_minimum_size = Vector2(146, 52)
+		var av_path: String = ch.get("assets", {}).get("avatar", "")
+		if ResourceLoader.exists(av_path):
+			btn.icon = load(av_path)
+			btn.expand_icon = true
+		btn.text = "[%d] %s" % [i + 1, ch.get("short_name", cid)]
 		btn.pressed.connect(player.switch_to.bind(i))
 		team_bar.add_child(btn)
 	_refresh_team_hud({})
@@ -169,8 +199,8 @@ func _refresh_team_hud(_hp_dict: Dictionary) -> void:
 		var en := int(player.team_energy.get(cid, 0))
 		var btn := btns[i] as Button
 		var prefix := "▶ " if i == player.active_idx else ""
-		btn.text = "%s[%d] %s\nPV %d/%d | ULT %d%%" % [prefix, i + 1, ch.get("name", cid).split(" ")[0], hp, mhp, en]
-		btn.modulate = Color(1.0, 0.92, 0.72) if i == player.active_idx else Color(0.78, 0.82, 0.9)
+		btn.text = "%s%s\nPV %d/%d | ULT %d%%" % [prefix, ch.get("short_name", cid), hp, mhp, en]
+		btn.modulate = Color(1.0, 0.94, 0.76) if i == player.active_idx else Color(0.75, 0.80, 0.88)
 
 
 func _on_fuel_changed(fuel_id: String, heat: float, backlash_left: float) -> void:
@@ -209,6 +239,7 @@ func _on_perfect_action(kind: String, pos: Vector2) -> void:
 func _on_boss_phase(new_phase: int, boss_name: String) -> void:
 	boss_name_lbl.text = "%s — Phase %d" % [boss_name, new_phase]
 	_spawn_floating_text(0, true, Vector2(0, -100), "PHASE %d !" % new_phase, Color("#FF5C5C"))
+	_shake_amount = 7.0
 
 
 func _spawn_floating_text(amount: int, is_crit: bool, pos: Vector2, custom_label: String, col: Color) -> void:
@@ -261,14 +292,10 @@ func _compute_rank() -> String:
 	score += perfect_count * 12
 	if diurne_broken > 0:
 		score -= 25 * diurne_broken
-	if score >= 120:
-		return "SSS"
-	elif score >= 100:
-		return "SS"
-	elif score >= 80:
-		return "S"
-	elif score >= 60:
-		return "A"
+	if score >= 120: return "SSS"
+	elif score >= 100: return "SS"
+	elif score >= 80: return "S"
+	elif score >= 60: return "A"
 	return "B"
 
 

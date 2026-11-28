@@ -30,6 +30,7 @@ var story_acts: Array = []
 var affinity_quests: Dictionary = {}
 var relations: Array = []
 var hub_barks: Dictionary = {}
+var hub_duos: Array = []
 
 var loaded_dlc_packs: Array[String] = []
 
@@ -129,6 +130,7 @@ func _load_core_json() -> void:
 	affinity_quests = aff_data.get("affinity_quests", {})
 	relations = aff_data.get("relations", [])
 	hub_barks = aff_data.get("hub_barks", {})
+	hub_duos = aff_data.get("hub_duos", [])
 
 
 func _merge_dlc_json_overrides() -> void:

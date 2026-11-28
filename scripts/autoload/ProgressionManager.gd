@@ -6,6 +6,7 @@ signal state_changed
 signal currency_changed
 
 var state: Dictionary = {}
+var active_rift_run: Dictionary = {"floor": 1, "perks": []}
 var current_act: int:
 	get:
 		return int(state.get("current_act", 1))
@@ -413,3 +414,19 @@ func record_rift_floor(floor_num: int) -> void:
 	grant_memory_shard()
 	save_now()
 	state_changed.emit()
+
+
+func add_rift_perk(perk_name: String) -> void:
+	var perks: Array = active_rift_run.get("perks", [])
+	perks.append(perk_name)
+	active_rift_run["perks"] = perks
+
+
+func advance_rift_run() -> void:
+	var fl := int(active_rift_run.get("floor", 1))
+	record_rift_floor(fl)
+	active_rift_run["floor"] = fl + 1
+
+
+func reset_rift_run() -> void:
+	active_rift_run = {"floor": 1, "perks": []}

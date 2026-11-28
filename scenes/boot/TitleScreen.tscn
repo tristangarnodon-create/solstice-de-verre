@@ -16,6 +16,35 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.05, 0.06, 0.1, 1)
 
+[node name="ClockDial" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.18)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = 360.0
+grow_horizontal = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WhiteHourRain" type="CPUParticles2D" parent="."]
+position = Vector2(640, 200)
+amount = 60
+lifetime = 4.0
+emission_shape = 3
+emission_rect_extents = Vector2(640, 360)
+gravity = Vector2(0, 8)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+scale_amount_min = 2.0
+scale_amount_max = 3.5
+color = Color(0.75, 0.9, 1.0, 0.42)
+
 [node name="HBox" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -41,7 +70,7 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="HBox/Menu"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 48
 text = "SOLSTICE DE VERRE"
 
 [node name="Subtitle" type="Label" parent="HBox/Menu"]
@@ -49,24 +78,29 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "« À trois heures cinquante-neuf, la pluie hésite entre tomber et se souvenir. »"
 
+[node name="SaveInfo" type="Label" parent="HBox/Menu"]
+modulate = Color(0.79, 0.68, 0.45, 1)
+layout_mode = 2
+text = "Édition Complète"
+
 [node name="Spacer" type="Control" parent="HBox/Menu"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 
 [node name="BtnContinue" type="Button" parent="HBox/Menu"]
-custom_minimum_size = Vector2(320, 52)
+custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Reprendre la Treizième Heure"
 
 [node name="BtnNew" type="Button" parent="HBox/Menu"]
-custom_minimum_size = Vector2(320, 52)
+custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Nouvelle Partie"
 
 [node name="BtnQuit" type="Button" parent="HBox/Menu"]
-custom_minimum_size = Vector2(320, 46)
+custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Quitter"

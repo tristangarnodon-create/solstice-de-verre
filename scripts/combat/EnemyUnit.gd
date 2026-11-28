@@ -1,7 +1,8 @@
 extends CharacterBody2D
 class_name EnemyUnit
-## Ennemi ou Boss multi-phases avec télégraphes, posture brisable par Parade Parfaite,
-## application des 5 Disciplines et déclenchement des 10 Réactions Mnésiques.
+## Ennemi ou Boss V2.0 :
+## - 6 comportements ennemis distincts (dont tireurs à projectiles)
+## - 8 Boss avec patterns chorégraphiés uniques, salves radiales, charges, et 2-3 phases.
 
 signal died(unit: EnemyUnit)
 signal damaged(amount: int, is_crit: bool, world_pos: Vector2, label: String, color: Color)
@@ -15,6 +16,8 @@ signal phase_changed(new_phase: int, boss_name: String)
 var unit_id: String = ""
 var unit_name: String = "Écho"
 var is_boss: bool = false
+var behavior: String = "chaser"
+var discipline: String = "dissonance"
 var max_hp: int = 400
 var hp: int = 400
 var atk: int = 45
@@ -32,6 +35,10 @@ var dot_dmg: int = 0
 var atk_cooldown: float = 1.6
 var windup_timer: float = 0.0
 var is_winding_up: bool = false
+var dash_vec: Vector2 = Vector2.ZERO
+var dash_active_timer: float = 0.0
+var pattern_counter: int = 0
+
 var target_node: Node2D = null
 var anim_timer: float = 0.0
 var anim_frame: int = 0
@@ -54,8 +61,10 @@ func setup(data_id: String, boss_mode: bool = false, scale_mult: float = 1.0) ->
 	is_boss = boss_mode
 	var d: Dictionary = GameData.bosses_by_id.get(data_id, {}) if boss_mode else GameData.enemies_by_id.get(data_id, {})
 	if d.is_empty():
-		d = {"name": "Dissonance", "hp": 400, "atk": 45, "speed": 85, "phases": 1}
+		d = {"name": "Dissonance", "hp": 400, "atk": 45, "speed": 85, "phases": 1, "behavior": "chaser", "discipline": "dissonance"}
 	unit_name = d.get("name", "Dissonance")
+	behavior = d.get("behavior", "chaser")
+	discipline = d.get("discipline", "dissonance")
 	max_hp = int(float(d.get("hp", 400)) * scale_mult)
 	hp = max_hp
 	atk = int(float(d.get("atk", 45)) * scale_mult)
@@ -71,9 +80,9 @@ func setup(data_id: String, boss_mode: bool = false, scale_mult: float = 1.0) ->
 		sprite.vframes = 4
 	if boss_mode:
 		sprite.scale = Vector2(1.25, 1.25)
-		hp_bar.size.x = 72
-		hp_bar.position.x = -36
-		hp_bar.position.y = -46
+		hp_bar.size.x = 84
+		hp_bar.position.x = -42
+		hp_bar.position.y = -54
 	_update_hp_ui()
 
 
@@ -100,11 +109,21 @@ func _physics_process(delta: float) -> void:
 		_update_anim(delta, 3)
 		return
 
+	if dash_active_timer > 0.0:
+		dash_active_timer -= delta
+		velocity = dash_vec * 290.0
+		move_and_slide()
+		_update_anim(delta, 1)
+		if target_node and global_position.distance_to(target_node.global_position) <= 30.0:
+			if target_node.has_method("take_damage"):
+				target_node.take_damage(atk, self)
+			dash_active_timer = 0.0
+		return
+
 	if target_node == null or not is_instance_valid(target_node):
 		var players := get_tree().get_nodes_in_group("player")
 		if not players.is_empty():
 			target_node = players[0]
-
 	if target_node == null:
 		return
 
@@ -123,18 +142,23 @@ func _physics_process(delta: float) -> void:
 		if windup_timer <= 0.0:
 			is_winding_up = false
 			telegraph_ring.visible = false
-			_execute_attack(dist)
+			_execute_attack(to_target, dist)
 		return
 
 	atk_cooldown -= delta
-	var attack_range := 76.0 if is_boss else 52.0
+	var attack_range := 220.0 if (behavior == "ranged_turret" or (is_boss and pattern_counter % 2 == 1)) else (90.0 if is_boss else 54.0)
 	if dist <= attack_range and atk_cooldown <= 0.0:
 		is_winding_up = true
-		windup_timer = 0.55 if is_boss else 0.45
-		atk_cooldown = 1.65 if current_phase == 1 else 1.25
+		windup_timer = 0.62 if is_boss else 0.46
+		atk_cooldown = 1.55 if current_phase == 1 else 1.15
+		if is_boss:
+			AudioManager.play_sfx("boss_telegraph")
 		return
 
-	if dist > attack_range * 0.85:
+	if behavior == "ranged_turret" and dist < 130.0:
+		velocity = -to_target.normalized() * move_speed * 0.7
+		_update_anim(delta, 1)
+	elif dist > attack_range * 0.85:
 		velocity = to_target.normalized() * move_speed
 		_update_anim(delta, 1)
 	else:
@@ -143,39 +167,76 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-func _execute_attack(dist_to_player: float) -> void:
-	var hit_radius := 90.0 if is_boss else 64.0
+func _execute_attack(to_target: Vector2, dist_to_player: float) -> void:
+	pattern_counter += 1
+	var dir := to_target.normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.DOWN
+
+	if is_boss:
+		# Patterns uniques des 8 Boss selon la phase & rotation
+		if unit_id in ["julien_delacroix", "hadrien_rostand", "eclipse_de_verre"] and pattern_counter % 2 == 1:
+			var count := 5 if current_phase == 1 else 8
+			for i in range(count):
+				var ang := (-0.55 + (1.1 * float(i) / maxf(1.0, float(count - 1)))) if count == 5 else (TAU * float(i) / float(count))
+				var pdir := dir.rotated(ang) if count == 5 else Vector2(cos(ang), sin(ang))
+				_spawn_enemy_proj(pdir, 230.0, int(atk * 0.75))
+			return
+		elif unit_id in ["viktorien_orlov", "isolde_keren"] and pattern_counter % 2 == 1:
+			dash_vec = dir
+			dash_active_timer = 0.38
+			return
+		elif pattern_counter % 3 == 0:
+			# Salve radiale pour tous les boss
+			for i in range(6 + current_phase * 2):
+				var a := TAU * float(i) / float(6 + current_phase * 2)
+				_spawn_enemy_proj(Vector2(cos(a), sin(a)), 200.0, int(atk * 0.7))
+	elif behavior == "ranged_turret" or behavior == "aoe_caster":
+		_spawn_enemy_proj(dir, 220.0, atk)
+		return
+	elif behavior == "dasher":
+		dash_vec = dir
+		dash_active_timer = 0.30
+		return
+
+	var hit_radius := 96.0 if is_boss else 64.0
 	if dist_to_player <= hit_radius and target_node and target_node.has_method("take_damage"):
 		target_node.take_damage(atk, self)
-	# Loi du Diurne : vérifier si un passant figé est blessé par l'onde ennemie
 	for diurne in get_tree().get_nodes_in_group("diurnes"):
 		if is_instance_valid(diurne) and global_position.distance_to(diurne.global_position) <= hit_radius:
 			if diurne.has_method("hit_by_echo"):
 				diurne.hit_by_echo(15)
 
 
+func _spawn_enemy_proj(dir: Vector2, spd: float, dmg: int) -> void:
+	var proj := CombatProjectile.new()
+	proj.setup(global_position + dir * 16.0, dir, spd, dmg, false, discipline, false, 1)
+	get_parent().add_child(proj)
+
+
 func stagger_from_parry() -> void:
 	stagger_timer = 2.0
 	is_winding_up = false
+	dash_active_timer = 0.0
 	telegraph_ring.visible = false
 	posture = 0.0
 	_apply_raw_damage(int(max_hp * 0.05), true, "POSTURE BRISÉE!", Color("#F2E29B"))
 
 
-func apply_hit(raw_dmg: int, discipline: String, is_crit: bool, knockback: Vector2) -> Dictionary:
+func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2) -> Dictionary:
 	if hp <= 0:
 		return {}
-	velocity = knockback * (0.35 if is_boss else 1.0)
+	velocity = knockback * (0.28 if is_boss else 1.0)
 	var reaction_res := {}
 
 	if primed_discipline == "":
-		primed_discipline = discipline
+		primed_discipline = disc
 		prime_timer = 8.0
-		var col := Color(GameData.disciplines.get(discipline, {}).get("color", "#FFFFFF"))
+		var col := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 		disc_badge.color = col
 		disc_badge.visible = true
-	elif primed_discipline != discipline:
-		reaction_res = GameData.get_reaction(primed_discipline, discipline)
+	elif primed_discipline != disc:
+		reaction_res = GameData.get_reaction(primed_discipline, disc)
 		primed_discipline = ""
 		disc_badge.visible = false
 		if not reaction_res.is_empty():
@@ -200,9 +261,8 @@ func _apply_raw_damage(amount: int, is_crit: bool, label: String, col: Color) ->
 	hp = maxi(0, hp - final_amt)
 	_update_hp_ui()
 	_flash_hit()
-	damaged.emit(final_amt, is_crit, global_position + Vector2(0, -24), label, col)
+	damaged.emit(final_amt, is_crit, global_position + Vector2(0, -28), label, col)
 
-	# Transition de phase Boss
 	if is_boss and phases > 1:
 		var pct := float(hp) / float(max_hp)
 		if current_phase == 1 and pct <= 0.55:
