@@ -1020,18 +1020,22 @@ def draw_chibi_frame_64(c: dict, state: str, frame_idx: int) -> Image.Image:
 
     sp = CHAR_SPECS[c["id"]]
     coat = hex_rgba(sp["coat"])
-    coat_hi = hue_shift_tone(coat, 1.28, 0.35)
-    coat_sh = hue_shift_tone(coat, 0.64, -0.35)
+    coat_hi = hue_shift_tone(coat, 1.30, 0.35)
+    coat_sh = hue_shift_tone(coat, 0.62, -0.35)
     trim = hex_rgba(sp["trim"])
     accent = hex_rgba(sp["accent"])
     hair = hex_rgba(sp["hair"])
-    hair_sh = hue_shift_tone(hair, 0.72, -0.3)
-    hair_hi = hue_shift_tone(hair, 1.24, 0.35)
+    hair_sh = hue_shift_tone(hair, 0.70, -0.32)
+    hair_hi = hue_shift_tone(hair, 1.28, 0.38)
     skin = hex_rgba(sp["skin"])
-    skin_sh = hue_shift_tone(skin, 0.84, -0.2)
+    skin_sh = hue_shift_tone(skin, 0.84, -0.22)
     eye = hex_rgba(sp["eye"])
-    outline = (16, 18, 28, 255)
-    glow = hex_rgba(DISC_GLOW[c["discipline"]], 230)
+    # Contours colorés hue-shifted V5.0 (jamais de noir plat brutal)
+    out_coat = hue_shift_tone(coat, 0.28, -0.45)
+    out_hair = hue_shift_tone(hair, 0.30, -0.42)
+    out_skin = hue_shift_tone(skin, 0.44, -0.28)
+    lash_col = hue_shift_tone(hair, 0.24, -0.45)
+    glow = hex_rgba(DISC_GLOW[c["discipline"]], 235)
     glow_soft = (glow[0], glow[1], glow[2], 95)
 
     bob, step_l, step_r, lean_x, arm_swing, cape_wave = 0, 0, 0, 0, 0, 0
@@ -1075,79 +1079,92 @@ def draw_chibi_frame_64(c: dict, state: str, frame_idx: int) -> Image.Image:
     elif state == "ko":
         if frame_idx >= 1:
             d.ellipse([12, 52, 52, 59], fill=(8, 10, 18, 125))
-            d.rounded_rectangle([14, 46, 50, 56], radius=4, fill=coat, outline=outline)
-            d.ellipse([9, 41, 25, 55], fill=hair, outline=outline)
+            d.rounded_rectangle([14, 46, 50, 56], radius=4, fill=coat, outline=out_coat)
+            d.ellipse([9, 41, 25, 55], fill=hair, outline=out_hair)
             d.ellipse([13, 44, 22, 52], fill=skin)
             return img
 
-    # Ombre douce au sol
-    d.ellipse([18, 54, 46, 61], fill=(6, 8, 16, 130))
+    # Ombre de contact douce + halo spectral lors du dash
+    d.ellipse([17, 54, 47, 61], fill=(8, 10, 20, 130))
     if state == "dash":
-        d.ellipse([5, 19, 24, 52], fill=(glow[0], glow[1], glow[2], 78))
+        d.ellipse([5, 19, 24, 52], fill=(glow[0], glow[1], glow[2], 84))
 
     cx = 32 + lean_x
     hy = 9 + bob
 
-    # Arrière-plan cheveux longs / cape
+    # Arrière-plan cheveux longs / pans de cape fluides
     if sp["style"] in ("long", "wavy", "twin", "ponytail"):
         d.polygon([
-            (cx - 12, hy + 9), (cx + 12, hy + 9),
-            (cx + 14 + cape_wave, hy + 34), (cx - 14 + cape_wave, hy + 34),
-        ], fill=hair_sh, outline=outline)
+            (cx - 12, hy + 8), (cx + 12, hy + 8),
+            (cx + 14 + cape_wave, hy + 34), (cx + 4 + cape_wave, hy + 36),
+            (cx - 4 + cape_wave, hy + 36), (cx - 14 + cape_wave, hy + 34),
+        ], fill=hair_sh, outline=out_hair)
+        d.line([(cx - 8 + cape_wave // 2, hy + 18), (cx - 9 + cape_wave, hy + 32)], fill=hair)
         if sp["style"] == "twin":
-            d.ellipse([cx - 16 + cape_wave, hy + 10, cx - 9 + cape_wave, hy + 32], fill=hair, outline=outline)
-            d.ellipse([cx + 9 + cape_wave, hy + 10, cx + 16 + cape_wave, hy + 32], fill=hair, outline=outline)
+            d.ellipse([cx - 16 + cape_wave, hy + 10, cx - 9 + cape_wave, hy + 33], fill=hair, outline=out_hair)
+            d.ellipse([cx + 9 + cape_wave, hy + 10, cx + 16 + cape_wave, hy + 33], fill=hair, outline=out_hair)
 
-    # Bottes & jambes
+    # Bottes & jambes ombrées avec boucles dorées
     lx = cx - 7 + step_l // 2
     rx = cx + 2 + step_r // 2
-    boot_col = hue_shift_tone(coat, 0.55, -0.3)
-    d.rectangle([lx, 47 + bob, lx + 4, 55], fill=boot_col, outline=outline)
-    d.rectangle([rx, 47 + bob, rx + 4, 55], fill=boot_col, outline=outline)
-    d.rectangle([lx - 1, 53, lx + 5, 57], fill=outline)
-    d.rectangle([rx, 53, rx + 6, 57], fill=outline)
+    boot_col = hue_shift_tone(coat, 0.54, -0.32)
+    out_boot = hue_shift_tone(boot_col, 0.42, -0.4)
+    d.rectangle([lx, 47 + bob, lx + 4, 55], fill=boot_col, outline=out_boot)
+    d.rectangle([rx, 47 + bob, rx + 4, 55], fill=boot_col, outline=out_boot)
+    d.rectangle([lx - 1, 53, lx + 5, 57], fill=out_boot)
+    d.rectangle([rx, 53, rx + 6, 57], fill=out_boot)
+    d.line([(lx, 55), (lx + 4, 55)], fill=hue_shift_tone(boot_col, 0.8))
+    d.line([(rx + 1, 55), (rx + 5, 55)], fill=hue_shift_tone(boot_col, 0.8))
     px[lx + 1, 54] = accent
     px[rx + 3, 54] = accent
 
-    # Manteau / robe à 5 tons hue-shifted avec plis et revers
+    # Manteau / tenue tailleur 32-bit à revers, boutons & plis d'ombre
     d.polygon([
         (cx - 9, hy + 20), (cx + 9, hy + 20),
-        (cx + 13 + cape_wave // 2, hy + 41), (cx - 13 + cape_wave // 2, hy + 41),
-    ], fill=coat, outline=outline)
+        (cx + 13 + cape_wave // 2, hy + 41), (cx + 5 + cape_wave // 2, hy + 42),
+        (cx - 5 + cape_wave // 2, hy + 42), (cx - 13 + cape_wave // 2, hy + 41),
+    ], fill=coat, outline=out_coat)
+    # Revers de col & gilet contrasté
     d.polygon([(cx - 4, hy + 20), (cx + 4, hy + 20), (cx + 3, hy + 34), (cx - 3, hy + 34)], fill=trim)
+    d.line([(cx - 6, hy + 20), (cx - 2, hy + 27)], fill=coat_hi, width=2)
+    d.line([(cx + 6, hy + 20), (cx + 2, hy + 27)], fill=coat_hi, width=2)
     d.line([(cx - 8, hy + 30), (cx + 8, hy + 30)], fill=accent, width=2)
     d.rectangle([cx - 1, hy + 29, cx + 1, hy + 31], fill=(255, 245, 210, 255))
-    d.line([(cx - 9, hy + 22), (cx - 11, hy + 39)], fill=coat_sh, width=2)
-    d.line([(cx + 8, hy + 22), (cx + 10, hy + 39)], fill=coat_hi, width=2)
+    d.line([(cx - 9, hy + 23), (cx - 11, hy + 39)], fill=coat_sh, width=2)
+    d.line([(cx + 8, hy + 23), (cx + 10, hy + 39)], fill=coat_hi, width=2)
     if sp["extra"] == "fur_collar":
-        d.rounded_rectangle([cx - 11, hy + 18, cx + 11, hy + 23], radius=2, fill=hex_rgba("#9BA3B0"), outline=outline)
+        d.rounded_rectangle([cx - 11, hy + 18, cx + 11, hy + 23], radius=2, fill=hex_rgba("#A2AAB8"), outline=out_coat)
     elif sp["extra"] == "amber_core":
-        d.rectangle([cx - 2, hy + 23, cx + 2, hy + 27], fill=hex_rgba("#F0A840"), outline=outline)
+        d.rectangle([cx - 2, hy + 23, cx + 2, hy + 27], fill=hex_rgba("#F0A840"), outline=out_coat)
     elif sp["extra"] == "capelet":
-        d.polygon([(cx - 11, hy + 20), (cx + 11, hy + 20), (cx + 13, hy + 29), (cx - 13, hy + 29)], fill=coat_hi, outline=outline)
+        d.polygon([(cx - 11, hy + 20), (cx + 11, hy + 20), (cx + 13, hy + 29), (cx - 13, hy + 29)], fill=coat_hi, outline=out_coat)
     elif sp["extra"] == "apron":
-        d.rectangle([cx - 5, hy + 28, cx + 5, hy + 40], fill=trim, outline=outline)
+        d.rectangle([cx - 5, hy + 28, cx + 5, hy + 40], fill=trim, outline=out_coat)
 
-    # Tête chibi 32-bit expressive (~24x22 px)
-    d.ellipse([cx - 12, hy, cx + 12, hy + 22], fill=skin, outline=outline)
-    d.arc([cx - 11, hy + 13, cx + 11, hy + 20], 18, 162, fill=skin_sh)
-    # Roseur joue
-    px[cx - 8, hy + 15] = mix_rgba(skin, (235, 130, 140, 255), 0.35)
-    px[cx + 8, hy + 15] = mix_rgba(skin, (235, 130, 140, 255), 0.35)
+    # Tête chibi anime expressive à menton adouci & blush
+    d.ellipse([cx - 12, hy, cx + 12, hy + 21], fill=skin, outline=out_skin)
+    d.arc([cx - 10, hy + 13, cx + 10, hy + 20], 22, 158, fill=skin_sh)
+    px[cx - 8, hy + 15] = mix_rgba(skin, (238, 128, 142, 255), 0.38)
+    px[cx + 8, hy + 15] = mix_rgba(skin, (238, 128, 142, 255), 0.38)
+    if state in ("attack", "skill", "ultimate"):
+        d.line([(cx - 1, hy + 17), (cx + 1, hy + 17)], fill=hue_shift_tone(skin, 0.55, 0.2))
+    elif state == "hurt":
+        px[cx, hy + 17] = out_skin
 
-    # Yeux 5x5 anime avec cils et éclat blanc
+    # Yeux 5x5 anime sculptés (cils courbes, gradient iris, éclat blanc + croissant bas)
     if state == "hurt" or blink:
-        d.line([(cx - 8, hy + 12), (cx - 3, hy + 13)], fill=outline, width=1)
-        d.line([(cx + 3, hy + 13), (cx + 8, hy + 12)], fill=outline, width=1)
+        d.line([(cx - 8, hy + 12), (cx - 3, hy + 13)], fill=lash_col, width=1)
+        d.line([(cx + 3, hy + 13), (cx + 8, hy + 12)], fill=lash_col, width=1)
     elif sp["extra"] == "blindfold":
         d.rectangle([cx - 11, hy + 9, cx + 11, hy + 15], fill=hex_rgba("#1B263B"), outline=accent)
     else:
         for ex in (cx - 7, cx + 3):
             d.rectangle([ex, hy + 10, ex + 3, hy + 14], fill=eye)
-            d.line([(ex - 1, hy + 9), (ex + 4, hy + 9)], fill=outline)
+            d.line([(ex - 1, hy + 9), (ex + 4, hy + 9)], fill=lash_col)
             px[ex, hy + 10] = (255, 255, 255, 255)
-            px[ex + 2, hy + 13] = hue_shift_tone(eye, 1.35, 0.3)
-            px[ex + 1, hy + 11] = hue_shift_tone(eye, 0.55, -0.3)
+            px[ex + 1, hy + 10] = (240, 248, 255, 255)
+            px[ex + 2, hy + 13] = hue_shift_tone(eye, 1.38, 0.32)
+            px[ex + 1, hy + 11] = hue_shift_tone(eye, 0.48, -0.35)
         if sp["extra"] == "glasses":
             d.rectangle([cx - 8, hy + 9, cx - 2, hy + 15], outline=accent)
             d.rectangle([cx + 2, hy + 9, cx + 8, hy + 15], outline=accent)
@@ -1158,40 +1175,43 @@ def draw_chibi_frame_64(c: dict, state: str, frame_idx: int) -> Image.Image:
             px[cx + 7, hy + 16] = accent
             px[cx + 8, hy + 17] = accent
 
-    # Cheveux avant volumineux avec dégradé & mèches signature
-    d.arc([cx - 12, hy - 2, cx + 12, hy + 14], 180, 360, fill=hair, width=6)
-    d.rectangle([cx - 11, hy + 1, cx + 11, hy + 7], fill=hair)
-    d.line([(cx - 10, hy + 3), (cx - 11, hy + 13)], fill=hair, width=2)
-    d.line([(cx + 9, hy + 3), (cx + 10, hy + 13)], fill=hair, width=2)
-    d.line([(cx - 5, hy + 2), (cx - 6, hy + 10)], fill=hair_hi)
-    d.line([(cx + 3, hy + 2), (cx + 4, hy + 10)], fill=hair_hi)
-    d.line([(cx - 8, hy + 1), (cx + 8, hy + 1)], fill=hair_hi)
+    # Cheveux avant sculptés en mèches effilées + halo spéculaire anime
+    d.arc([cx - 12, hy - 3, cx + 12, hy + 14], 180, 360, fill=hair, width=6)
+    # Frange découpée en 3 mèches au lieu d'un bloc carré
+    d.polygon([(cx - 11, hy + 2), (cx + 11, hy + 2), (cx + 9, hy + 8), (cx + 3, hy + 5), (cx, hy + 9), (cx - 4, hy + 5), (cx - 9, hy + 8)], fill=hair)
+    d.line([(cx - 11, hy + 3), (cx - 12, hy + 14)], fill=hair_sh, width=2)
+    d.line([(cx + 10, hy + 3), (cx + 11, hy + 14)], fill=hair_sh, width=2)
+    # Reflet spéculaire anime en arceau sur la couronne
+    d.arc([cx - 9, hy, cx + 9, hy + 6], 195, 345, fill=hair_hi, width=2)
+    d.line([(cx - 5, hy + 3), (cx - 6, hy + 9)], fill=hair_hi)
+    d.line([(cx + 4, hy + 3), (cx + 5, hy + 9)], fill=hair_hi)
     if sp["extra"] in ("ribbon_streak", "scarf_streak", "white_temples"):
         d.line([(cx + 1, hy + 1), (cx + 2, hy + 10)], fill=(242, 246, 252, 255), width=2)
     if sp["extra"] in ("ribbon_streak", "ribbon_azur"):
-        d.rectangle([cx + 6, hy + 1, cx + 13, hy + 5], fill=accent, outline=outline)
+        d.rectangle([cx + 6, hy + 1, cx + 13, hy + 5], fill=accent, outline=out_hair)
     elif sp["extra"] == "rose_crown":
         d.ellipse([cx + 5, hy - 1, cx + 12, hy + 6], fill=(28, 16, 24, 255), outline=accent)
     elif sp["extra"] == "goggles":
-        d.rectangle([cx - 9, hy + 1, cx - 2, hy + 5], fill=hex_rgba("#5CE1E6"), outline=outline)
-        d.rectangle([cx + 2, hy + 1, cx + 9, hy + 5], fill=hex_rgba("#5CE1E6"), outline=outline)
+        d.rectangle([cx - 9, hy + 1, cx - 2, hy + 5], fill=hex_rgba("#5CE1E6"), outline=out_hair)
+        d.rectangle([cx + 2, hy + 1, cx + 9, hy + 5], fill=hex_rgba("#5CE1E6"), outline=out_hair)
     elif sp["extra"] == "rail_cap":
-        d.rectangle([cx - 12, hy - 2, cx + 13, hy + 4], fill=coat, outline=outline)
+        d.rectangle([cx - 12, hy - 2, cx + 13, hy + 4], fill=coat, outline=out_coat)
     elif sp["extra"] == "scarf_streak":
-        d.rectangle([cx - 9, hy + 19, cx + 9, hy + 23], fill=trim, outline=outline)
+        d.rectangle([cx - 9, hy + 19, cx + 9, hy + 23], fill=trim, outline=out_coat)
 
-    # Bras & arme signature détaillée
+    # Bras & manchette + arme signature multi-tons
     hand_col = hex_rgba("#F5F3EE") if sp["extra"] == "porcelain_hands" else skin
-    d.rectangle([cx - 13, hy + 23, cx - 9, hy + 31], fill=coat_sh, outline=outline)
+    d.rectangle([cx - 13, hy + 23, cx - 9, hy + 31], fill=coat_sh, outline=out_coat)
+    d.line([(cx - 12, hy + 29), (cx - 10, hy + 29)], fill=trim)
     wx = cx + 10
     wy = hy + 24 + arm_swing // 2
-    d.rectangle([wx - 1, wy, wx + 3, wy + 5], fill=hand_col, outline=outline)
+    d.rectangle([wx - 1, wy, wx + 3, wy + 5], fill=hand_col, outline=out_skin)
 
     w = sp["weapon"]
     swing_rot = -12 if arm_swing < 0 else 5
     if w in ("rapier", "blade", "compass", "keyblade", "needles"):
         d.line([(wx + 1, wy + 2), (wx + 17, wy - 13 + swing_rot // 2)], fill=trim, width=2)
-        d.line([(wx + 2, wy + 1), (wx + 18, wy - 12 + swing_rot // 2)], fill=(255, 255, 255, 220))
+        d.line([(wx + 2, wy + 1), (wx + 18, wy - 12 + swing_rot // 2)], fill=(255, 255, 255, 225))
         d.line([(wx - 1, wy + 1), (wx + 4, wy + 5)], fill=accent, width=2)
     elif w in ("scythe", "staff", "greatsword", "parasol", "railkey", "rod"):
         d.line([(wx, wy + 9), (wx + 12, wy - 18 + swing_rot // 2)], fill=accent, width=2)
@@ -1276,34 +1296,39 @@ def generate_studio_enemies_and_bosses(force: bool = False):
         sheet = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
         col = hex_rgba(e["color"])
         dark = hue_shift_tone(col, 0.42, -0.35)
-        hi = hue_shift_tone(col, 1.32, 0.35)
-        outline = (12, 14, 22, 255)
+        mid_e = hue_shift_tone(col, 0.72, -0.1)
+        hi = hue_shift_tone(col, 1.35, 0.35)
+        outline = hue_shift_tone(dark, 0.45, -0.4)
         beh = e["behavior"]
         for r, st in enumerate(["idle", "walk", "attack", "hurt"]):
             for f in range(4):
                 fr = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
                 d = ImageDraw.Draw(fr)
                 bob = (f % 2) * 2 if st in ("idle", "walk") else (-3 if st == "attack" else 2)
-                d.ellipse([16, 53, 48, 60], fill=(8, 10, 18, 130))
+                d.ellipse([15, 53, 49, 60], fill=(8, 10, 18, 130))
                 if beh == "ranged_turret":
-                    d.ellipse([14, 16 + bob, 50, 50 + bob], fill=dark, outline=hi, width=2)
-                    d.ellipse([22, 24 + bob, 42, 42 + bob], fill=col, outline=outline)
-                    d.ellipse([28, 30 + bob, 36, 36 + bob], fill=(240, 252, 255, 255))
-                    d.line([(32, 8 + bob), (32, 16 + bob)], fill=hi, width=3)
+                    d.ellipse([13, 15 + bob, 51, 51 + bob], fill=dark, outline=hi, width=2)
+                    d.ellipse([20, 22 + bob, 44, 44 + bob], fill=mid_e, outline=outline)
+                    d.ellipse([27, 29 + bob, 37, 37 + bob], fill=(242, 252, 255, 255), outline=hi)
+                    d.line([(32, 7 + bob), (32, 16 + bob)], fill=hi, width=3)
+                    d.ellipse([29, 5 + bob, 35, 11 + bob], fill=col)
                 elif beh in ("combo_melee", "parry_bait"):
-                    d.polygon([(32, 10 + bob), (46, 28 + bob), (42, 54), (22, 54), (18, 28 + bob)], fill=dark, outline=outline)
+                    d.polygon([(32, 10 + bob), (47, 28 + bob), (42, 54), (32, 50), (22, 54), (17, 28 + bob)], fill=dark, outline=outline)
+                    d.polygon([(32, 16 + bob), (42, 30 + bob), (32, 48), (22, 30 + bob)], fill=mid_e)
                     d.ellipse([23, 12 + bob, 41, 29 + bob], fill=hue_shift_tone(col, 0.85), outline=outline)
                     d.line([(42, 34 + bob), (56, 12 + bob)], fill=hi, width=3)
+                    d.line([(43, 33 + bob), (55, 13 + bob)], fill=(255, 252, 232, 240))
                     d.rectangle([26, 19 + bob, 30, 22 + bob], fill=(255, 240, 190, 255))
                     d.rectangle([34, 19 + bob, 38, 22 + bob], fill=(255, 240, 190, 255))
                 else:
-                    d.polygon([(32, 8 + bob), (46, 26 + bob), (42, 52), (32, 46), (22, 52), (18, 26 + bob)], fill=dark, outline=col)
-                    d.ellipse([24, 18 + bob, 40, 34 + bob], fill=col)
+                    d.polygon([(32, 8 + bob), (47, 26 + bob), (43, 52), (32, 46), (21, 52), (17, 26 + bob)], fill=dark, outline=hi)
+                    d.ellipse([22, 17 + bob, 42, 36 + bob], fill=mid_e, outline=col)
+                    d.ellipse([25, 20 + bob, 39, 32 + bob], fill=col)
                     d.ellipse([27, 23 + bob, 31, 27 + bob], fill=(255, 255, 255, 255))
                     d.ellipse([33, 23 + bob, 37, 27 + bob], fill=(255, 255, 255, 255))
                 if st == "attack" and f in (1, 2):
                     d.arc([10, 10, 56, 54], -70, 70, fill=(255, 245, 200, 235), width=3)
-                sheet.paste(fr, (f * 64, r * 64))
+                sheet.paste(sculpt_sprite_frame(fr), (f * 64, r * 64))
         sheet.save(out, optimize=True)
 
     # 8 Boss uniques 112x112 (448x448, 4x4)
@@ -1317,107 +1342,107 @@ def generate_studio_enemies_and_bosses(force: bool = False):
         mid = hue_shift_tone(col, 0.78, -0.1)
         hi = hue_shift_tone(col, 1.32, 0.35)
         gold = (224, 192, 118, 255)
-        outline = (10, 12, 20, 255)
+        outline = hue_shift_tone(dark, 0.42, -0.4)
         bid = b["id"]
         for r, st in enumerate(["idle", "walk", "attack", "phase2"]):
             for f in range(4):
                 fr = Image.new("RGBA", (112, 112), (0, 0, 0, 0))
                 d = ImageDraw.Draw(fr)
                 bob = -3 if f in (1, 2) else 0
-                d.ellipse([22, 95, 90, 107], fill=(6, 8, 16, 155))
+                d.ellipse([20, 95, 92, 108], fill=(6, 8, 16, 155))
                 if st == "phase2":
-                    d.ellipse([8, 8 + bob, 104, 100 + bob], outline=col, width=3)
-                    d.ellipse([14, 14 + bob, 98, 94 + bob], outline=gold, width=1)
+                    d.ellipse([6, 6 + bob, 106, 102 + bob], outline=col, width=3)
+                    d.ellipse([13, 13 + bob, 99, 95 + bob], outline=gold, width=2)
+                    for sh_a in range(0, 360, 45):
+                        ar = math.radians(sh_a + f * 15)
+                        sx, sy = int(56 + math.cos(ar) * 48), int(52 + bob + math.sin(ar) * 44)
+                        d.polygon([(sx, sy - 4), (sx + 4, sy), (sx, sy + 4), (sx - 4, sy)], fill=gold if sh_a % 90 == 0 else hi)
 
                 if bid == "eclipse_de_verre":
                     # Ange-Cathédrale de verre fracturé + ailes vitrail kintsugi multi-facettes + couronne 03h59
                     flap = [-4, 0, 4, 0][f] if st in ("idle", "walk", "phase2") else (6 if f in (1, 2) else -2)
-                    # Ailes vitrail composées (gauche & droite) avec facettes ombrées
-                    d.polygon([(56, 40 + bob), (6, 10 + bob + flap), (16, 68 + bob)], fill=mid, outline=hi)
-                    d.polygon([(56, 42 + bob), (14, 22 + bob + flap), (24, 58 + bob)], fill=col, outline=gold)
-                    d.polygon([(56, 40 + bob), (106, 10 + bob + flap), (96, 68 + bob)], fill=mid, outline=hi)
-                    d.polygon([(56, 42 + bob), (98, 22 + bob + flap), (88, 58 + bob)], fill=col, outline=gold)
-                    # Nervures kintsugi
+                    d.polygon([(56, 40 + bob), (4, 8 + bob + flap), (16, 70 + bob)], fill=dark, outline=hi)
+                    d.polygon([(56, 42 + bob), (12, 20 + bob + flap), (24, 60 + bob)], fill=mid, outline=gold)
+                    d.polygon([(56, 44 + bob), (20, 30 + bob + flap), (30, 54 + bob)], fill=col, outline=gold)
+                    d.polygon([(56, 40 + bob), (108, 8 + bob + flap), (96, 70 + bob)], fill=dark, outline=hi)
+                    d.polygon([(56, 42 + bob), (100, 20 + bob + flap), (88, 60 + bob)], fill=mid, outline=gold)
+                    d.polygon([(56, 44 + bob), (92, 30 + bob + flap), (82, 54 + bob)], fill=col, outline=gold)
                     for wx in (-22, -36, 22, 36):
                         d.line([(56 + (wx // 3), 40 + bob), (56 + wx, 24 + bob + flap)], fill=gold, width=2)
-                    # Halo double 03h59
-                    d.ellipse([28, 6 + bob, 84, 62 + bob], outline=gold, width=2)
-                    d.ellipse([34, 12 + bob, 78, 56 + bob], outline=hi, width=1)
-                    # Robe prismatique à 3 facettes
-                    d.polygon([(56, 14 + bob), (76, 48 + bob), (56, 95), (36, 48 + bob)], fill=dark, outline=hi)
-                    d.polygon([(56, 18 + bob), (66, 48 + bob), (56, 90)], fill=mid)
+                    d.ellipse([26, 4 + bob, 86, 64 + bob], outline=gold, width=2)
+                    d.ellipse([32, 10 + bob, 80, 58 + bob], outline=hi, width=2)
+                    d.polygon([(56, 14 + bob), (77, 48 + bob), (56, 96), (35, 48 + bob)], fill=dark, outline=hi)
+                    d.polygon([(56, 18 + bob), (66, 48 + bob), (56, 91)], fill=mid)
                     d.line([(42, 46 + bob), (56, 68 + bob), (70, 46 + bob)], fill=gold, width=2)
-                    # Tête / masque de porcelaine dorée + cœur kintsugi
                     d.ellipse([44, 21 + bob, 68, 43 + bob], fill=(244, 248, 255, 255), outline=gold, width=2)
                     d.line([(48, 24 + bob), (55, 34 + bob), (52, 42 + bob)], fill=gold, width=2)
                     d.ellipse([48, 30 + bob, 52, 33 + bob], fill=hi)
                     d.ellipse([60, 30 + bob, 64, 33 + bob], fill=hi)
-                    d.ellipse([49, 52 + bob, 63, 66 + bob], fill=gold, outline=(255, 252, 230, 255))
+                    d.ellipse([48, 51 + bob, 64, 67 + bob], fill=gold, outline=(255, 252, 230, 255), width=2)
                 elif bid == "hadrien_rostand":
-                    # Grand Horloger : roue d'astrolabe derrière lui + manteau structuré + cheveux & monocle
-                    d.ellipse([18, 10 + bob, 94, 86 + bob], outline=gold, width=3)
+                    d.ellipse([16, 8 + bob, 96, 88 + bob], outline=gold, width=3)
+                    d.ellipse([22, 14 + bob, 90, 82 + bob], outline=hi, width=1)
                     for a in range(0, 360, 45):
                         ar = math.radians(a + f * 10)
-                        d.line([(56, 48 + bob), (56 + math.cos(ar) * 38, 48 + bob + math.sin(ar) * 38)], fill=col, width=2)
+                        d.line([(56, 48 + bob), (56 + math.cos(ar) * 40, 48 + bob + math.sin(ar) * 40)], fill=col, width=2)
                     d.rectangle([42, 84, 51, 96], fill=outline)
                     d.rectangle([61, 84, 70, 96], fill=outline)
-                    d.polygon([(56, 28 + bob), (80, 46 + bob), (75, 90), (37, 90), (32, 46 + bob)], fill=dark, outline=outline)
+                    d.polygon([(56, 28 + bob), (81, 46 + bob), (76, 90), (36, 90), (31, 46 + bob)], fill=dark, outline=hi)
                     d.polygon([(50, 34 + bob), (62, 34 + bob), (56, 66 + bob)], fill=mid)
                     d.line([(39, 64 + bob), (73, 64 + bob)], fill=gold, width=2)
                     d.ellipse([44, 18 + bob, 68, 40 + bob], fill=hex_rgba("#EAD5C8"), outline=outline)
                     d.arc([43, 15 + bob, 69, 32 + bob], 180, 360, fill=hex_rgba("#3D4454"), width=6)
                     d.rectangle([48, 25 + bob, 52, 29 + bob], fill=hi)
                     d.rectangle([60, 25 + bob, 65, 30 + bob], outline=gold)
-                    d.line([(30, 62 + bob), (12, 22 + bob)], fill=hi, width=4)
-                    d.line([(82, 62 + bob), (100, 22 + bob)], fill=hi, width=4)
+                    d.line([(30, 62 + bob), (11, 20 + bob)], fill=hi, width=4)
+                    d.line([(82, 62 + bob), (101, 20 + bob)], fill=hi, width=4)
                 elif bid == "viktorien_orlov":
-                    # Colosse impérial : manteau épaulé à fourrure, cheveux argentés balayés, espadon massif Glas
                     d.rectangle([38, 86, 51, 98], fill=outline)
                     d.rectangle([61, 86, 74, 98], fill=outline)
                     d.polygon([(26, 36 + bob), (86, 36 + bob), (90, 92), (22, 92)], fill=dark, outline=outline)
                     d.polygon([(46, 38 + bob), (66, 38 + bob), (56, 76 + bob)], fill=hex_rgba("#2A2D36"))
                     d.line([(26, 66 + bob), (86, 66 + bob)], fill=gold, width=3)
-                    d.line([(28, 42 + bob), (25, 90)], fill=hex_rgba("#2A2D36"), width=3)
-                    d.line([(84, 42 + bob), (87, 90)], fill=hex_rgba("#2A2D36"), width=3)
-                    d.rounded_rectangle([22, 29 + bob, 90, 41 + bob], radius=5, fill=hex_rgba("#9BA3B0"), outline=outline)
+                    d.line([(28, 42 + bob), (25, 90)], fill=hex_rgba("#4A5060"), width=3)
+                    d.line([(84, 42 + bob), (87, 90)], fill=hex_rgba("#4A5060"), width=3)
+                    d.rounded_rectangle([21, 29 + bob, 91, 41 + bob], radius=5, fill=hex_rgba("#9BA3B0"), outline=outline)
                     d.ellipse([43, 13 + bob, 69, 35 + bob], fill=hex_rgba("#DFC3B0"), outline=outline)
                     d.arc([42, 10 + bob, 70, 27 + bob], 180, 360, fill=hex_rgba("#8B93A0"), width=7)
                     d.line([(44, 15 + bob), (42, 25 + bob)], fill=hex_rgba("#8B93A0"), width=3)
                     d.line([(68, 15 + bob), (70, 25 + bob)], fill=hex_rgba("#8B93A0"), width=3)
                     d.rectangle([48, 22 + bob, 52, 26 + bob], fill=hex_rgba("#D93829"))
                     d.rectangle([60, 22 + bob, 64, 26 + bob], fill=hex_rgba("#D93829"))
-                    # Espadon Glas avec garde dorée
                     d.line([(76, 80 + bob), (105, 8 + bob)], fill=hex_rgba("#2E3440"), width=9)
                     d.line([(76, 80 + bob), (105, 8 + bob)], fill=gold, width=2)
+                    d.line([(77, 79 + bob), (105, 9 + bob)], fill=(235, 245, 255, 200), width=1)
                     d.line([(70, 68 + bob), (88, 76 + bob)], fill=gold, width=4)
                 elif bid == "julien_delacroix":
-                    # Maître de Gala blanc & pourpre + cheveux blonds + 3 cartes flottantes
-                    d.polygon([(56, 26 + bob), (80, 46 + bob), (75, 93), (37, 93), (32, 46 + bob)], fill=hex_rgba("#EDEAE4"), outline=hex_rgba("#B01E28"))
+                    d.polygon([(56, 26 + bob), (80, 46 + bob), (75, 93), (37, 93), (32, 46 + bob)], fill=hex_rgba("#EDEAE4"), outline=hex_rgba("#B01E28"), width=2)
                     d.polygon([(47, 28 + bob), (65, 28 + bob), (56, 66 + bob)], fill=hex_rgba("#B01E28"))
                     d.line([(36, 64 + bob), (76, 64 + bob)], fill=gold, width=2)
                     d.ellipse([44, 14 + bob, 68, 36 + bob], fill=hex_rgba("#EFE0D4"), outline=outline)
                     d.arc([43, 11 + bob, 69, 28 + bob], 180, 360, fill=hex_rgba("#D8C29D"), width=6)
                     d.rectangle([48, 21 + bob, 52, 25 + bob], fill=gold)
                     d.rectangle([60, 21 + bob, 64, 25 + bob], fill=gold)
-                    for cx_c, cy_c in [(18, 34), (94, 34), (88, 62)]:
-                        d.rectangle([cx_c - 6, cy_c + bob - 8, cx_c + 6, cy_c + bob + 8], fill=hex_rgba("#FAF8F2"), outline=gold)
+                    for cx_c, cy_c in [(17, 32), (95, 32), (89, 64)]:
+                        d.rectangle([cx_c - 6, cy_c + bob - 9, cx_c + 6, cy_c + bob + 9], fill=hex_rgba("#FAF8F2"), outline=gold, width=2)
                         d.polygon([(cx_c, cy_c + bob - 4), (cx_c + 3, cy_c + bob), (cx_c, cy_c + bob + 4), (cx_c - 3, cy_c + bob)], fill=hex_rgba("#B01E28"))
                 elif bid == "isolde_keren":
-                    # Grande Censeure aux ciseaux écarlates géants + chignon sombre
-                    d.polygon([(56, 24 + bob), (78, 46 + bob), (74, 93), (38, 93), (34, 46 + bob)], fill=hex_rgba("#162E3B"), outline=hex_rgba("#5C162E"))
+                    d.polygon([(56, 24 + bob), (79, 46 + bob), (75, 93), (37, 93), (33, 46 + bob)], fill=hex_rgba("#162E3B"), outline=hex_rgba("#7A203E"), width=2)
                     d.polygon([(49, 28 + bob), (63, 28 + bob), (56, 62 + bob)], fill=hex_rgba("#5C162E"))
+                    d.line([(40, 62 + bob), (72, 62 + bob)], fill=gold, width=2)
                     d.ellipse([44, 14 + bob, 68, 36 + bob], fill=hex_rgba("#F0DDD2"), outline=outline)
                     d.arc([43, 11 + bob, 69, 28 + bob], 180, 360, fill=hex_rgba("#182030"), width=6)
                     d.ellipse([51, 6 + bob, 61, 15 + bob], fill=hex_rgba("#182030"), outline=gold)
                     d.rectangle([48, 21 + bob, 52, 25 + bob], fill=hex_rgba("#7AB3A8"))
                     d.rectangle([60, 21 + bob, 64, 25 + bob], fill=hex_rgba("#7AB3A8"))
-                    d.line([(70, 68 + bob), (102, 16 + bob)], fill=hex_rgba("#D4DCE6"), width=4)
-                    d.line([(68, 52 + bob), (96, 36 + bob)], fill=hex_rgba("#5C162E"), width=4)
+                    d.line([(70, 68 + bob), (103, 15 + bob)], fill=hex_rgba("#E4ECF4"), width=4)
+                    d.line([(68, 52 + bob), (98, 34 + bob)], fill=hex_rgba("#7C1E3E"), width=4)
                 else:
-                    # Silhouette boss souveraine à manteau structuré, cheveux/couronne & sceptre lumineux
+                    # Boss souverains (cassien_vane, pere_malachie, dissonance_quai) à manteau bicouche, auréole & sceptre
                     d.rectangle([42, 86, 51, 97], fill=outline)
                     d.rectangle([61, 86, 70, 97], fill=outline)
-                    d.polygon([(56, 24 + bob), (82, 48 + bob), (76, 93), (36, 93), (30, 48 + bob)], fill=dark, outline=hi)
+                    d.ellipse([26, 8 + bob, 86, 68 + bob], outline=gold, width=1)
+                    d.polygon([(56, 24 + bob), (83, 48 + bob), (77, 93), (35, 93), (29, 48 + bob)], fill=dark, outline=hi, width=2)
                     d.polygon([(49, 30 + bob), (63, 30 + bob), (56, 66 + bob)], fill=mid)
                     d.line([(36, 66 + bob), (76, 66 + bob)], fill=gold, width=2)
                     d.ellipse([44, 14 + bob, 68, 36 + bob], fill=hue_shift_tone(mid, 1.35, 0.2), outline=outline)
@@ -1425,7 +1450,7 @@ def generate_studio_enemies_and_bosses(force: bool = False):
                     d.rectangle([48, 21 + bob, 52, 25 + bob], fill=(255, 245, 210, 255))
                     d.rectangle([60, 21 + bob, 64, 25 + bob], fill=(255, 245, 210, 255))
                     d.line([(76, 62 + bob), (98, 18 + bob)], fill=gold, width=4)
-                    d.ellipse([89, 9 + bob, 105, 25 + bob], fill=col, outline=(255, 255, 255, 235))
+                    d.ellipse([89, 9 + bob, 105, 25 + bob], fill=col, outline=(255, 255, 255, 235), width=2)
 
                 if st == "attack" and f in (1, 2):
                     d.arc([8, 8, 104, 100], -75, 75, fill=(255, 246, 205, 240), width=5)
