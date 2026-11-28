@@ -178,6 +178,69 @@ def add_vignette(arr: np.ndarray, strength: float = 0.28):
     arr[:, :, :3] *= vig
 
 
+def fbm_noise(h: int, w: int, seed: int, octaves=(12, 28, 64)) -> np.ndarray:
+    """Bruit organique multi-octaves en NumPy/PIL retournant des valeurs dans [-0.5, 0.5]."""
+    rng = np.random.default_rng(seed)
+    acc = np.zeros((h, w), dtype=np.float32)
+    weight_sum = 0.0
+    for idx_o, cell in enumerate(octaves):
+        gw = max(2, int(math.ceil(w / cell)) + 1)
+        gh = max(2, int(math.ceil(h / cell)) + 1)
+        grid = rng.uniform(0.0, 1.0, (gh, gw)).astype(np.float32)
+        up = Image.fromarray((grid * 255.0).astype(np.uint8), "L").resize((w, h), Image.Resampling.BILINEAR)
+        wgt = 0.55 ** idx_o
+        acc += (np.array(up, dtype=np.float32) / 255.0 - 0.5) * wgt
+        weight_sum += wgt
+    return acc / max(1e-5, weight_sum)
+
+
+def apply_region_noise(arr: np.ndarray, y0: int, y1: int, x0: int, x1: int, noise: np.ndarray, amp: float = 0.06):
+    h, w, _ = arr.shape
+    y0c, y1c = max(0, y0), min(h, y1)
+    x0c, x1c = max(0, x0), min(w, x1)
+    if y1c <= y0c or x1c <= x0c:
+        return
+    delta = (noise[y0c:y1c, x0c:x1c] * amp)[:, :, None]
+    arr[y0c:y1c, x0c:x1c, :3] = np.clip(arr[y0c:y1c, x0c:x1c, :3] + delta, 0.0, 1.0)
+
+
+def add_ao_band(arr: np.ndarray, y0: int, y1: int, x0: int, x1: int, strength: float = 0.34, vertical: bool = True, reverse: bool = False):
+    """Ajoute une ombre d'occlusion ambiante douce sous un mur, tapis ou parapet."""
+    h, w, _ = arr.shape
+    y0c, y1c = max(0, y0), min(h, y1)
+    x0c, x1c = max(0, x0), min(w, x1)
+    if y1c <= y0c or x1c <= x0c:
+        return
+    if vertical:
+        t = np.linspace(1.0, 0.0, y1c - y0c, dtype=np.float32)[:, None]
+        if reverse:
+            t = 1.0 - t
+        mask = (1.0 - (t ** 1.4) * strength)[:, :, None]
+    else:
+        t = np.linspace(1.0, 0.0, x1c - x0c, dtype=np.float32)[None, :]
+        if reverse:
+            t = 1.0 - t
+        mask = (1.0 - (t ** 1.4) * strength)[:, :, None]
+    arr[y0c:y1c, x0c:x1c, :3] *= mask
+
+
+def sculpt_sprite_frame(im: Image.Image) -> Image.Image:
+    """Ajoute un volume directionnel chaud haut-gauche / froid bas-droite tout en préservant les contours."""
+    arr = np.array(im.convert("RGBA"), dtype=np.float32) / 255.0
+    h, w, _ = arr.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    nx = (xx / max(1.0, w - 1)) * 2.0 - 1.0
+    ny = (yy / max(1.0, h - 1)) * 2.0 - 1.0
+    dir_light = np.clip((-nx * 0.45 - ny * 0.55), -1.0, 1.0)
+    luma = arr[:, :, 0] * 0.299 + arr[:, :, 1] * 0.587 + arr[:, :, 2] * 0.114
+    interior = (arr[:, :, 3] > 0.78) & (luma > 0.14) & (luma < 0.94)
+    shift = dir_light * 0.055
+    arr[interior, 0] = np.clip(arr[interior, 0] + shift[interior] * 1.15, 0.0, 1.0)
+    arr[interior, 1] = np.clip(arr[interior, 1] + shift[interior] * 0.98, 0.0, 1.0)
+    arr[interior, 2] = np.clip(arr[interior, 2] + shift[interior] * 0.75, 0.0, 1.0)
+    return Image.fromarray(np.clip(arr * 255.0, 0, 255).astype(np.uint8), "RGBA")
+
+
 def arr_to_im(arr: np.ndarray) -> Image.Image:
     out = np.clip(arr * 255.0, 0, 255).astype(np.uint8)
     out[:, :, 3] = 255
@@ -312,15 +375,20 @@ def generate_studio_maps(force: bool = False):
                     draw_lantern_post(d, lx, 124, 44, (255, 208, 118, 255))
 
                 arr = im_to_arr(im)
-                # Faisceaux lumineux depuis les 3 fenêtres vers le tapis
-                beam_c = (0.48, 0.72, 1.0) if white else (1.0, 0.86, 0.58)
-                for wx in (263, 333, 403):
-                    add_beam(arr, wx, 45, wx - 18, 275, 34, 88, beam_c, 0.18 if white else 0.24)
+                fnoise = fbm_noise(h, w, 101 + (1 if white else 0), (10, 24, 56))
+                apply_region_noise(arr, 124, h, 0, w, fnoise, 0.055)
+                add_ao_band(arr, 124, 146, 0, w, 0.42)
+                add_ao_band(arr, 326, 338, 146, 494, 0.36)
+                # Projets de vitrail colorés sur le parquet comme dans La Grande Verrière
+                for idx_w, wx in enumerate((263, 333, 403)):
+                    beam_c = (0.42 + 0.1 * (idx_w == 1), 0.66, 1.0) if white else (1.0, 0.86, 0.58)
+                    add_beam(arr, wx, 42, wx - 16, 285, 34, 92, beam_c, 0.20 if white else 0.26)
+                    add_glow(arr, wx - 10, 148, 26, 14, (0.48, 0.68, 1.0) if idx_w != 1 else (0.95, 0.76, 0.44), 0.24)
                 for lx in (226, 446, 110, 560):
-                    add_glow(arr, lx, 84, 44, 36, (1.0, 0.72, 0.34), 0.38)
+                    add_glow(arr, lx, 84, 48, 38, (1.0, 0.72, 0.34), 0.40)
                 if white:
-                    add_crystal_rain(arr, 101, 48)
-                add_vignette(arr, 0.26)
+                    add_crystal_rain(arr, 101, 52)
+                add_vignette(arr, 0.28)
 
             elif mid == "pont_brise":
                 # Ciel crépusculaire / nocturne + silhouette dôme lointain
@@ -358,9 +426,13 @@ def generate_studio_maps(force: bool = False):
                     draw_lantern_post(d, lx, 82, 42, (255, 212, 126, 255))
 
                 arr = im_to_arr(im)
+                fnoise = fbm_noise(h, w, 303, (12, 30, 64))
+                apply_region_noise(arr, 82, 248, 0, w, fnoise, 0.065)
+                add_ao_band(arr, 82, 98, 0, w, 0.38)
+                add_ao_band(arr, 236, 248, 0, w, 0.35, reverse=True)
                 for lx in (110, 230, 410, 530):
-                    add_glow(arr, lx, 44, 52, 42, (1.0, 0.74, 0.36), 0.45)
-                add_glow(arr, 316, 170, 72, 68, (0.48, 0.85, 1.0), 0.32 if white else 0.18)
+                    add_glow(arr, lx, 44, 54, 44, (1.0, 0.74, 0.36), 0.45)
+                add_glow(arr, 316, 170, 76, 70, (0.48, 0.85, 1.0), 0.34 if white else 0.18)
                 add_crystal_rain(arr, 303, 95 if white else 28)
                 add_vignette(arr, 0.28)
 
@@ -398,6 +470,9 @@ def generate_studio_maps(force: bool = False):
                     d.line([(mx + 28, 66), (mx + 44, 78)], fill=(242, 224, 178, 255), width=1)
 
                 arr = im_to_arr(im)
+                fnoise = fbm_noise(h, w, 404, (14, 32, 64))
+                apply_region_noise(arr, 114, h, 0, w, fnoise, 0.055)
+                add_ao_band(arr, 114, 134, 0, w, 0.36)
                 for mx in (80, 200, 320, 440, 560):
                     add_beam(arr, mx, 40, mx, 250, 28, 62, (0.85, 0.72, 1.0) if white else (1.0, 0.88, 0.70), 0.16)
                     add_glow(arr, mx, 62, 42, 36, (0.88, 0.72, 0.98), 0.25)
@@ -436,6 +511,9 @@ def generate_studio_maps(force: bool = False):
                     draw_lantern_post(d, lx, 88, 44, (255, 192, 96, 255))
 
                 arr = im_to_arr(im)
+                fnoise = fbm_noise(h, w, 606, (10, 26, 56))
+                apply_region_noise(arr, 84, 248, 0, w, fnoise, 0.07)
+                add_ao_band(arr, 84, 102, 0, w, 0.40)
                 for lx in (96, 260, 430):
                     add_glow(arr, lx, 48, 56, 44, (1.0, 0.66, 0.25), 0.45)
                 add_glow(arr, 538, 74, 78, 56, (0.35, 0.88, 1.0), 0.42)
@@ -480,6 +558,9 @@ def generate_studio_maps(force: bool = False):
                     d.rectangle([ax, 40, ax + 64, 84], fill=(18, 42, 62, 255), outline=brass_hi, width=2)
 
                 arr = im_to_arr(im)
+                fnoise = fbm_noise(h, w, 707, (12, 30, 64))
+                apply_region_noise(arr, 92, h, 0, w, fnoise, 0.055)
+                add_ao_band(arr, 92, 114, 0, w, 0.42)
                 add_glow(arr, 320, 215, 115, 95, (0.36, 0.88, 0.92), 0.35)
                 add_glow(arr, 320, 215, 48, 44, (1.0, 0.85, 0.45), 0.38)
                 for ax in range(72, w, 110):
@@ -523,11 +604,15 @@ def generate_studio_maps(force: bool = False):
                     d.rectangle([px, py, px + 2, py + 1], fill=(242, 208, 126, 255))
 
                 arr = im_to_arr(im)
+                fnoise = fbm_noise(h, w, 1313, (10, 26, 58))
+                apply_region_noise(arr, 84, 246, 0, w, fnoise, 0.07)
+                add_ao_band(arr, 84, 102, 0, w, 0.44)
+                add_ao_band(arr, 190, 206, 0, w, 0.36)
                 # Reflet inversé du croissant de lune dans le bassin du bas
-                add_glow(arr, 430, 304, 24, 18, (0.85, 0.92, 1.0), 0.55)
+                add_glow(arr, 430, 304, 28, 20, (0.85, 0.92, 1.0), 0.58)
                 for lx in (120, 320, 520):
-                    add_glow(arr, lx, 46, 54, 42, (1.0, 0.80, 0.44), 0.42)
-                add_crystal_rain(arr, 1313, 95 if white else 35, tint=(0.72, 0.88, 1.0))
+                    add_glow(arr, lx, 46, 58, 44, (1.0, 0.80, 0.44), 0.44)
+                add_crystal_rain(arr, 1313, 100 if white else 35, tint=(0.72, 0.88, 1.0))
                 add_vignette(arr, 0.30)
 
             arr_to_im(arr).save(out, optimize=True)
@@ -539,48 +624,70 @@ def generate_studio_maps(force: bool = False):
 # ---------------------------------------------------------------------------
 
 def generate_studio_ui_bgs(force: bool = False):
-    # 1. title_bg.png (1280x720) — Panorama Val-d'Orphée 03h59
+    # 1. title_bg.png (1280x720) — Panorama Gothique Néo-Victorien Val-d'Orphée 03h59
     out_t = PX_DIR / "ui" / "title_bg.png"
     if not out_t.exists() or force:
         w, h = 1280, 720
         arr = np.zeros((h, w, 4), dtype=np.float32)
         arr[:, :, 3] = 1.0
         fill_dither_grad(arr, 0, 470, 0, w, (0.03, 0.05, 0.12), (0.10, 0.16, 0.30), 0.03)
+        # Nuages nocturnes stratifiés par FBM
+        sky_noise = fbm_noise(h, w, 4242, (24, 56, 128))
+        apply_region_noise(arr, 35, 360, 0, w, sky_noise, 0.10)
         add_water_surface(arr, 470, h, 0, w, (0.02, 0.05, 0.12), (0.05, 0.11, 0.22), [520, 760, 960, 1140], (1.0, 0.78, 0.40), 777, True)
         im = arr_to_im(arr)
         d = ImageDraw.Draw(im)
 
         # Lune & ciel étoilé
-        d.ellipse([980, 80, 1054, 154], fill=(235, 244, 255, 255))
-        d.ellipse([1000, 72, 1070, 142], fill=(12, 20, 44, 255))
+        rng_s = random.Random(2026)
+        for _ in range(95):
+            sx, sy = rng_s.randint(40, w - 30), rng_s.randint(20, 320)
+            d.point([(sx, sy)], fill=(235, 245, 255, 255))
+        d.ellipse([980, 76, 1054, 150], fill=(235, 244, 255, 255))
+        d.ellipse([1000, 68, 1070, 138], fill=(12, 20, 44, 255))
 
-        # Skyline de Val-d'Orphée + Dôme de la Grande Verrière à droite
-        sil = (14, 20, 36, 255)
-        sil_hi = (32, 46, 78, 255)
-        # Bâtiments gothiques
-        buildings = [(420, 290, 90), (510, 240, 110), (630, 310, 120), (1090, 260, 140)]
+        # Skyline gothique en 2 plans (arches, toits mansardés, flèches & dôme à nervures)
+        far_sil = (10, 16, 30, 255)
+        for bx, by, bw in [(360, 250, 70), (470, 205, 84), (720, 235, 96), (1055, 210, 110)]:
+            d.rectangle([bx, by, bx + bw, 468], fill=far_sil)
+            d.polygon([(bx - 4, by), (bx + bw // 2, by - 46), (bx + bw + 4, by)], fill=far_sil)
+
+        sil = (15, 22, 38, 255)
+        sil_hi = (42, 58, 92, 255)
+        gold = (196, 166, 102, 255)
+        buildings = [(410, 295, 92), (510, 245, 114), (636, 312, 126), (1105, 268, 146)]
         for bx, by, bw in buildings:
             d.rectangle([bx, by, bx + bw, 470], fill=sil, outline=sil_hi)
-            for wy in range(by + 24, 440, 34):
+            # Toit mansardé + lucarne
+            d.polygon([(bx - 4, by), (bx + 12, by - 26), (bx + bw - 12, by - 26), (bx + bw + 4, by)], fill=(22, 30, 52, 255), outline=sil_hi)
+            d.line([(bx + bw // 2, by - 26), (bx + bw // 2, by - 48)], fill=gold, width=2)
+            for wy in range(by + 24, 438, 32):
                 for wx in range(bx + 16, bx + bw - 18, 24):
-                    if (wx + wy) % 5 == 0:
-                        d.rectangle([wx, wy, wx + 8, wy + 14], fill=(238, 192, 108, 255))
-        # Dôme Verrière
-        d.chord([810, 165, 1070, 395], 180, 360, fill=(24, 44, 78, 255), outline=(196, 166, 102, 255), width=3)
-        d.rectangle([800, 280, 1080, 470], fill=sil, outline=(196, 166, 102, 255))
+                    if (wx + wy) % 4 == 0:
+                        d.chord([wx, wy - 4, wx + 8, wy + 4], 180, 360, fill=(238, 192, 108, 255))
+                        d.rectangle([wx, wy, wx + 8, wy + 13], fill=(238, 192, 108, 255))
+
+        # Grande Verrière : dôme néo-victorien à nervures + rosace centrale
+        d.chord([806, 158, 1074, 398], 180, 360, fill=(24, 48, 86, 255), outline=gold, width=3)
+        for rib_x in (848, 892, 940, 988, 1032):
+            d.arc([min(940, rib_x) - 18, 162, max(940, rib_x) + 18, 396], 180, 360, fill=gold, width=1)
+        d.rectangle([798, 278, 1082, 470], fill=sil, outline=gold, width=2)
+        for wx in (824, 886, 948, 1010):
+            d.chord([wx, 294, wx + 44, 336], 180, 360, fill=(38, 72, 126, 255), outline=gold, width=2)
+            d.rectangle([wx, 314, wx + 44, 424], fill=(38, 72, 126, 255), outline=gold, width=2)
+
         # Pont en arche traversant le fleuve
-        d.rectangle([420, 430, w, 470], fill=(22, 28, 44, 255), outline=(140, 124, 86, 255))
-        for ax in range(480, w - 80, 160):
-            d.chord([ax, 442, ax + 110, 502], 180, 360, fill=(6, 12, 26, 255), outline=(64, 76, 104, 255), width=2)
-            draw_lantern_post(d, ax + 55, 430, 36, (255, 214, 132, 255))
+        d.rectangle([410, 426, w, 470], fill=(22, 28, 44, 255), outline=(140, 124, 86, 255))
+        for ax in range(470, w - 70, 156):
+            d.chord([ax, 438, ax + 112, 502], 180, 360, fill=(6, 12, 26, 255), outline=(74, 90, 122, 255), width=2)
+            draw_lantern_post(d, ax + 56, 426, 38, (255, 214, 132, 255))
 
         arr = im_to_arr(im)
-        add_glow(arr, 940, 275, 180, 140, (0.45, 0.78, 1.0), 0.34)
-        add_glow(arr, 940, 365, 95, 75, (1.0, 0.78, 0.38), 0.28)
-        for lx in (535, 695, 855, 1015, 1175):
-            add_glow(arr, lx, 398, 46, 38, (1.0, 0.72, 0.34), 0.36)
+        add_glow(arr, 940, 265, 190, 145, (0.45, 0.78, 1.0), 0.36)
+        add_glow(arr, 940, 365, 110, 82, (1.0, 0.78, 0.38), 0.30)
+        for lx in (526, 682, 838, 994, 1150):
+            add_glow(arr, lx, 392, 48, 40, (1.0, 0.72, 0.34), 0.38)
         add_crystal_rain(arr, 888, 140, tint=(0.72, 0.90, 1.0))
-        # Assombrir doucement la zone gauche pour lisibilité parfaite du texte & Séraphine
         yy, xx = np.mgrid[0:h, 0:w]
         left_dim = np.clip(1.0 - np.exp(-((xx - 120.0) / 480.0) ** 2) * 0.45, 0.55, 1.0)[:, :, None]
         arr[:, :, :3] *= left_dim
@@ -912,7 +1019,7 @@ def generate_studio_characters(chars, force: bool = False):
                 else:
                     st, fi = r_name, col
                 fr = draw_chibi_frame_64(c, st, fi)
-                sheet.paste(fr, (col * 64, r_idx * 64))
+                sheet.paste(sculpt_sprite_frame(fr), (col * 64, r_idx * 64))
         sheet.save(out, optimize=True)
     print("24 Spritesheets Chibi Studio 64x64 (384x448) OK.")
 
@@ -1085,7 +1192,7 @@ def generate_studio_enemies_and_bosses(force: bool = False):
 
                 if st == "attack" and f in (1, 2):
                     d.arc([8, 8, 104, 100], -75, 75, fill=(255, 246, 205, 240), width=5)
-                sheet.paste(fr, (f * 112, r * 112))
+                sheet.paste(sculpt_sprite_frame(fr), (f * 112, r * 112))
         sheet.save(out, optimize=True)
     print("6 Ennemis 64x64 & 8 Boss Studio 112x112 OK.")
 
