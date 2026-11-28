@@ -280,6 +280,174 @@ def draw_lantern_post(d: ImageDraw.ImageDraw, x: int, y_base: int, height: int, 
     d.rectangle([x - 3, ly, x + 3, ly + 6], fill=(255, 246, 208, 255))
 
 
+def draw_gothic_stained_window(d: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, glass_col, accent_col, trim_col, white: bool):
+    """Dessine une haute verrière gothique en ogive avec meneaux, rosace et plombs en losanges."""
+    stone_outer = (20, 26, 40, 255) if white else (44, 52, 68, 255)
+    stone_hi = hue_shift_tone(stone_outer, 1.35, 0.2)
+    mid_x = x + w // 2
+    arch_y = y + w // 2
+    # Encadrement pierre ogival + appui mouluré
+    d.chord([x - 4, y - 3, x + w + 4, y + w + 4], 180, 360, fill=stone_outer, outline=stone_hi)
+    d.rectangle([x - 4, arch_y, x + w + 4, y + h], fill=stone_outer, outline=stone_hi)
+    d.rectangle([x - 7, y + h, x + w + 7, y + h + 5], fill=stone_hi, outline=trim_col)
+    # Vitrage coloré
+    g_dark = hue_shift_tone(glass_col, 0.72, -0.3)
+    g_hi = hue_shift_tone(glass_col, 1.35, 0.35)
+    d.chord([x, y, x + w, y + w], 180, 360, fill=g_dark, outline=trim_col, width=2)
+    d.rectangle([x, arch_y, x + w, y + h], fill=glass_col, outline=trim_col, width=2)
+    # Lueur intérieure du vitrage & losanges de plomb
+    d.rectangle([x + 3, arch_y + 4, x + w - 3, y + h - 3], outline=g_hi)
+    lead = (28, 34, 52, 255)
+    for ly in range(arch_y + 10, y + h - 8, 14):
+        d.line([(x + 2, ly), (x + w - 2, ly)], fill=lead)
+        for lx in range(x + 8, x + w - 4, 14):
+            d.line([(lx, ly - 7), (lx + 6, ly)], fill=lead)
+            d.line([(lx + 6, ly), (lx, ly + 7)], fill=lead)
+    # Meneaux verticaux + rosace trèfle en tête d'ogive
+    d.line([(mid_x, y + 6), (mid_x, y + h)], fill=trim_col, width=2)
+    if w >= 44:
+        d.line([(x + w // 3, arch_y), (x + w // 3, y + h)], fill=trim_col)
+        d.line([(x + (2 * w) // 3, arch_y), (x + (2 * w) // 3, y + h)], fill=trim_col)
+    r_y = y + w // 4 + 2
+    r_r = max(5, w // 6)
+    d.ellipse([mid_x - r_r, r_y - r_r, mid_x + r_r, r_y + r_r], fill=accent_col, outline=trim_col, width=2)
+
+
+def draw_fluted_column(d: ImageDraw.ImageDraw, x: int, y_top: int, y_bot: int, col_w: int, stone_col, trim_col):
+    """Pilier cannelé néo-victorien avec socle, ombre au sol et chapiteau doré."""
+    outline = (14, 18, 28, 255)
+    hi = hue_shift_tone(stone_col, 1.32, 0.25)
+    sh = hue_shift_tone(stone_col, 0.56, -0.35)
+    hw = col_w // 2
+    # Ombre portée au sol
+    d.ellipse([x - hw - 6, y_bot - 4, x + hw + 10, y_bot + 6], fill=(8, 10, 18, 125))
+    # Fût + cannelures
+    d.rectangle([x - hw, y_top + 10, x + hw, y_bot - 8], fill=stone_col, outline=outline)
+    for fx in range(x - hw + 3, x + hw - 1, 4):
+        c_f = hi if fx < x else sh
+        d.line([(fx, y_top + 12), (fx, y_bot - 9)], fill=c_f)
+    # Chapiteau & bagues dorées
+    d.polygon([(x - hw - 5, y_top), (x + hw + 5, y_top), (x + hw + 2, y_top + 10), (x - hw - 2, y_top + 10)], fill=hi, outline=trim_col)
+    d.line([(x - hw - 2, y_top + 9), (x + hw + 2, y_top + 9)], fill=trim_col, width=2)
+    # Socle
+    d.rectangle([x - hw - 4, y_bot - 8, x + hw + 4, y_bot], fill=sh, outline=outline)
+    d.line([(x - hw - 3, y_bot - 7), (x + hw + 3, y_bot - 7)], fill=trim_col)
+
+
+def draw_potted_fern(d: ImageDraw.ImageDraw, cx: int, y_base: int, white: bool):
+    """Fougère luxueuse en pot sculpté à feuillage en couches ombrées."""
+    outline = (14, 18, 22, 255)
+    pot_c = (86, 56, 38, 255) if white else (132, 78, 48, 255)
+    pot_hi = hue_shift_tone(pot_c, 1.25, 0.2)
+    d.ellipse([cx - 14, y_base - 5, cx + 14, y_base + 4], fill=(8, 10, 18, 125))
+    d.polygon([(cx - 10, y_base - 18), (cx + 10, y_base - 18), (cx + 7, y_base), (cx - 7, y_base)], fill=pot_c, outline=outline)
+    d.rectangle([cx - 12, y_base - 21, cx + 12, y_base - 16], fill=pot_hi, outline=(196, 164, 102, 255))
+    greens = [(22, 54, 42, 255), (34, 80, 56, 255), (48, 110, 72, 255), (76, 148, 92, 255)]
+    if white:
+        greens = [mix_rgba(g, (18, 34, 56, 255), 0.25) for g in greens]
+    fronds = [
+        (-16, -24, 11, 0), (16, -24, 11, 0),
+        (-12, -31, 10, 1), (12, -31, 10, 1),
+        (-7, -37, 9, 2), (7, -37, 9, 2), (0, -41, 8, 3)
+    ]
+    for dx, dy, rad, gi in fronds:
+        d.ellipse([cx + dx - rad, y_base + dy - rad // 2 - 2, cx + dx + rad, y_base + dy + rad // 2 + 2], fill=greens[gi], outline=outline)
+        d.line([(cx, y_base - 20), (cx + dx, y_base + dy)], fill=greens[min(3, gi + 1)])
+
+
+def draw_ornate_carpet(d: ImageDraw.ImageDraw, x0: int, y0: int, x1: int, y1: int, main_col, inner_col, gold_col, rng: random.Random):
+    """Tapis persan / de cérémonie brodé d'or avec franges, bordure filigrane et rosace centrale."""
+    d.rounded_rectangle([x0 - 2, y0 - 2, x1 + 2, y1 + 3], radius=6, fill=(10, 10, 16, 165))
+    # Franges gauche/droite
+    for fy in range(y0 + 4, y1 - 3, 4):
+        d.line([(x0 - 5, fy), (x0, fy)], fill=(224, 208, 174, 255))
+        d.line([(x1, fy), (x1 + 5, fy)], fill=(224, 208, 174, 255))
+    d.rounded_rectangle([x0, y0, x1, y1], radius=4, fill=main_col, outline=gold_col, width=2)
+    d.rounded_rectangle([x0 + 10, y0 + 10, x1 - 10, y1 - 10], radius=3, fill=inner_col, outline=gold_col, width=1)
+    # Motifs de broderie sur la bordure
+    for bx in range(x0 + 14, x1 - 12, 16):
+        d.rectangle([bx, y0 + 4, bx + 4, y0 + 7], fill=gold_col)
+        d.rectangle([bx, y1 - 7, bx + 4, y1 - 4], fill=gold_col)
+    # Médaillons aux 4 coins
+    for mx, my in [(x0 + 18, y0 + 18), (x1 - 18, y0 + 18), (x0 + 18, y1 - 18), (x1 - 18, y1 - 18)]:
+        d.polygon([(mx, my - 5), (mx + 5, my), (mx, my + 5), (mx - 5, my)], fill=gold_col)
+    # Texture tissée discrète
+    for _ in range(180):
+        tx = rng.randint(x0 + 14, max(x0 + 15, x1 - 14))
+        ty = rng.randint(y0 + 14, max(y0 + 15, y1 - 14))
+        d.point([(tx, ty)], fill=hue_shift_tone(inner_col, 1.15 if rng.random() > 0.5 else 0.85))
+    # Rosace centrale
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    rw = min((x1 - x0) // 4, 52)
+    rh = min((y1 - y0) // 3, 44)
+    d.ellipse([cx - rw, cy - rh, cx + rw, cy + rh], outline=gold_col, width=2)
+    d.polygon([(cx, cy - rh + 4), (cx + rw - 6, cy), (cx, cy + rh - 4), (cx - rw + 6, cy)], outline=(140, 184, 232, 255))
+    d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=gold_col)
+
+
+def draw_detailed_gear(d: ImageDraw.ImageDraw, cx: int, cy: int, r_outer: int, r_inner: int, teeth: int, brass_dark, brass_mid, brass_hi, spoke_count: int = 6):
+    """Rouage 3D chanfreiné en laiton avec dents trapézoïdales, rayons et rivets."""
+    tooth_h = max(6, r_outer // 9)
+    for i in range(teeth):
+        a0 = math.radians(i * (360.0 / teeth) - 4.0)
+        a1 = math.radians(i * (360.0 / teeth) + 4.0)
+        pts = [
+            (cx + math.cos(a0) * (r_outer - 3), cy + math.sin(a0) * (r_outer - 3)),
+            (cx + math.cos(a0 + 0.02) * (r_outer + tooth_h), cy + math.sin(a0 + 0.02) * (r_outer + tooth_h)),
+            (cx + math.cos(a1 - 0.02) * (r_outer + tooth_h), cy + math.sin(a1 - 0.02) * (r_outer + tooth_h)),
+            (cx + math.cos(a1) * (r_outer - 3), cy + math.sin(a1) * (r_outer - 3)),
+        ]
+        d.polygon(pts, fill=brass_mid, outline=brass_dark)
+    d.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=brass_dark, width=10)
+    d.ellipse([cx - r_outer + 2, cy - r_outer + 2, cx + r_outer - 2, cy + r_outer - 2], outline=brass_mid, width=6)
+    d.arc([cx - r_outer + 2, cy - r_outer + 2, cx + r_outer - 2, cy + r_outer - 2], 195, 330, fill=brass_hi, width=2)
+    for s in range(spoke_count):
+        sa = math.radians(s * (360.0 / spoke_count))
+        d.line([(cx, cy), (cx + math.cos(sa) * (r_outer - 6), cy + math.sin(sa) * (r_outer - 6))], fill=brass_dark, width=6)
+        d.line([(cx, cy), (cx + math.cos(sa) * (r_outer - 6), cy + math.sin(sa) * (r_outer - 6))], fill=brass_mid, width=3)
+    d.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], fill=brass_dark, outline=brass_hi, width=2)
+    d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=brass_hi, outline=brass_dark)
+
+
+def draw_wrought_balustrade(d: ImageDraw.ImageDraw, x0: int, x1: int, y: int, stone_col, gold_col):
+    """Balustrade pierre + fer forgé à volutes."""
+    outline = (14, 18, 28, 255)
+    hi = hue_shift_tone(stone_col, 1.32, 0.2)
+    d.rectangle([x0, y, x1, y + 12], fill=stone_col, outline=outline)
+    d.line([(x0, y + 1), (x1, y + 1)], fill=hi)
+    d.line([(x0, y + 11), (x1, y + 11)], fill=gold_col)
+    for px in range(x0, x1, 20):
+        d.rectangle([px + 6, y + 2, px + 14, y + 10], fill=(10, 14, 24, 255))
+        d.arc([px + 7, y + 3, px + 13, y + 9], 0, 360, fill=(78, 92, 122, 255))
+    for pier_x in range(x0 + 4, x1 - 4, 80):
+        d.rectangle([pier_x - 5, y - 3, pier_x + 5, y + 13], fill=hi, outline=gold_col)
+
+
+def add_puddle_reflections(arr: np.ndarray, y0: int, y1: int, x0: int, x1: int, seed: int, tint_rgb, count: int = 8):
+    """Flaques d'eau pixel art nettes à reflets horizontaux ondulés (zéro flou gaussien)."""
+    rng = np.random.default_rng(seed)
+    h, w, _ = arr.shape
+    for _ in range(count):
+        px = float(rng.integers(x0 + 28, max(x0 + 29, x1 - 28)))
+        py = float(rng.integers(y0 + 14, max(y0 + 15, y1 - 14)))
+        rx = float(rng.uniform(12, 26))
+        ry = float(rng.uniform(3.5, 6.5))
+        ix0, ix1 = max(0, int(px - rx - 4)), min(w, int(px + rx + 5))
+        iy0, iy1 = max(0, int(py - ry - 2)), min(h, int(py + ry + 3))
+        if ix1 <= ix0 or iy1 <= iy0:
+            continue
+        yy, xx = np.mgrid[iy0:iy1, ix0:ix1]
+        wobble = np.sin(yy * 0.8 + px) * 2.5
+        d2 = ((xx - px + wobble) / rx) ** 2 + ((yy - py) / ry) ** 2
+        inside = d2 < 1.0
+        rim = inside & (d2 > 0.72)
+        stripes = inside & ((yy % 2) == 0)
+        tint = np.array(tint_rgb, dtype=np.float32)[None, None, :]
+        arr[iy0:iy1, ix0:ix1, :3] = np.where(inside[:, :, None], arr[iy0:iy1, ix0:ix1, :3] * 0.74 + tint * 0.14, arr[iy0:iy1, ix0:ix1, :3])
+        arr[iy0:iy1, ix0:ix1, :3] = np.where(stripes[:, :, None], np.clip(arr[iy0:iy1, ix0:ix1, :3] + tint * 0.08, 0.0, 1.0), arr[iy0:iy1, ix0:ix1, :3])
+        arr[iy0:iy1, ix0:ix1, :3] = np.where(rim[:, :, None], np.clip(arr[iy0:iy1, ix0:ix1, :3] + tint * 0.12, 0.0, 1.0), arr[iy0:iy1, ix0:ix1, :3])
+
+
 # ---------------------------------------------------------------------------
 # GÉNÉRATION DES 6 CARTES 640x360 (_day & _white)
 # ---------------------------------------------------------------------------
@@ -299,306 +467,375 @@ def generate_studio_maps(force: bool = False):
             arr[:, :, 3] = 1.0
 
             if mid == "hub_refuge":
-                # Ciel visible par les hautes verrières
-                sky_top = (0.04, 0.07, 0.16) if white else (0.28, 0.39, 0.56)
-                sky_bot = (0.11, 0.19, 0.34) if white else (0.58, 0.64, 0.72)
+                # Ciel crépusculaire / Heure Blanche derrière les hautes verrières
+                sky_top = (0.04, 0.07, 0.16) if white else (0.28, 0.40, 0.58)
+                sky_bot = (0.11, 0.19, 0.35) if white else (0.58, 0.66, 0.76)
                 fill_dither_grad(arr, 0, 128, 0, w, sky_top, sky_bot, 0.04)
-                # Parquet chevrons chaleureux sur toute la salle (y: 120..360)
-                wood_top = (0.14, 0.10, 0.09) if white else (0.24, 0.16, 0.12)
-                wood_bot = (0.09, 0.07, 0.08) if white else (0.17, 0.11, 0.09)
+                # Parquet chaud en chevrons / lames moulurées (y: 120..360)
+                wood_top = (0.13, 0.09, 0.08) if white else (0.24, 0.16, 0.12)
+                wood_bot = (0.08, 0.06, 0.07) if white else (0.17, 0.11, 0.09)
                 fill_dither_grad(arr, 120, h, 0, w, wood_top, wood_bot, 0.03)
                 im = arr_to_im(arr)
                 d = ImageDraw.Draw(im)
 
-                # Lames de parquet texturées en chevrons doux
-                plank_dark = (22, 16, 15, 255) if white else (38, 24, 18, 255)
-                plank_hi = (54, 42, 46, 255) if white else (88, 60, 44, 255)
-                for y in range(124, h, 12):
+                # Parquet détaillé en lames alternées avec veinage bois & reflet subtil
+                plank_dark = (20, 14, 14, 255) if white else (40, 26, 20, 255)
+                plank_hi = (56, 44, 48, 255) if white else (92, 62, 46, 255)
+                for y in range(124, h, 10):
                     d.line([(0, y), (w, y)], fill=plank_dark)
-                    off = (y // 12) % 2 * 24
-                    for x in range(16 + off, w, 48):
-                        d.line([(x, y), (x, min(h - 1, y + 11))], fill=plank_dark)
+                    off = (y // 10) % 2 * 22
+                    for x in range(10 + off, w, 44):
+                        d.line([(x, y), (x, min(h - 1, y + 9))], fill=plank_dark)
                         if (x + y) % 3 == 0:
-                            d.line([(x + 4, y + 2), (x + 20, y + 2)], fill=plank_hi)
+                            d.line([(x + 3, y + 2), (x + 22, y + 2)], fill=plank_hi)
 
-                # Mur boisé et arcade gothique (y: 0..124)
-                wall_c = (26, 30, 46, 255) if white else (48, 38, 34, 255)
-                trim_g = (196, 164, 102, 255)
-                d.rectangle([0, 0, w, 20], fill=(16, 18, 28, 255))
-                d.rectangle([0, 114, w, 124], fill=(42, 30, 26, 255), outline=trim_g)
+                # Mur supérieur & voûte néo-victorienne (y: 0..124)
+                wall_c = (22, 27, 42, 255) if white else (46, 38, 36, 255)
+                trim_g = (204, 170, 106, 255)
+                stone_p = (46, 54, 76, 255) if white else (88, 78, 72, 255)
+                d.rectangle([0, 0, w, 124], fill=wall_c)
+                d.rectangle([0, 0, w, 14], fill=(14, 16, 26, 255))
+                d.rectangle([0, 114, w, 125], fill=(42, 30, 26, 255), outline=trim_g, width=2)
 
-                # Gauche : Hautes bibliothèques remplies de grimoires colorés (x: 10..216, y: 18..116)
+                # Gauche : Hautes bibliothèques sculptées à corniches cintrées + échelle (x: 12..218)
                 for bx in (14, 82, 150):
-                    d.rectangle([bx, 18, bx + 62, 116], fill=(42, 26, 20, 255), outline=trim_g)
-                    for row_y in range(28, 106, 18):
-                        d.rectangle([bx + 4, row_y + 11, bx + 58, row_y + 14], fill=(74, 48, 34, 255))
+                    d.chord([bx - 2, 10, bx + 64, 34], 180, 360, fill=(58, 36, 26, 255), outline=trim_g)
+                    d.rectangle([bx, 20, bx + 62, 116], fill=(38, 24, 19, 255), outline=trim_g)
+                    for row_y in range(28, 106, 17):
+                        d.rectangle([bx + 4, row_y + 11, bx + 58, row_y + 14], fill=(78, 50, 34, 255))
                         cx = bx + 5
                         while cx < bx + 54:
                             bw = rng.randint(4, 7)
-                            bh = rng.randint(9, 13)
-                            bcol = rng.choice([(138, 42, 48, 255), (44, 76, 118, 255), (166, 136, 72, 255), (62, 92, 74, 255), (96, 56, 88, 255)])
+                            bh = rng.randint(9, 12)
+                            bcol = rng.choice([(138, 42, 48, 255), (44, 76, 118, 255), (174, 142, 74, 255), (62, 92, 74, 255), (104, 58, 92, 255)])
                             if white:
-                                bcol = mix_rgba(bcol, (20, 28, 52, 255), 0.25)
-                            d.rectangle([cx, row_y + 12 - bh, cx + bw - 1, row_y + 11], fill=bcol)
+                                bcol = mix_rgba(bcol, (20, 28, 52, 255), 0.22)
+                            d.rectangle([cx, row_y + 11 - bh, cx + bw - 1, row_y + 11], fill=bcol)
+                            d.point([(cx + 1, row_y + 12 - bh)], fill=trim_g)
                             cx += bw + 1
+                # Échelle de bibliothèque roulante
+                d.line([(138, 24), (132, 120)], fill=trim_g, width=2)
+                d.line([(148, 24), (144, 120)], fill=trim_g, width=2)
+                for ry in range(34, 118, 14):
+                    d.line([(133, ry), (145, ry)], fill=(142, 104, 58, 255), width=2)
 
-                # Centre : 3 hautes fenêtres cintrées donnant sur le ciel de Val-d'Orphée (x: 230..434, y: 14..114)
-                d.rectangle([222, 16, 442, 114], fill=wall_c)
-                for wx in (236, 306, 376):
-                    win_col = (44, 72, 128, 255) if white else (165, 195, 224, 255)
-                    d.chord([wx, 18, wx + 54, 60], 180, 360, fill=win_col, outline=trim_g, width=2)
-                    d.rectangle([wx, 38, wx + 54, 112], fill=win_col, outline=trim_g, width=2)
-                    d.line([(wx + 27, 22), (wx + 27, 112)], fill=trim_g, width=2)
-                    d.line([(wx, 68), (wx + 54, 68)], fill=trim_g)
+                # Centre : 3 hautes verrières gothiques en ogive avec plombs + rosaces + piliers cannelés
+                for wx in (238, 306, 374):
+                    glass_c = (40, 68, 124, 255) if white else (142, 178, 214, 255)
+                    rose_c = (94, 162, 224, 255) if white else (238, 206, 134, 255)
+                    draw_gothic_stained_window(d, wx, 14, 48, 98, glass_c, rose_c, trim_g, white)
+                for col_x in (225, 294, 362, 434):
+                    draw_fluted_column(d, col_x, 16, 125, 14, stone_p, trim_g)
 
-                # Droite : Alcôve vitrée du Tramway Fantôme (x: 458..630, y: 18..116)
-                d.rectangle([456, 18, 632, 116], fill=(16, 22, 36, 255), outline=trim_g)
-                d.line([(462, 82), (628, 82)], fill=(120, 136, 160, 255), width=2)
-                d.line([(462, 96), (628, 96)], fill=(120, 136, 160, 255), width=2)
-                for tx in range(472, 626, 16):
+                # Droite : Alcôve voûtée du Tramway Fantôme (x: 454..630)
+                d.rectangle([454, 14, 632, 118], fill=(14, 20, 34, 255), outline=trim_g, width=2)
+                d.chord([462, 18, 624, 72], 180, 360, fill=(20, 30, 52, 255), outline=(110, 140, 186, 255))
+                d.rectangle([504, 22, 582, 36], fill=(28, 38, 56, 255), outline=trim_g)
+                d.line([(460, 82), (628, 82)], fill=(138, 152, 176, 255), width=2)
+                d.line([(460, 96), (628, 96)], fill=(138, 152, 176, 255), width=2)
+                for tx in range(470, 626, 14):
                     d.line([(tx, 78), (tx, 100)], fill=(78, 56, 40, 255), width=2)
 
-                # Grand tapis central bordeaux & filigrane or (zone praticable y: 162..326)
-                rug = (72, 24, 42, 255) if white else (106, 34, 52, 255)
-                rug_in = (52, 20, 36, 255) if white else (82, 26, 44, 255)
-                d.rounded_rectangle([146, 164, 494, 326], radius=8, fill=rug, outline=trim_g, width=2)
-                d.rounded_rectangle([160, 176, 480, 314], radius=5, fill=rug_in, outline=(218, 186, 116, 255), width=1)
-                d.ellipse([268, 196, 372, 294], outline=trim_g, width=2)
-                d.polygon([(320, 206), (356, 245), (320, 284), (284, 245)], outline=(140, 184, 232, 255))
+                # Grand tapis de cérémonie bordeaux & or richement brodé (zone praticable)
+                rug = (76, 22, 42, 255) if white else (112, 34, 54, 255)
+                rug_in = (52, 18, 34, 255) if white else (84, 24, 42, 255)
+                draw_ornate_carpet(d, 142, 166, 498, 324, rug, rug_in, trim_g, rng)
 
-                # Plantes & lanternes murales
-                for px in (22, 608):
-                    d.ellipse([px - 10, 122, px + 10, 138], fill=(102, 74, 44, 255), outline=(22, 18, 18, 255))
-                    d.ellipse([px - 16, 98, px + 16, 126], fill=(38, 84, 56, 255))
-                    d.ellipse([px - 11, 94, px + 11, 118], fill=(58, 116, 74, 255))
-                for lx in (226, 446):
-                    draw_lantern_post(d, lx, 124, 44, (255, 208, 118, 255))
+                # Fougères luxuriantes en pot & réverbères dorés intérieurs
+                for px, py in [(34, 144), (608, 144), (34, 320), (608, 320)]:
+                    draw_potted_fern(d, px, py, white)
+                for lx in (224, 444):
+                    draw_lantern_post(d, lx, 126, 46, (255, 212, 122, 255))
 
                 arr = im_to_arr(im)
                 fnoise = fbm_noise(h, w, 101 + (1 if white else 0), (10, 24, 56))
                 apply_region_noise(arr, 124, h, 0, w, fnoise, 0.055)
-                add_ao_band(arr, 124, 146, 0, w, 0.42)
-                add_ao_band(arr, 326, 338, 146, 494, 0.36)
-                # Projets de vitrail colorés sur le parquet comme dans La Grande Verrière
-                for idx_w, wx in enumerate((263, 333, 403)):
-                    beam_c = (0.42 + 0.1 * (idx_w == 1), 0.66, 1.0) if white else (1.0, 0.86, 0.58)
-                    add_beam(arr, wx, 42, wx - 16, 285, 34, 92, beam_c, 0.20 if white else 0.26)
-                    add_glow(arr, wx - 10, 148, 26, 14, (0.48, 0.68, 1.0) if idx_w != 1 else (0.95, 0.76, 0.44), 0.24)
-                for lx in (226, 446, 110, 560):
-                    add_glow(arr, lx, 84, 48, 38, (1.0, 0.72, 0.34), 0.40)
+                add_ao_band(arr, 124, 148, 0, w, 0.44)
+                add_ao_band(arr, 322, 338, 142, 498, 0.36)
+                for idx_w, wx in enumerate((262, 330, 398)):
+                    beam_c = (0.44 + 0.14 * (idx_w == 1), 0.70, 1.0) if white else (1.0, 0.88, 0.60)
+                    add_beam(arr, wx, 34, wx - 18, 290, 34, 96, beam_c, 0.24 if white else 0.30)
+                    add_glow(arr, wx - 10, 148, 28, 15, (0.48, 0.72, 1.0) if idx_w != 1 else (0.98, 0.80, 0.46), 0.28)
+                for lx in (224, 444, 112, 544):
+                    add_glow(arr, lx, 84, 52, 40, (1.0, 0.74, 0.36), 0.42)
                 if white:
-                    add_crystal_rain(arr, 101, 52)
-                add_vignette(arr, 0.28)
+                    add_crystal_rain(arr, 101, 56)
+                add_vignette(arr, 0.26)
 
             elif mid == "pont_brise":
-                # Ciel crépusculaire / nocturne + silhouette dôme lointain
-                fill_dither_grad(arr, 0, 82, 0, w, (0.04, 0.06, 0.14) if white else (0.18, 0.25, 0.42), (0.11, 0.18, 0.34) if white else (0.44, 0.48, 0.62), 0.04)
-                add_water_surface(arr, 260, h, 0, w, (0.03, 0.07, 0.15), (0.06, 0.13, 0.24), [110, 230, 410, 530], (1.0, 0.76, 0.38) if not white else (0.55, 0.82, 1.0), 302, white)
+                # Ciel nocturne / crépusculaire stratifié par FBM + estuaire reflétant les réverbères
+                fill_dither_grad(arr, 0, 86, 0, w, (0.03, 0.06, 0.14) if white else (0.16, 0.24, 0.42), (0.10, 0.18, 0.35) if white else (0.46, 0.52, 0.66), 0.04)
+                sky_n = fbm_noise(h, w, 301, (16, 40, 84))
+                apply_region_noise(arr, 0, 86, 0, w, sky_n, 0.08)
+                add_water_surface(arr, 256, h, 0, w, (0.02, 0.06, 0.14), (0.05, 0.12, 0.23), [90, 210, 430, 550], (0.58, 0.86, 1.0) if white else (1.0, 0.76, 0.40), 302, white)
                 im = arr_to_im(arr)
                 d = ImageDraw.Draw(im)
 
-                # Silhouette lointaine du Dôme de la Grande Verrière sur la ligne d'horizon
-                sil = (18, 24, 44, 255) if white else (44, 52, 78, 255)
-                d.chord([250, 14, 390, 96], 180, 360, fill=sil, outline=(120, 142, 186, 255))
-                for tx in (80, 150, 470, 550):
-                    d.rectangle([tx, 34, tx + 24, 78], fill=sil)
-                    d.polygon([(tx - 3, 34), (tx + 12, 16), (tx + 27, 34)], fill=sil)
+                # Panorama lointain de Val-d'Orphée (flèches, mansardes éclairées, dôme nervuré)
+                far_s = (14, 20, 36, 255) if white else (38, 46, 68, 255)
+                gold = (204, 172, 106, 255)
+                for bx, by, bw in [(24, 34, 46), (82, 22, 54), (154, 40, 48), (454, 26, 60), (534, 36, 52), (596, 18, 40)]:
+                    d.rectangle([bx, by, bx + bw, 80], fill=far_s)
+                    d.polygon([(bx - 2, by), (bx + bw // 2, by - 16), (bx + bw + 2, by)], fill=far_s)
+                    for wy in range(by + 10, 68, 12):
+                        for wx in range(bx + 8, bx + bw - 8, 12):
+                            if (wx + wy) % 3 == 0:
+                                d.rectangle([wx, wy, wx + 4, wy + 6], fill=(232, 186, 98, 255))
+                # Dôme de la Grande Verrière à l'horizon
+                d.chord([248, 10, 392, 92], 180, 360, fill=(22, 36, 68, 255), outline=(140, 172, 218, 255), width=2)
+                for rx in (276, 300, 320, 340, 364):
+                    d.arc([min(320, rx) - 10, 12, max(320, rx) + 10, 90], 180, 360, fill=(110, 142, 186, 255))
 
-                # Tablier du Pont de pierre humide (y: 80..260)
-                stone = hex_rgba("#273348") if white else hex_rgba("#465570")
+                # Tablier de pierre humide (y: 80..256)
+                stone = hex_rgba("#243146") if white else hex_rgba("#465572")
                 draw_stone_tiles(d, 0, 82, w, 256, stone, rng, step_y=15, step_x=30)
 
-                # Faille de verre cristallin au milieu du pont (x: 256..384)
-                glass_base = (38, 68, 108, 255) if white else (88, 134, 178, 255)
-                d.polygon([(268, 82), (376, 82), (358, 256), (252, 256)], fill=glass_base, outline=(198, 224, 255, 255))
-                for gx in range(264, 368, 22):
-                    d.line([(gx, 84), (gx - 12, 254)], fill=(158, 206, 248, 255))
-                d.line([(295, 110), (336, 175), (308, 232)], fill=(255, 244, 210, 255), width=2)
+                # Faille suspendue de verre trempé au centre (x: 248..392) : câbles porteurs, verre brisé, abysse étoilé
+                glass_base = (30, 60, 100, 255) if white else (78, 124, 172, 255)
+                d.polygon([(264, 82), (378, 82), (358, 256), (246, 256)], fill=glass_base, outline=(204, 232, 255, 255))
+                for gx in range(260, 370, 18):
+                    d.line([(gx, 84), (gx - 14, 254)], fill=(142, 204, 248, 255))
+                for gy in range(96, 250, 22):
+                    d.line([(252, gy), (370, gy)], fill=(110, 176, 232, 255))
+                # Fissures lumineuses d'éclat mnésique
+                d.line([(292, 104), (334, 168), (304, 228)], fill=(255, 248, 215, 255), width=2)
+                d.line([(334, 168), (356, 152)], fill=(182, 242, 255, 255), width=2)
+                # Câbles métalliques de suspension haut/bas
+                d.line([(160, 74), (264, 82), (320, 92), (378, 82), (480, 74)], fill=(186, 200, 224, 255), width=2)
+                d.line([(160, 250), (246, 252), (304, 244), (358, 252), (480, 250)], fill=(186, 200, 224, 255), width=2)
 
-                # Parapets ouvragés haut et bas
-                gold = (192, 162, 98, 255)
-                for py in (70, 248):
-                    d.rectangle([0, py, w, py + 12], fill=(24, 30, 44, 255), outline=gold)
-                    for px in range(12, w, 24):
-                        d.rectangle([px, py + 2, px + 8, py + 10], fill=(42, 54, 78, 255))
+                # Balustrades pierre & fer forgé haut et bas
+                draw_wrought_balustrade(d, 0, w, 72, (30, 38, 56, 255), gold)
+                draw_wrought_balustrade(d, 0, w, 246, (30, 38, 56, 255), gold)
 
-                for lx in (110, 230, 410, 530):
-                    draw_lantern_post(d, lx, 82, 42, (255, 212, 126, 255))
+                for lx in (90, 210, 430, 550):
+                    draw_lantern_post(d, lx, 82, 44, (255, 214, 126, 255))
 
                 arr = im_to_arr(im)
                 fnoise = fbm_noise(h, w, 303, (12, 30, 64))
-                apply_region_noise(arr, 82, 248, 0, w, fnoise, 0.065)
-                add_ao_band(arr, 82, 98, 0, w, 0.38)
-                add_ao_band(arr, 236, 248, 0, w, 0.35, reverse=True)
-                for lx in (110, 230, 410, 530):
-                    add_glow(arr, lx, 44, 54, 44, (1.0, 0.74, 0.36), 0.45)
-                add_glow(arr, 316, 170, 76, 70, (0.48, 0.85, 1.0), 0.34 if white else 0.18)
-                add_crystal_rain(arr, 303, 95 if white else 28)
+                apply_region_noise(arr, 82, 246, 0, w, fnoise, 0.065)
+                add_puddle_reflections(arr, 90, 240, 24, 240, 304, (0.58, 0.84, 1.0), 5)
+                add_puddle_reflections(arr, 90, 240, 390, 616, 305, (0.58, 0.84, 1.0), 5)
+                add_ao_band(arr, 84, 102, 0, w, 0.40)
+                add_ao_band(arr, 234, 246, 0, w, 0.36, reverse=True)
+                for lx in (90, 210, 430, 550):
+                    add_glow(arr, lx, 44, 58, 46, (1.0, 0.74, 0.36), 0.46)
+                add_glow(arr, 314, 168, 84, 72, (0.48, 0.88, 1.0), 0.38 if white else 0.22)
+                add_crystal_rain(arr, 303, 98 if white else 30)
                 add_vignette(arr, 0.28)
 
             elif mid == "quartier_ivoire":
-                # Mur supérieur du Pavillon Valserose avec miroirs fêlés
-                fill_dither_grad(arr, 0, 112, 0, w, (0.09, 0.06, 0.12) if white else (0.20, 0.14, 0.22), (0.14, 0.10, 0.18) if white else (0.28, 0.20, 0.30), 0.03)
-                fill_dither_grad(arr, 112, h, 0, w, (0.14, 0.12, 0.19) if white else (0.26, 0.24, 0.31), (0.09, 0.08, 0.13) if white else (0.19, 0.17, 0.23), 0.03)
+                # Salon néo-haussmannien du Pavillon Valserose : lambris dorés, 5 miroirs kintsugi & damier marbre
+                fill_dither_grad(arr, 0, 114, 0, w, (0.08, 0.05, 0.12) if white else (0.20, 0.14, 0.22), (0.14, 0.09, 0.18) if white else (0.28, 0.20, 0.30), 0.03)
+                fill_dither_grad(arr, 114, h, 0, w, (0.14, 0.12, 0.19) if white else (0.26, 0.24, 0.31), (0.09, 0.08, 0.13) if white else (0.19, 0.17, 0.23), 0.03)
                 im = arr_to_im(arr)
                 d = ImageDraw.Draw(im)
 
-                # Damier marbre ivoire / ardoise en perspective douce
+                # Damier marbre ivoire/onyx avec reflets et joints dorés
                 tile_w, tile_h = 32, 20
-                ivory = (164, 156, 176, 255) if white else (218, 208, 198, 255)
-                slate = (38, 36, 54, 255) if white else (62, 56, 72, 255)
-                gold = (212, 178, 108, 255)
+                ivory = (168, 160, 182, 255) if white else (222, 212, 202, 255)
+                slate = (34, 32, 48, 255) if white else (58, 52, 68, 255)
+                gold = (218, 182, 110, 255)
                 for r_i, y in enumerate(range(114, h, tile_h)):
                     for c_i, x in enumerate(range(0, w, tile_w)):
                         col = ivory if (r_i + c_i) % 2 == 0 else slate
                         col = hue_shift_tone(col, 0.94 + rng.random() * 0.10)
                         d.rectangle([x, y, x + tile_w - 1, y + tile_h - 1], fill=col, outline=(26, 24, 34, 255))
+                        d.line([(x + 2, y + 2), (x + tile_w - 4, y + 2)], fill=hue_shift_tone(col, 1.15, 0.2))
 
-                # Long tapis cramoisi brodé d'or au centre
-                carm = (84, 20, 52, 255) if white else (118, 26, 62, 255)
-                d.rectangle([238, 106, 402, h - 1], fill=carm, outline=gold, width=2)
-                d.rectangle([248, 112, 392, h - 1], outline=(238, 210, 148, 255))
+                # Tapis cramoisi brodé d'or au centre + socles d'enchères & plantes
+                carm = (86, 18, 48, 255) if white else (124, 24, 60, 255)
+                draw_ornate_carpet(d, 232, 118, 408, h - 10, carm, (60, 14, 36, 255), gold, rng)
 
-                # Colonnes et 5 Grands Miroirs dorés fêlés le long du mur supérieur
-                d.rectangle([0, 106, w, 114], fill=(44, 28, 38, 255), outline=gold)
-                for mx in (54, 174, 294, 414, 534):
-                    mcol = (98, 86, 138, 255) if white else (164, 156, 196, 255)
-                    d.chord([mx, 14, mx + 52, 52], 180, 360, fill=mcol, outline=gold, width=2)
-                    d.rectangle([mx, 32, mx + 52, 104], fill=mcol, outline=gold, width=2)
-                    # Fêlures dorées kintsugi dans les miroirs
-                    d.line([(mx + 10, 38), (mx + 28, 66), (mx + 18, 94)], fill=(242, 224, 178, 255), width=1)
-                    d.line([(mx + 28, 66), (mx + 44, 78)], fill=(242, 224, 178, 255), width=1)
+                # Lambris de boiserie et 5 Grands Miroirs rococo fêlés + pilastres cannelés
+                d.rectangle([0, 106, w, 116], fill=(44, 26, 36, 255), outline=gold, width=2)
+                for mx in (56, 176, 296, 416, 536):
+                    mcol = (88, 76, 132, 255) if white else (158, 148, 192, 255)
+                    d.chord([mx - 3, 10, mx + 55, 52], 180, 360, fill=(68, 48, 44, 255), outline=gold, width=2)
+                    d.chord([mx, 14, mx + 52, 50], 180, 360, fill=mcol, outline=gold, width=2)
+                    d.rectangle([mx, 32, mx + 52, 106], fill=mcol, outline=gold, width=2)
+                    d.rectangle([mx + 4, 36, mx + 48, 102], outline=hue_shift_tone(mcol, 1.32, 0.3))
+                    # Fêlures kintsugi dorées
+                    d.line([(mx + 10, 38), (mx + 29, 66), (mx + 18, 96)], fill=(252, 234, 184, 255), width=2)
+                    d.line([(mx + 29, 66), (mx + 45, 79)], fill=(252, 234, 184, 255), width=1)
+                for cx_p in (24, 140, 260, 380, 500, 616):
+                    draw_fluted_column(d, cx_p, 12, 114, 14, (64, 52, 74, 255) if white else (118, 102, 124, 255), gold)
+
+                # Candélabres dorés aux flancs du tapis
+                for cbx in (212, 428):
+                    d.rectangle([cbx - 2, 120, cbx + 2, 152], fill=gold)
+                    d.ellipse([cbx - 7, 115, cbx + 7, 123], fill=(255, 240, 178, 255), outline=gold)
 
                 arr = im_to_arr(im)
                 fnoise = fbm_noise(h, w, 404, (14, 32, 64))
-                apply_region_noise(arr, 114, h, 0, w, fnoise, 0.055)
-                add_ao_band(arr, 114, 134, 0, w, 0.36)
-                for mx in (80, 200, 320, 440, 560):
-                    add_beam(arr, mx, 40, mx, 250, 28, 62, (0.85, 0.72, 1.0) if white else (1.0, 0.88, 0.70), 0.16)
-                    add_glow(arr, mx, 62, 42, 36, (0.88, 0.72, 0.98), 0.25)
+                apply_region_noise(arr, 116, h, 0, w, fnoise, 0.055)
+                add_ao_band(arr, 116, 138, 0, w, 0.40)
+                for mx in (82, 202, 322, 442, 562):
+                    add_beam(arr, mx, 42, mx, 256, 26, 62, (0.86, 0.72, 1.0) if white else (1.0, 0.88, 0.70), 0.19)
+                    add_glow(arr, mx, 62, 42, 36, (0.90, 0.74, 1.0), 0.28)
+                for cbx in (212, 428):
+                    add_glow(arr, cbx, 118, 36, 28, (1.0, 0.82, 0.45), 0.42)
                 if white:
-                    add_crystal_rain(arr, 404, 55)
+                    add_crystal_rain(arr, 404, 56)
                 add_vignette(arr, 0.25)
 
             elif mid == "quais_brume":
-                # Brume portuaire + entrepôt 9-B + eau sombre en bas
-                fill_dither_grad(arr, 0, 88, 0, w, (0.04, 0.08, 0.13) if white else (0.16, 0.24, 0.31), (0.09, 0.16, 0.24) if white else (0.34, 0.42, 0.49), 0.05)
-                add_water_surface(arr, 248, h, 0, w, (0.03, 0.06, 0.11), (0.05, 0.12, 0.20), [96, 260, 430, 560], (1.0, 0.72, 0.30), 505, white)
+                # Port de Val-d'Orphée noyé dans la brume : grues, navire fantôme, Entrepôt 9-B & docks
+                fill_dither_grad(arr, 0, 90, 0, w, (0.04, 0.08, 0.14) if white else (0.16, 0.24, 0.32), (0.09, 0.17, 0.25) if white else (0.36, 0.44, 0.52), 0.05)
+                fog_n = fbm_noise(h, w, 501, (18, 42, 88))
+                apply_region_noise(arr, 0, 90, 0, w, fog_n, 0.09)
+                add_water_surface(arr, 246, h, 0, w, (0.02, 0.06, 0.11), (0.05, 0.12, 0.20), [96, 250, 410, 560], (1.0, 0.74, 0.32), 505, white)
                 im = arr_to_im(arr)
                 d = ImageDraw.Draw(im)
 
-                # Planches de bois vieillies du quai (y: 84..250)
-                plank_base = (48, 38, 32, 255) if white else (76, 58, 46, 255)
+                # Silhouettes portuaire lointaine : grues à treillis & mâts d'un cargo fantôme
+                ship_c = (18, 28, 42, 255) if white else (44, 58, 76, 255)
+                # Coque de cargo + cheminée dans la brume (haut centre)
+                d.polygon([(205, 68), (370, 68), (354, 86), (220, 86)], fill=ship_c)
+                d.rectangle([258, 46, 318, 68], fill=ship_c)
+                d.rectangle([280, 26, 294, 48], fill=(28, 36, 52, 255))
+                d.line([(236, 22), (236, 68)], fill=(64, 84, 110, 255), width=2)
+                d.line([(338, 22), (338, 68)], fill=(64, 84, 110, 255), width=2)
+                d.line([(236, 26), (338, 38)], fill=(64, 84, 110, 255), width=1)
+                # Grue portuaire gauche
+                d.line([(162, 86), (178, 12)], fill=ship_c, width=3)
+                d.line([(178, 12), (232, 32)], fill=ship_c, width=2)
+
+                # Planches de chêne vieillies & boulonnées (y: 84..248)
+                plank_base = (48, 38, 32, 255) if white else (78, 60, 48, 255)
                 for py in range(84, 248, 10):
-                    col = hue_shift_tone(plank_base, 0.88 + rng.random() * 0.24)
+                    col = hue_shift_tone(plank_base, 0.88 + rng.random() * 0.22)
                     d.rectangle([0, py, w, py + 9], fill=col, outline=(22, 18, 16, 255))
                     for nx in range(24 + (py % 3) * 18, w, 64):
                         d.point([(nx, py + 3), (nx, py + 6)], fill=(18, 16, 18, 255))
                         d.line([(nx + 4, py), (nx + 4, py + 9)], fill=(22, 18, 16, 255))
 
-                # Entrepôt 9-B (haut droite) & Caisses portuaires (haut gauche)
-                d.rectangle([450, 14, 626, 98], fill=(24, 34, 46, 255), outline=(92, 178, 212, 255))
-                d.rectangle([498, 42, 578, 98], fill=(12, 22, 34, 255), outline=(120, 224, 245, 255), width=2)
-                for cx_x in (26, 78, 134):
-                    d.rectangle([cx_x, 48, cx_x + 42, 92], fill=(68, 46, 30, 255), outline=(24, 18, 14, 255))
-                    d.line([(cx_x, 48), (cx_x + 42, 92)], fill=(48, 32, 20, 255))
-                    d.line([(cx_x + 42, 48), (cx_x, 92)], fill=(48, 32, 20, 255))
+                # Entrepôt 9-B détaillé (tôle ondulée, charpente & verrière cyan industrielle)
+                d.rectangle([442, 10, 628, 96], fill=(24, 34, 48, 255), outline=(92, 178, 212, 255), width=2)
+                for rx in range(446, 626, 12):
+                    d.line([(rx, 12), (rx, 94)], fill=(32, 46, 64, 255))
+                d.rectangle([490, 36, 584, 96], fill=(12, 24, 38, 255), outline=(126, 226, 248, 255), width=2)
+                for wx in range(498, 580, 18):
+                    d.line([(wx, 38), (wx, 94)], fill=(78, 152, 184, 255))
+                # Caisses cerclées de fer + tonneaux & bittes d'amarrage
+                for cx_x in (20, 74, 128):
+                    d.rectangle([cx_x, 44, cx_x + 42, 90], fill=(72, 48, 30, 255), outline=(22, 18, 14, 255), width=2)
+                    d.line([(cx_x + 2, cy) for cy in (46, 88)], fill=(46, 32, 20, 255))
+                    d.line([(cx_x, 44), (cx_x + 42, 90)], fill=(48, 32, 20, 255), width=2)
+                    d.line([(cx_x + 42, 44), (cx_x, 90)], fill=(48, 32, 20, 255), width=2)
+                    d.rectangle([cx_x + 3, 47, cx_x + 39, 87], outline=(108, 86, 62, 255))
 
-                # Pilotis en bois dans l'eau
+                # Bittes d'amarrage & pilotis moussus dans l'eau
                 for px in (48, 178, 320, 462, 594):
-                    d.rectangle([px - 6, 240, px + 6, 286], fill=(34, 24, 18, 255), outline=(14, 12, 12, 255))
-                for lx in (96, 260, 430):
-                    draw_lantern_post(d, lx, 88, 44, (255, 192, 96, 255))
+                    d.rectangle([px - 5, 232, px + 5, 246], fill=(44, 48, 56, 255), outline=(14, 16, 20, 255))
+                    d.rectangle([px - 6, 240, px + 6, 288], fill=(34, 24, 18, 255), outline=(14, 12, 12, 255))
+                for lx in (96, 250, 410):
+                    draw_lantern_post(d, lx, 88, 44, (255, 196, 98, 255))
 
                 arr = im_to_arr(im)
                 fnoise = fbm_noise(h, w, 606, (10, 26, 56))
                 apply_region_noise(arr, 84, 248, 0, w, fnoise, 0.07)
-                add_ao_band(arr, 84, 102, 0, w, 0.40)
-                for lx in (96, 260, 430):
-                    add_glow(arr, lx, 48, 56, 44, (1.0, 0.66, 0.25), 0.45)
-                add_glow(arr, 538, 74, 78, 56, (0.35, 0.88, 1.0), 0.42)
-                add_crystal_rain(arr, 606, 90 if white else 30)
+                add_puddle_reflections(arr, 110, 230, 30, 610, 608, (0.48, 0.78, 0.94), 7)
+                add_ao_band(arr, 84, 102, 0, w, 0.42)
+                for lx in (96, 250, 410):
+                    add_glow(arr, lx, 48, 56, 44, (1.0, 0.68, 0.28), 0.46)
+                add_glow(arr, 538, 68, 84, 58, (0.38, 0.90, 1.0), 0.45)
+                add_crystal_rain(arr, 606, 95 if white else 30)
                 add_vignette(arr, 0.30)
 
             elif mid == "basse_horloge":
-                # Arches de cuivre en haut + sol de verre obsidian laissant voir des rouages dorés
+                # Observatoire octogonal du Méridien Zéro : arches laiton + rouages 3D chanfreinés sous verre fumé
                 fill_dither_grad(arr, 0, 96, 0, w, (0.04, 0.08, 0.14) if white else (0.12, 0.16, 0.24), (0.08, 0.14, 0.22), 0.03)
                 fill_dither_grad(arr, 96, h, 0, w, (0.05, 0.10, 0.18), (0.03, 0.06, 0.12), 0.03)
                 im = arr_to_im(arr)
                 d = ImageDraw.Draw(im)
 
-                # Immenses rouages de laiton enfouis sous le verre
-                brass = (132, 98, 48, 255)
-                brass_hi = (196, 158, 86, 255)
-                for gx, gy, gr in [(140, 210, 68), (500, 210, 74), (320, 215, 112)]:
-                    d.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], outline=brass, width=6)
-                    for a in range(0, 360, 20):
-                        rad = math.radians(a)
-                        d.line([(gx + math.cos(rad) * (gr - 6), gy + math.sin(rad) * (gr - 6)),
-                                (gx + math.cos(rad) * (gr + 8), gy + math.sin(rad) * (gr + 8))], fill=brass_hi, width=3)
-                        if gx == 320 and a % 40 == 0:
-                            d.line([(gx, gy), (gx + math.cos(rad) * (gr - 10), gy + math.sin(rad) * (gr - 10))], fill=brass, width=2)
+                # Conduits de laiton & grille méridienne cyan sous le plancher de verre
+                brass_dark = (72, 52, 26, 255)
+                brass_mid = (148, 114, 54, 255)
+                brass_hi = (218, 178, 96, 255)
+                cyan = (92, 228, 234, 255)
+                d.line([(0, 148), (w, 148)], fill=brass_dark, width=6)
+                d.line([(0, 282), (w, 282)], fill=brass_dark, width=6)
+                for gx in range(40, w, 80):
+                    d.line([(gx, 92), (gx, h)], fill=(18, 42, 64, 255), width=1)
 
-                # Grand astrolabe central 03h59 avec méridiens cyan
-                cyan = (92, 225, 230, 255)
+                # 3 grands rouages 3D chanfreinés engrenés
+                draw_detailed_gear(d, 138, 215, 72, 22, 18, brass_dark, brass_mid, brass_hi, 6)
+                draw_detailed_gear(d, 502, 215, 76, 24, 18, brass_dark, brass_mid, brass_hi, 6)
+                draw_detailed_gear(d, 320, 215, 114, 36, 24, brass_dark, brass_mid, brass_hi, 8)
+
+                # Grand cadran central de l'Observatoire (03h59) + chiffres romains stylisés
                 d.ellipse([236, 131, 404, 299], fill=(12, 22, 38, 255), outline=brass_hi, width=3)
-                d.ellipse([254, 149, 386, 281], outline=cyan, width=2)
-                d.ellipse([284, 179, 356, 251], outline=brass_hi, width=1)
-                # Aiguilles figées sur 03h59
+                d.ellipse([252, 147, 388, 283], outline=cyan, width=2)
+                for hr in range(12):
+                    ra = math.radians(hr * 30.0 - 90.0)
+                    d.line([(320 + math.cos(ra) * 70, 215 + math.sin(ra) * 70),
+                            (320 + math.cos(ra) * 80, 215 + math.sin(ra) * 80)], fill=brass_hi, width=3 if hr % 3 == 0 else 2)
                 d.line([(320, 215), (368, 226)], fill=brass_hi, width=4)
-                d.line([(320, 215), (312, 142)], fill=(240, 250, 255, 255), width=2)
-                d.line([(32, 215), (236, 215)], fill=cyan, width=1)
-                d.line([(404, 215), (608, 215)], fill=cyan, width=1)
+                d.line([(320, 215), (313, 142)], fill=(242, 252, 255, 255), width=2)
+                d.line([(20, 215), (236, 215)], fill=cyan, width=2)
+                d.line([(404, 215), (620, 215)], fill=cyan, width=2)
 
-                # Parapet de cuivre supérieur et réverbères
-                d.rectangle([0, 0, w, 86], fill=(22, 26, 38, 255))
-                d.rectangle([0, 84, w, 92], fill=brass_hi)
-                for ax in range(40, w, 110):
-                    d.chord([ax, 12, ax + 64, 68], 180, 360, fill=(18, 42, 62, 255), outline=brass_hi, width=2)
-                    d.rectangle([ax, 40, ax + 64, 84], fill=(18, 42, 62, 255), outline=brass_hi, width=2)
+                # Galerie supérieure cintrée + colonnes de laiton
+                d.rectangle([0, 0, w, 92], fill=(20, 24, 38, 255))
+                d.rectangle([0, 84, w, 94], fill=brass_mid, outline=brass_hi)
+                for ax in range(28, w - 40, 108):
+                    draw_gothic_stained_window(d, ax, 10, 60, 74, (22, 54, 78, 255), cyan, brass_hi, white)
 
                 arr = im_to_arr(im)
                 fnoise = fbm_noise(h, w, 707, (12, 30, 64))
-                apply_region_noise(arr, 92, h, 0, w, fnoise, 0.055)
-                add_ao_band(arr, 92, 114, 0, w, 0.42)
-                add_glow(arr, 320, 215, 115, 95, (0.36, 0.88, 0.92), 0.35)
-                add_glow(arr, 320, 215, 48, 44, (1.0, 0.85, 0.45), 0.38)
-                for ax in range(72, w, 110):
-                    add_glow(arr, ax, 52, 42, 34, (0.38, 0.86, 0.94), 0.28)
+                apply_region_noise(arr, 94, h, 0, w, fnoise, 0.055)
+                add_ao_band(arr, 94, 118, 0, w, 0.44)
+                add_glow(arr, 320, 215, 122, 98, (0.36, 0.88, 0.94), 0.36)
+                add_glow(arr, 320, 215, 52, 46, (1.0, 0.85, 0.45), 0.40)
+                for ax in range(58, w - 20, 108):
+                    add_glow(arr, ax, 48, 44, 34, (0.40, 0.88, 0.96), 0.30)
                 if white:
-                    add_crystal_rain(arr, 707, 50, tint=(0.55, 0.95, 1.0))
+                    add_crystal_rain(arr, 707, 52, tint=(0.55, 0.95, 1.0))
                 add_vignette(arr, 0.28)
 
             elif mid == "quai_13":
-                # Gare inondée de 1924 — bassin miroir étoilé en bas + double voie ferrée + quai lumineux
+                # Gare souterraine inondée de 1924 : verrière métallique en arceaux, double voie ferrée & miroir étoilé
                 fill_dither_grad(arr, 0, 86, 0, w, (0.03, 0.04, 0.11), (0.08, 0.12, 0.24), 0.04)
                 add_water_surface(arr, 246, h, 0, w, (0.02, 0.04, 0.10), (0.05, 0.09, 0.20), [120, 320, 520], (0.98, 0.84, 0.56), 909, True)
                 im = arr_to_im(arr)
                 d = ImageDraw.Draw(im)
 
-                # Quai de pierre 1924 (y: 84..246)
-                stone = (36, 44, 64, 255) if white else (54, 62, 82, 255)
+                # Quai de pierre 1924 fissuré (y: 84..246)
+                stone = (34, 42, 62, 255) if white else (52, 60, 80, 255)
                 draw_stone_tiles(d, 0, 84, w, 246, stone, rng, step_y=16, step_x=32)
 
-                # Verrière de quai & poteaux en fonte en haut (y: 0..84)
-                gold = (206, 174, 112, 255)
-                d.rectangle([0, 78, w, 86], fill=(22, 24, 34, 255), outline=gold)
-                for ax in range(28, w, 120):
-                    d.chord([ax, 10, ax + 88, 66], 180, 360, outline=(120, 148, 198, 255), width=2)
+                # Verrière ferroviaire cintrée & piliers de fonte (y: 0..84)
+                gold = (212, 178, 114, 255)
+                d.rectangle([0, 76, w, 86], fill=(20, 22, 34, 255), outline=gold)
+                for ax in range(20, w - 20, 120):
+                    d.chord([ax, 8, ax + 96, 68], 180, 360, fill=(14, 22, 42, 255), outline=(124, 152, 204, 255), width=2)
+                    d.line([(ax + 48, 8), (ax + 48, 42)], fill=gold)
                     d.line([(ax, 38), (ax, 82)], fill=(40, 48, 66, 255), width=4)
 
-                # Double voie ferrée 1924 traversant horizontalement le quai
+                # Double voie ferrée 1924 sur traverses en chêne et éclisses boulonnées
                 for rx in range(8, w, 20):
                     d.rectangle([rx, 144, rx + 7, 190], fill=(64, 44, 34, 255), outline=(22, 18, 16, 255))
                 for ry in (150, 180):
                     d.rectangle([0, ry, w, ry + 4], fill=(142, 156, 178, 255), outline=(28, 34, 46, 255))
                     d.line([(0, ry + 1), (w, ry + 1)], fill=(226, 236, 250, 255))
 
+                # Pendule suspendue de gare 1924 figée à 03h59 + banc en fonte
+                d.ellipse([306, 14, 334, 42], fill=(238, 234, 218, 255), outline=gold, width=2)
+                d.line([(320, 28), (329, 30)], fill=(20, 24, 36, 255), width=2)
+                d.line([(320, 28), (319, 18)], fill=(20, 24, 36, 255), width=2)
+                d.rectangle([420, 86, 476, 102], fill=(56, 42, 34, 255), outline=gold)
+
                 for lx in (120, 320, 520):
                     draw_lantern_post(d, lx, 84, 44, (255, 220, 148, 255))
 
-                # Pétales dorés dérivants sur les rails et l'eau
-                for _ in range(42):
+                # Croissant de lune inversé cristallin dans le bassin inférieur
+                d.ellipse([416, 286, 446, 316], fill=(224, 238, 255, 230))
+                d.ellipse([424, 282, 452, 310], fill=(10, 18, 38, 255))
+
+                # Pétales dorés kintsugi dérivant sur les rails et l'eau
+                for _ in range(48):
                     px = rng.randint(20, w - 20)
                     py = rng.randint(96, h - 18)
                     d.rectangle([px, py, px + 2, py + 1], fill=(242, 208, 126, 255))
@@ -606,13 +843,13 @@ def generate_studio_maps(force: bool = False):
                 arr = im_to_arr(im)
                 fnoise = fbm_noise(h, w, 1313, (10, 26, 58))
                 apply_region_noise(arr, 84, 246, 0, w, fnoise, 0.07)
-                add_ao_band(arr, 84, 102, 0, w, 0.44)
+                add_puddle_reflections(arr, 96, 236, 24, 616, 1314, (0.62, 0.82, 1.0), 6)
+                add_ao_band(arr, 84, 104, 0, w, 0.44)
                 add_ao_band(arr, 190, 206, 0, w, 0.36)
-                # Reflet inversé du croissant de lune dans le bassin du bas
-                add_glow(arr, 430, 304, 28, 20, (0.85, 0.92, 1.0), 0.58)
+                add_glow(arr, 430, 302, 34, 24, (0.85, 0.92, 1.0), 0.62)
                 for lx in (120, 320, 520):
                     add_glow(arr, lx, 46, 58, 44, (1.0, 0.80, 0.44), 0.44)
-                add_crystal_rain(arr, 1313, 100 if white else 35, tint=(0.72, 0.88, 1.0))
+                add_crystal_rain(arr, 1313, 105 if white else 35, tint=(0.72, 0.88, 1.0))
                 add_vignette(arr, 0.30)
 
             arr_to_im(arr).save(out, optimize=True)
@@ -1202,54 +1439,98 @@ def generate_studio_enemies_and_bosses(force: bool = False):
 # ---------------------------------------------------------------------------
 
 def generate_studio_props(force: bool = False):
-    # ghost_tram.png (160x88)
+    # ghost_tram.png (160x88) — Tramway 1924 néo-victorien indigo & laiton, pantographe, phare doré & roues à rayons
     out_tram = PX_DIR / "props" / "ghost_tram.png"
     if not out_tram.exists() or force:
         im = Image.new("RGBA", (160, 88), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        gold = (212, 178, 108, 255)
-        body = (28, 42, 72, 235)
-        d.rounded_rectangle([8, 16, 152, 72], radius=8, fill=body, outline=gold, width=2)
-        d.rectangle([14, 10, 146, 18], fill=(42, 58, 92, 240), outline=gold)
-        for wx in range(20, 140, 24):
-            d.rectangle([wx, 24, wx + 16, 48], fill=(122, 198, 242, 210), outline=gold)
-        d.ellipse([24, 68, 40, 82], fill=(24, 26, 36, 255), outline=gold)
-        d.ellipse([120, 68, 136, 82], fill=(24, 26, 36, 255), outline=gold)
-        d.ellipse([6, 48, 14, 58], fill=(255, 224, 142, 245))
+        gold = (224, 188, 114, 255)
+        brass_sh = (138, 106, 54, 255)
+        body_top = (36, 52, 86, 245)
+        body_bot = (20, 30, 56, 245)
+        # Ombre portée sous les rails
+        d.ellipse([10, 74, 150, 85], fill=(6, 10, 20, 140))
+        # Pantographe sur le toit
+        d.line([(66, 10), (76, 2), (86, 10)], fill=gold, width=2)
+        d.line([(68, 2), (84, 2)], fill=(242, 232, 198, 255), width=2)
+        # Toiture clerestory bombée
+        d.rounded_rectangle([16, 10, 144, 19], radius=4, fill=(44, 62, 100, 248), outline=gold, width=2)
+        # Caisse du tramway à deux tons & moulures laiton
+        d.rounded_rectangle([8, 18, 152, 72], radius=6, fill=body_top, outline=gold, width=2)
+        d.rectangle([10, 50, 150, 70], fill=body_bot)
+        d.line([(9, 50), (151, 50)], fill=gold, width=2)
+        # Fenêtres cintrées illuminées + reflets diagonaux
+        for wx in range(18, 136, 22):
+            d.chord([wx, 22, wx + 16, 32], 180, 360, fill=(138, 212, 252, 230), outline=gold)
+            d.rectangle([wx, 27, wx + 16, 46], fill=(138, 212, 252, 220), outline=gold)
+            d.line([(wx + 3, 29), (wx + 11, 43)], fill=(238, 250, 255, 220), width=2)
+        # Plaques dorées "13" aux flancs & bogies à rayons
+        d.rectangle([66, 54, 94, 66], fill=brass_sh, outline=gold)
+        for bx in (32, 126):
+            d.ellipse([bx - 9, 66, bx + 9, 82], fill=(20, 22, 32, 255), outline=gold, width=2)
+            d.line([(bx - 6, 74), (bx + 6, 74)], fill=brass_sh)
+            d.line([(bx, 68), (bx, 80)], fill=brass_sh)
+        # Phare frontal doré + halo lumineux
+        d.ellipse([3, 46, 14, 58], fill=(255, 234, 158, 255), outline=gold, width=2)
         im.save(out_tram, optimize=True)
 
-    # memory_chest.png (44x44)
+    # memory_chest.png (44x44) — Coffret reliquaire acajou & laiton à fermoir cristallin cyan
     out_chest = PX_DIR / "props" / "memory_chest.png"
     if not out_chest.exists() or force:
         im = Image.new("RGBA", (44, 44), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        gold = (224, 190, 114, 255)
-        d.ellipse([8, 32, 36, 40], fill=(8, 10, 18, 120))
-        d.rounded_rectangle([6, 14, 38, 35], radius=4, fill=(38, 52, 88, 255), outline=gold, width=2)
-        d.line([(6, 23), (38, 23)], fill=gold, width=2)
-        d.rectangle([19, 19, 25, 27], fill=(124, 220, 255, 255), outline=gold)
+        gold = (228, 194, 118, 255)
+        mahog = (58, 34, 48, 255)
+        mahog_hi = (88, 52, 72, 255)
+        d.ellipse([7, 33, 37, 41], fill=(8, 10, 18, 140))
+        d.chord([6, 10, 38, 26], 180, 360, fill=mahog_hi, outline=gold, width=2)
+        d.rounded_rectangle([6, 18, 38, 36], radius=3, fill=mahog, outline=gold, width=2)
+        # Sangles métalliques verticales + bande horizontale
+        d.line([(13, 13), (13, 35)], fill=gold, width=2)
+        d.line([(31, 13), (31, 35)], fill=gold, width=2)
+        d.line([(6, 22), (38, 22)], fill=gold, width=2)
+        # Fermoir cristallin lumineux + fumerolles d'argent
+        d.polygon([(22, 17), (27, 23), (22, 29), (17, 23)], fill=(124, 226, 255, 255), outline=gold)
+        d.point([(21, 21), (10, 8), (34, 7), (22, 5)], fill=(230, 248, 255, 235))
         im.save(out_chest, optimize=True)
 
-    # diurne_frozen.png (44x56)
+    # diurne_frozen.png (44x56) — Silhouette néo-victorienne Diurne figée en verre de porcelaine bleuté
     out_d = PX_DIR / "props" / "diurne_frozen.png"
     if not out_d.exists() or force:
         im = Image.new("RGBA", (44, 56), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        d.ellipse([10, 46, 34, 53], fill=(8, 10, 18, 100))
-        d.polygon([(22, 18), (32, 30), (30, 49), (14, 49), (12, 30)], fill=(128, 152, 188, 185), outline=(210, 230, 252, 220))
-        d.ellipse([15, 6, 29, 20], fill=(154, 178, 214, 190), outline=(224, 240, 255, 220))
+        ice_edge = (212, 234, 255, 230)
+        ice_body = (120, 148, 188, 190)
+        ice_dark = (74, 98, 138, 195)
+        # Halo givré au sol
+        d.ellipse([9, 46, 35, 54], fill=(10, 16, 30, 120), outline=(140, 200, 245, 110))
+        # Manteau long drapé figé & écharpe
+        d.polygon([(22, 19), (33, 30), (31, 50), (13, 50), (11, 30)], fill=ice_body, outline=ice_edge)
+        d.polygon([(22, 20), (30, 32), (28, 49), (22, 49)], fill=ice_dark)
+        d.polygon([(16, 20), (28, 20), (25, 27), (14, 27)], fill=(168, 198, 234, 210), outline=ice_edge)
+        # Tête + cheveux/chapeau suggérés
+        d.ellipse([15, 6, 29, 20], fill=(158, 184, 222, 205), outline=ice_edge)
+        d.arc([15, 5, 29, 14], 180, 360, fill=(224, 242, 255, 220), width=2)
+        # Cristaux de pluie suspendus autour du Diurne
+        for px, py in [(8, 14), (35, 18), (6, 34), (37, 36)]:
+            d.line([(px, py), (px, py + 3)], fill=(190, 232, 255, 220))
         im.save(out_d, optimize=True)
 
-    # quest_portal.png (56x56)
+    # quest_portal.png (56x56) — Faille sablier gothique à anneaux runiques or/cyan & éclats en lévitation
     out_p = PX_DIR / "props" / "quest_portal.png"
     if not out_p.exists() or force:
         im = Image.new("RGBA", (56, 56), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        d.ellipse([6, 6, 50, 50], fill=(24, 48, 86, 175), outline=(124, 212, 255, 245), width=3)
-        d.ellipse([14, 14, 42, 42], outline=(232, 198, 118, 240), width=2)
-        d.polygon([(28, 16), (37, 28), (28, 40), (19, 28)], fill=(168, 232, 255, 220))
+        d.ellipse([4, 4, 52, 52], fill=(16, 34, 68, 165), outline=(114, 216, 255, 245), width=2)
+        d.ellipse([11, 11, 45, 45], outline=(232, 198, 118, 245), width=2)
+        d.ellipse([17, 17, 39, 39], fill=(24, 56, 98, 190), outline=(168, 236, 255, 225))
+        # Motif sablier & noyau losange central
+        d.polygon([(20, 14), (36, 14), (28, 28)], outline=(232, 198, 118, 235))
+        d.polygon([(28, 28), (36, 42), (20, 42)], outline=(232, 198, 118, 235))
+        d.polygon([(28, 16), (36, 28), (28, 40), (20, 28)], fill=(176, 238, 255, 235))
+        d.polygon([(28, 21), (32, 28), (28, 35), (24, 28)], fill=(255, 248, 220, 245))
         im.save(out_p, optimize=True)
-    print("Props Studio OK.")
+    print("Props Studio V5.0 OK.")
 
 
 def main():

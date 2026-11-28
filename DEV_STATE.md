@@ -1,8 +1,15 @@
-# DEV_STATE — Solstice de Verre (V4.0 Masterpiece — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V5.0 Masterpiece Studio — EN COURS)
 
-> Édition **Solstice de Verre V4.0 Masterpiece Studio** complétée, auditée sur GPU et exportée pour Windows, Android et iOS.
+> Édition **Solstice de Verre V5.0 Masterpiece Studio Polish** en cours.
 
-## Avancement V4.0
+## Avancement V5.0
+- [x] **Phase V5-1** — Renaissance architecturale pixel art des 6 cartes (`640×360` `_day`/`_white`) & 4 props (`ghost_tram`, `memory_chest`, `diurne_frozen`, `quest_portal`)
+- [ ] **Phase V5-2** — Refonte spritesheets 32-bit des 24 chibis (`64×64`), 6 ennemis & 8 boss (`112×112`)
+- [ ] **Phase V5-3** — Shader temps réel Heure Blanche, vie ambiante du Refuge/Quartiers & jus combat AAA
+- [ ] **Phase V5-4** — Immersion narrative (`DialogueOverlay`) & Révélation Gacha radieuse
+- [ ] **Phase V5-5** — QA V5.0 (`19/19`), Audit visuel 15 captures GPU & Re-builds Windows/Android/iOS + Push final
+
+## Avancement V4.0 (Base Complétée)
 - [x] **Phase V4-1** — Saut artistique pixel art 32-bit haute densité (bruit FBM organique sur les 6 cartes `640×360`, ombres d'occlusion ambiante, reflets vitraux, nouvelle skyline gothique `title_bg.png`, ombrage directionnel sculpté sur les 24 chibis `64×64` et 8 boss `112×112`)
 - [x] **Phase V4-2** — Maîtrise combat AAA-indie (Parade Parfaite réflective de projectiles, protection des Diurnes, Relais Mnésique QTE, Horlogerie freeze, 5 VFX d'Ultimes uniques par Discipline, jauge de dégâts différés Boss, suivi des statistiques)
 - [x] **Phase V4-3** — Carnet de Veille (20 Hauts Faits/Missions), 100 % Bible d'Univers dans `ArchivesScreen` (onglets `Chronologie` & `Factions & Lois` + compteur Réactions), Exploration Quartiers avec Mini-Carte radar & Stèles des lieux clés
