@@ -12,6 +12,7 @@ signal open_roster
 signal open_rift
 signal open_boss_rush
 signal open_archives
+signal open_missions
 signal open_settings
 signal start_affinity_dialogue(char_id: String)
 
@@ -22,6 +23,7 @@ signal start_affinity_dialogue(char_id: String)
 @onready var player_lead: Sprite2D = $WorldViewport/SubViewport/HubWorld/PlayerLead
 @onready var currency_lbl: Label = $UI/TopBar/CurrencyLbl
 @onready var btn_shop: Button = $UI/TopBar/BtnShop
+@onready var btn_missions: Button = $UI/TopBar/BtnMissions
 @onready var time_btn: Button = $UI/TopBar/BtnCycle
 @onready var char_hint_lbl: Label = $UI/NoticePill/HubNotice
 @onready var affinity_list: HBoxContainer = $UI/AffinityBar/Scroll/List
@@ -42,6 +44,7 @@ func _ready() -> void:
 	ProgressionManager.currency_changed.connect(_update_currencies)
 	time_btn.pressed.connect(_toggle_time)
 	btn_shop.pressed.connect(_open_shop)
+	btn_missions.pressed.connect(func(): open_missions.emit())
 	btn_close_shop.pressed.connect(func(): shop_panel.visible = false)
 	world_viewport.gui_input.connect(_on_world_gui_input)
 
@@ -193,6 +196,10 @@ func refresh() -> void:
 	$UI/NavDock/BtnGacha.text = "Résonance (Gacha) !" if pearls >= 160 else "Résonance (Gacha)"
 	var comp_cnt: int = ProgressionManager.state.get("completed_chapters", []).size()
 	$UI/NavDock/BtnCampaign.text = "Histoire (%d/16) !" % comp_cnt if comp_cnt < 16 else "Histoire (16/16)"
+	if btn_missions:
+		var claimable := ProgressionManager.has_claimable_missions()
+		btn_missions.text = "Missions (!)" if claimable else "Missions"
+		btn_missions.modulate = Color("#FFE27A") if claimable else Color.WHITE
 	char_hint_lbl.text = "Refuge — %d/24 Alliés | Déplacez-vous [ZQSD] ou cliquez directement sur un allié pour son Chapitre d'Affinité" % owned_ids.size()
 
 

@@ -81,6 +81,10 @@ text = "Perles: 0"
 layout_mode = 2
 text = "Boutique d'Éclats"
 
+[node name="BtnMissions" type="Button" parent="UI/TopBar"]
+layout_mode = 2
+text = "Missions"
+
 [node name="BtnCycle" type="Button" parent="UI/TopBar"]
 layout_mode = 2
 text = "Heure Blanche (03h59)"

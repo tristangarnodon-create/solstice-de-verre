@@ -519,3 +519,98 @@ func advance_rift_run() -> void:
 
 func reset_rift_run() -> void:
 	active_rift_run = {"floor": 1, "perks": []}
+
+
+# --- Carnet de Veille (20 Hauts Faits permanents) ---
+func get_missions_status() -> Array:
+	var ch_cnt: int = state.get("completed_chapters", []).size()
+	var sec_cnt: int = state.get("collected_secrets", []).size()
+	var aff_cnt: int = state.get("completed_affinity", []).size()
+	var char_cnt: int = state.get("owned_chars", {}).size()
+	var st: Dictionary = state.get("stats", {})
+	var rx_cnt: int = (st.get("reactions_discovered", []) as Array).size()
+	var wins: int = int(st.get("combats_won", 0))
+	var parries: int = int(st.get("parries_total", 0))
+	var dodges: int = int(st.get("dodges_total", 0))
+	var pulls: int = int(st.get("pulls_total", 0))
+	var rift_best: int = int(state.get("endgame", {}).get("rift_best_floor", 0))
+	var boss_ranks: int = (state.get("endgame", {}).get("boss_ranks", {}) as Dictionary).size()
+	var claimed: Array = state.get("claimed_missions", [])
+
+	var defs := [
+		{"id": "m_ch1", "cat": "Histoire", "title": "03h59 sur le Pont", "desc": "Terminer le premier chapitre de l'Acte I.", "cur": ch_cnt, "tgt": 1, "p": 160, "i": 15, "s": 10},
+		{"id": "m_act1", "cat": "Histoire", "title": "La 63e Minute", "desc": "Achever l'Acte I (4 chapitres).", "cur": ch_cnt, "tgt": 4, "p": 320, "i": 25, "s": 20},
+		{"id": "m_act2", "cat": "Histoire", "title": "Le Bal de Porcelaine", "desc": "Achever l'Acte II (8 chapitres).", "cur": ch_cnt, "tgt": 8, "p": 400, "i": 35, "s": 30},
+		{"id": "m_act3", "cat": "Histoire", "title": "Fracture des Archivistes", "desc": "Achever l'Acte III (12 chapitres).", "cur": ch_cnt, "tgt": 12, "p": 480, "i": 45, "s": 40},
+		{"id": "m_act4", "cat": "Histoire", "title": "L'Aube de Val-d'Orphée", "desc": "Terminer les 16 chapitres de l'histoire.", "cur": ch_cnt, "tgt": 16, "p": 800, "i": 80, "s": 80},
+
+		{"id": "m_win1", "cat": "Combat", "title": "Premier Fil Tendu", "desc": "Remporter 1 combat durant l'Heure Blanche.", "cur": wins, "tgt": 1, "p": 120, "i": 15, "s": 5},
+		{"id": "m_win10", "cat": "Combat", "title": "Veilleur Aguerri", "desc": "Remporter 10 combats.", "cur": wins, "tgt": 10, "p": 320, "i": 30, "s": 25},
+		{"id": "m_parry5", "cat": "Combat", "title": "Lame de Cristal", "desc": "Réussir 5 Parades Parfaites [K].", "cur": parries, "tgt": 5, "p": 240, "i": 20, "s": 20},
+		{"id": "m_dodge5", "cat": "Combat", "title": "Entre Deux Secondes", "desc": "Réussir 5 Esquives Parfaites [Espace].", "cur": dodges, "tgt": 5, "p": 240, "i": 20, "s": 20},
+		{"id": "m_boss1", "cat": "Combat", "title": "Épreuve de Rémanence", "desc": "Obtenir un rang contre 1 Boss en Boss Rush.", "cur": boss_ranks, "tgt": 1, "p": 300, "i": 25, "s": 25},
+
+		{"id": "m_sec1", "cat": "Exploration", "title": "Souvenir Égaré", "desc": "Recueillir 1 coffre secret dans un quartier.", "cur": sec_cnt, "tgt": 1, "p": 120, "i": 10, "s": 10},
+		{"id": "m_sec9", "cat": "Exploration", "title": "Cartographe des Ombres", "desc": "Recueillir 9 secrets de quartiers.", "cur": sec_cnt, "tgt": 9, "p": 320, "i": 30, "s": 25},
+		{"id": "m_sec18", "cat": "Exploration", "title": "Mémoire Intégrale", "desc": "Trouver les 18 secrets des 6 quartiers.", "cur": sec_cnt, "tgt": 18, "p": 640, "i": 60, "s": 60},
+		{"id": "m_rx3", "cat": "Exploration", "title": "Alchimie Mnésique", "desc": "Déclencher 3 Réactions Mnésiques distinctes.", "cur": rx_cnt, "tgt": 3, "p": 240, "i": 25, "s": 20},
+		{"id": "m_rift3", "cat": "Exploration", "title": "Plongée en Ligne 13", "desc": "Atteindre l'étage 3 dans la Faille 63e Minute.", "cur": rift_best, "tgt": 3, "p": 360, "i": 35, "s": 30},
+
+		{"id": "m_char5", "cat": "Collection", "title": "Cercle du Refuge", "desc": "Réunir 5 alliés jouables au Refuge.", "cur": char_cnt, "tgt": 5, "p": 240, "i": 20, "s": 20},
+		{"id": "m_char12", "cat": "Collection", "title": "Sous la Verrière", "desc": "Réunir 12 alliés jouables.", "cur": char_cnt, "tgt": 12, "p": 480, "i": 40, "s": 40},
+		{"id": "m_aff1", "cat": "Collection", "title": "Page Confidentielle", "desc": "Terminer 1 Chapitre d'Affinité.", "cur": aff_cnt, "tgt": 1, "p": 160, "i": 20, "s": 15},
+		{"id": "m_aff6", "cat": "Collection", "title": "Cœurs Reliés", "desc": "Terminer 6 Chapitres d'Affinité.", "cur": aff_cnt, "tgt": 6, "p": 400, "i": 40, "s": 35},
+		{"id": "m_pull10", "cat": "Collection", "title": "Appel de 03h59", "desc": "Effectuer 10 tirages en Résonance.", "cur": pulls, "tgt": 10, "p": 320, "i": 20, "s": 20},
+	]
+
+	var out: Array = []
+	for d in defs:
+		var is_done: bool = int(d["cur"]) >= int(d["tgt"])
+		var is_claimed: bool = str(d["id"]) in claimed
+		out.append({
+			"id": d["id"],
+			"category": d["cat"],
+			"title": d["title"],
+			"desc": d["desc"],
+			"progress": mini(int(d["cur"]), int(d["tgt"])),
+			"target": int(d["tgt"]),
+			"reward_pearls": int(d["p"]),
+			"reward_ink": int(d["i"]),
+			"reward_shards": int(d["s"]),
+			"completed": is_done,
+			"claimed": is_claimed,
+		})
+	return out
+
+
+func has_claimable_missions() -> bool:
+	for m in get_missions_status():
+		if bool(m["completed"]) and not bool(m["claimed"]):
+			return true
+	return false
+
+
+func claim_mission(mission_id: String) -> bool:
+	for m in get_missions_status():
+		if str(m["id"]) == mission_id:
+			if not bool(m["completed"]) or bool(m["claimed"]):
+				return false
+			var claimed: Array = state.get("claimed_missions", [])
+			claimed.append(mission_id)
+			state["claimed_missions"] = claimed
+			add_pearls(int(m["reward_pearls"]))
+			add_mnemonic_ink(int(m["reward_ink"]))
+			add_silver_shards(int(m["reward_shards"]))
+			save_now()
+			state_changed.emit()
+			return true
+	return false
+
+
+func claim_all_missions() -> int:
+	var n := 0
+	for m in get_missions_status():
+		if bool(m["completed"]) and not bool(m["claimed"]):
+			if claim_mission(str(m["id"])):
+				n += 1
+	return n

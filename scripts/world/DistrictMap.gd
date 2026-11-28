@@ -16,6 +16,11 @@ signal start_patrol_combat(cfg: Dictionary)
 @onready var btn_hub: Button = $HUD/TopBar/BtnHub
 @onready var btn_district_prev: Button = $HUD/TopBar/BtnPrev
 @onready var btn_district_next: Button = $HUD/TopBar/BtnNext
+@onready var minimap_canvas: Control = $HUD/MinimapPanel/MinimapCanvas
+@onready var lore_modal: PanelContainer = $HUD/LoreModal
+@onready var lore_title: Label = $HUD/LoreModal/Margin/VBox/Title
+@onready var lore_body: Label = $HUD/LoreModal/Margin/VBox/Body
+@onready var btn_lore_close: Button = $HUD/LoreModal/Margin/VBox/BtnClose
 
 var district_idx: int = 0
 var _nearby_action: Callable = Callable()
@@ -26,6 +31,8 @@ func _ready() -> void:
 	btn_hub.pressed.connect(func(): exit_to_hub.emit())
 	btn_district_prev.pressed.connect(func(): _switch_district(-1))
 	btn_district_next.pressed.connect(func(): _switch_district(1))
+	minimap_canvas.draw.connect(_draw_minimap)
+	btn_lore_close.pressed.connect(func(): lore_modal.visible = false)
 
 	var sel_id: String = ProgressionManager.state.get("selected_district", "grande_verriere")
 	for i in range(GameData.districts.size()):
@@ -102,8 +109,88 @@ func _load_district() -> void:
 			di.set_meta("kind", "diurne")
 			interactables_root.add_child(di)
 
+	# Stèle du Lieu Clé du quartier
+	var stele := Sprite2D.new()
+	stele.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	stele.texture = _make_stele_texture()
+	stele.position = Vector2(-40, -145)
+	stele.set_meta("kind", "stele")
+	stele.set_meta("title", str(dist.get("key_place", dist.get("name", "Lieu"))))
+	stele.set_meta("lore", "%s\n\nQuartier : %s\nSecrets découverts : %d/%d" % [
+		str(dist.get("desc", "")), str(dist.get("name", "")),
+		_count_collected_in_district(dist), dist.get("secrets", []).size()
+	])
+	interactables_root.add_child(stele)
+	lore_modal.visible = false
+	minimap_canvas.queue_redraw()
+
+
+func _count_collected_in_district(dist: Dictionary) -> int:
+	var collected: Array = ProgressionManager.state.get("collected_secrets", [])
+	var cnt := 0
+	for s in dist.get("secrets", []):
+		if s in collected:
+			cnt += 1
+	return cnt
+
+
+func _make_stele_texture() -> ImageTexture:
+	var img := Image.create(20, 30, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(4, 28):
+		for x in range(4, 16):
+			var c := Color(0.18, 0.24, 0.34, 1.0)
+			if x == 4 or x == 15 or y == 4 or y == 27:
+				c = Color(0.62, 0.85, 0.98, 1.0)
+			elif y in [8, 9, 13, 14, 18, 19] and x >= 7 and x <= 12:
+				c = Color(0.95, 0.84, 0.42, 1.0)
+			elif x < 9:
+				c = Color(0.25, 0.33, 0.46, 1.0)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+
+func _draw_minimap() -> void:
+	var r := minimap_canvas.get_rect()
+	var w := r.size.x
+	var h := r.size.y
+	if w <= 2.0 or h <= 2.0:
+		return
+	minimap_canvas.draw_rect(Rect2(Vector2.ZERO, r.size), Color(0.04, 0.06, 0.11, 0.88), true)
+	minimap_canvas.draw_rect(Rect2(Vector2.ZERO, r.size), Color(0.55, 0.72, 0.92, 0.75), false, 1.5)
+	minimap_canvas.draw_line(Vector2(0, h * 0.5), Vector2(w, h * 0.5), Color(0.35, 0.45, 0.6, 0.25), 1.0)
+	minimap_canvas.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, h), Color(0.35, 0.45, 0.6, 0.25), 1.0)
+
+	var to_map := func(world_pos: Vector2) -> Vector2:
+		var nx := clampf((world_pos.x + 580.0) / 1160.0, 0.04, 0.96)
+		var ny := clampf((world_pos.y + 280.0) / 560.0, 0.06, 0.94)
+		return Vector2(nx * w, ny * h)
+
+	for child in interactables_root.get_children():
+		if not (child is Node2D):
+			continue
+		var mp: Vector2 = to_map.call(child.position)
+		var kind: String = str(child.get_meta("kind", ""))
+		if kind == "secret":
+			minimap_canvas.draw_circle(mp, 3.0, Color(1.0, 0.84, 0.25, 1.0))
+		elif kind == "combat":
+			minimap_canvas.draw_circle(mp, 3.6, Color(0.95, 0.28, 0.35, 1.0))
+		elif kind == "stele":
+			minimap_canvas.draw_rect(Rect2(mp - Vector2(3, 3), Vector2(6, 6)), Color(0.45, 0.92, 1.0, 1.0), true)
+		elif kind == "diurne":
+			minimap_canvas.draw_circle(mp, 2.0, Color(0.68, 0.75, 0.86, 0.65))
+
+	var p_pos: Vector2 = to_map.call(player.position)
+	minimap_canvas.draw_circle(p_pos, 4.2, Color(0.95, 0.80, 0.35, 1.0))
+	minimap_canvas.draw_circle(p_pos, 2.5, Color(1.0, 1.0, 1.0, 1.0))
+
 
 func _process(_delta: float) -> void:
+	minimap_canvas.queue_redraw()
+	if lore_modal.visible:
+		if Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("interact"):
+			lore_modal.visible = false
+		return
 	_nearby_action = Callable()
 	prompt_lbl.text = "Explorez le quartier avec [ZQSD/Flèches] ou le joystick."
 	for child in interactables_root.get_children():
@@ -129,6 +216,15 @@ func _process(_delta: float) -> void:
 						"enemies": dist.get("enemies", ["echo_errant", "dissonance_mineure"]),
 						"diurnes": 2,
 					})
+				break
+			elif kind == "stele":
+				var stitle: String = child.get_meta("title", "Lieu clé")
+				prompt_lbl.text = "[F] Examiner la stèle : %s" % stitle
+				_nearby_action = func():
+					lore_title.text = stitle
+					lore_body.text = str(child.get_meta("lore", ""))
+					lore_modal.visible = true
+					AudioManager.play_sfx("ui_click")
 				break
 			elif kind == "diurne":
 				prompt_lbl.text = "Un Diurne figé à 03h59. Ses lèvres murmurent un prénom oublié…"

@@ -19,6 +19,7 @@ var _scenes := {
 	"rift": preload("res://scenes/endgame/RiftRoguelite.tscn"),
 	"boss_rush": preload("res://scenes/endgame/BossRush.tscn"),
 	"archives": preload("res://scenes/ui/ArchivesScreen.tscn"),
+	"missions": preload("res://scenes/ui/MissionsScreen.tscn"),
 	"settings": preload("res://scenes/ui/SettingsScreen.tscn"),
 }
 
@@ -54,6 +55,7 @@ func _show_hub() -> void:
 	hub.open_rift.connect(_show_rift)
 	hub.open_boss_rush.connect(_show_boss_rush)
 	hub.open_archives.connect(_show_archives)
+	hub.open_missions.connect(_show_missions)
 	hub.open_settings.connect(_show_settings)
 	hub.start_affinity_dialogue.connect(_run_affinity_chapter)
 
@@ -104,6 +106,11 @@ func _show_boss_rush() -> void:
 func _show_archives() -> void:
 	var ar := _swap_screen("archives")
 	ar.back_to_hub.connect(_show_hub)
+
+
+func _show_missions() -> void:
+	var ms := _swap_screen("missions")
+	ms.back_to_hub.connect(_show_hub)
 
 
 func _show_settings() -> void:

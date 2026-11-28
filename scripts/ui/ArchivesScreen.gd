@@ -11,6 +11,8 @@ signal back_to_hub
 @onready var graph_canvas: Control = $Margin/VBox/Tabs/Relations/Split/GraphPanel/GraphCanvas
 @onready var rel_detail: Label = $Margin/VBox/Tabs/Relations/Split/DetailLabel
 @onready var lore_list: VBoxContainer = $Margin/VBox/Tabs/Val_dOrphee/Scroll/List
+@onready var chrono_list: VBoxContainer = $Margin/VBox/Tabs/Chronologie/Scroll/List
+@onready var factions_list: VBoxContainer = $Margin/VBox/Tabs/Factions_et_Lois/Scroll/List
 
 var _graph_nodes: Dictionary = {}
 var _selected_char_id: String = "seraphine"
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	for box in [chars_list, lore_list]:
+	for box in [chars_list, lore_list, chrono_list, factions_list]:
 		for c in box.get_children():
 			c.queue_free()
 	for ch in graph_canvas.get_children():
@@ -83,6 +85,16 @@ func refresh() -> void:
 	else:
 		graph_canvas.queue_redraw()
 
+	var world_intro := _make_lore_block(
+		"VAL-D'ORPHÉE & L'HEURE BLANCHE (03h59 — 63 MINUTES)",
+		"« À trois heures cinquante-neuf, la pluie hésite entre tomber et se souvenir. C'est dans cet interstice que les vivants marchandent ce qu'ils ont aimé, et que les morts viennent réclamer leur monnaie. »\n" +
+		"Métropole portuaire de deux millions d'habitants (les Diurnes). Chaque nuit à 03h59, le temps ordinaire se fige pour tous sauf les Éveillés pendant soixante-trois minutes invisibles :\n" +
+		"• Nuages figés en volutes de porcelaine & gouttes de pluie suspendues en perles de cristal.\n" +
+		"• Tramways désaffectés de la ligne 13 circulant sans courant, tirés par la mémoire de la ville.\n" +
+		"• Rémanences : ombres détachées des passants ou échos émotionnels cristallisés des disparus."
+	)
+	lore_list.add_child(world_intro)
+
 	var collected: Array = ProgressionManager.state.get("collected_secrets", [])
 	for d in GameData.districts:
 		var lbl := Label.new()
@@ -96,15 +108,22 @@ func refresh() -> void:
 		]
 		lore_list.add_child(lbl)
 
+	var discovered_rx: Array = ProgressionManager.state.get("stats", {}).get("reactions_discovered", [])
 	var rx_title := Label.new()
-	rx_title.text = "\n=== LES 10 RÉACTIONS MNÉSIQUES ==="
+	rx_title.text = "\n=== LES 10 RÉACTIONS MNÉSIQUES (%d/10 découvertes en combat) ===" % discovered_rx.size()
+	rx_title.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
 	lore_list.add_child(rx_title)
 	for k in GameData.reactions.keys():
 		var rx: Dictionary = GameData.reactions[k]
+		var found: bool = (k in discovered_rx)
 		var rl := Label.new()
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		rl.text = "• %s (%s) : %s" % [rx["name"], k, rx["desc"]]
+		rl.text = "%s %s (%s) : %s" % [("[✓]" if found else "[ ]"), rx["name"], k, rx["desc"]]
+		rl.add_theme_color_override("font_color", Color(0.78, 0.96, 0.82) if found else Color(0.75, 0.78, 0.86))
 		lore_list.add_child(rl)
+
+	_populate_chronologie_tab()
+	_populate_factions_and_laws_tab()
 
 
 func _add_graph_node(cid: String, pos: Vector2) -> void:
@@ -153,3 +172,89 @@ func _draw_relations_graph() -> void:
 			var connected: bool = (r["a"] == _selected_char_id or r["b"] == _selected_char_id)
 			var col := Color("#FFE27A", 0.95) if connected else Color(0.55, 0.62, 0.78, 0.25)
 			graph_canvas.draw_line(_graph_nodes[r["a"]], _graph_nodes[r["b"]], col, 3.2 if connected else 1.5, true)
+
+
+func _make_lore_block(title: String, body: String, accent: Color = Color(0.95, 0.82, 0.45)) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	var t := Label.new()
+	t.text = title
+	t.add_theme_font_size_override("font_size", 17)
+	t.add_theme_color_override("font_color", accent)
+	box.add_child(t)
+	var b := Label.new()
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD
+	b.text = body
+	box.add_child(b)
+	box.add_child(HSeparator.new())
+	return box
+
+
+func _populate_chronologie_tab() -> void:
+	chrono_list.add_child(_make_lore_block(
+		"CHRONOLOGIE HISTORIQUE DE VAL-D'ORPHÉE (1924 – 2026)",
+		"« Nous croyions protéger le monde en enfermant nos morts dans des livres. Nous n'avions fait que reculer l'heure où ils frapperaient à la porte. »\n— Journal privé de Maître Cassien Vane (page arrachée)"
+	))
+	var dates: Array = [
+		["1924 — Le Grand Incendie du Quai 13 & La Première Heure Blanche", "Lors de l'inauguration du tramway souterrain, une explosion inexpliquée fait 312 victimes sur le Quai 13. À 03h59, la ville vit sa première Heure Blanche. Les rescapés fondent l'Ordre des Archivistes pour recueillir les âmes errantes."],
+		["1952 — La Fondation du Conclave des Horlogers", "Des physiciens dissidents quittent l'Ordre, refusant le dogme de l'oubli pieux, et érigent l'Observatoire du Méridien Zéro à Basse-Horloge pour mesurer scientifiquement la faille temporelle."],
+		["1978 — La Rupture de Pont-Brisé", "Une expérience secrète impliquant la Cour de l'Éclipse et un prototype d'horloge mnésique provoque l'effondrement nocturne du grand viaduc : naissance du marché noir d'éclats de mémoire."],
+		["2011 — La Nuit de Porcelaine", "Un incendie criminel ravage l'orphelinat de Saint-Germain-des-Brumes. Des figures liées à la Cour rachètent les souvenirs traumatiques des survivants (Kaelen Moreau, Soren & Maelis Lind, Céleste Vasseur)."],
+		["2019 — L'Accident du Conservatoire & Le Pacte d'Alba", "Eliott Kestrel perd ses deux avant-bras en protégeant Séraphine d'une Dissonance ; Alaric Lindholm perd la vue en stabilisant l'âme artificielle d'Automaton-09 « Alba »."],
+		["2022 — L'Effacement d'Iris Valmont & La Désertion de Kaelen", "Lors d'une purge secrète du Quai 13, Iris Valmont (14 ans) est scellée pour contenir une faille et la mémoire de Séraphine est altérée. Kaelen Moreau refuse d'abattre des civils contaminés et déserte avec l'aide de Lyra Takahashi."],
+		["2026 (Présent) — La 63e Minute", "Depuis le solstice d'hiver, l'Heure Blanche a gagné trois minutes supplémentaires. La drogue Poussière d'Or circule dans le Quartier d'Ivoire, Orphée-Zéro sort de son silence, et une rumeur court : Iris Valmont hante la ligne 13."]
+	]
+	for item in dates:
+		chrono_list.add_child(_make_lore_block(item[0], item[1], Color(0.65, 0.88, 1.0)))
+
+	chrono_list.add_child(_make_lore_block(
+		"LES QUATRE ACTES NARRATIFS & DILEMMES CENTRAUX",
+		"• Acte I — La 63e Minute : Éveil des failles, découverte d'un fragment de boîte à musique et rencontre avec Kaelen et Orphée-Zéro.\n" +
+		"• Acte II — Le Bal de Porcelaine : Grand Gala au Pavillon Valserose, enchères de la Cour et trahisons autour du projet d'horloge d'Hadrien Rostand.\n" +
+		"• Acte III — La Fracture des Archivistes : Descente au Septième Niveau interdit, révélation sur 2022 et schisme au sein de l'Ordre.\n" +
+		"• Acte IV — L'Éclipse de Verre : L'Heure Blanche dépasse 120 minutes ; ultime trajet du Tramway Fantôme jusqu'au Quai 13 et choix entre refermer la faille ou retenir Iris.\n\n" +
+		"Thèmes : Le droit à l'oubli contre le devoir de mémoire • La valeur marchande de l'âme • Ce qui fait une personne.",
+		Color(0.95, 0.82, 0.45)
+	))
+
+
+func _populate_factions_and_laws_tab() -> void:
+	factions_list.add_child(_make_lore_block(
+		"LES CINQ FACTIONS DE VAL-D'ORPHÉE",
+		"« À Val-d'Orphée, personne n'est vraiment innocent. Les Archivistes volent tes cauchemars par pitié, la Cour achète tes joies par raffinement, les Horlogers démontent ton temps par curiosité, et nous… nous brûlons nos propres noms pour les empêcher de tout détruire. » — Lyra Takahashi"
+	))
+	var fac_lore: Array = [
+		["I. L'Ordre des Archivistes du Silence", "Idéologie : « Tout souvenir errant est une plaie ouverte. Seul le Silence protège les vivants. »\nForces : Tissage d'Argent, réserves de la Grande Verrière.\nOmbre : Censure politique et effacement de témoins gênants.\nMembres : Séraphine Valmont, Cassien Vane, Eliott Kestrel, Isolde de Keren, Noémi Soler."],
+		["II. Les Éphémères (Résistance de l'Aube)", "Idéologie : « Nos mémoires ne sont ni vos marchandises, ni vos secrets d'État. »\nForces : Réseau populaire à Pont-Brisé, combat asymétrique, soins d'urgence.\nOmbre : Fraction radicale prête à frapper des innocents pour survivre.\nMembres : Kaelen Moreau, Lyra Takahashi, Darius Vance, Soren Lind, Maelis Lind."],
+		["III. La Cour de l'Éclipse", "Idéologie : « Le temps tue tout ; nous vendons l'éternité d'un instant. »\nForces : Fortune colossale, contrôle de la police diurne, mercenaires.\nOmbre : Mépris des Diurnes réduits à des réservoirs émotionnels.\nMembres : Aurélia de Montclair, Julien Delacroix, Viktorien Orlov, Céleste Vasseur, Père Malachie Vernet."],
+		["IV. Le Conclave des Horlogers", "Idéologie : « Le mystère n'est qu'une mécanique que nous n'avons pas encore mesurée. »\nForces : Laiton, verre mnésique, automates et manipulation temporelle.\nOmbre : Expérimentation sans scrupule sur des âmes humaines et automates.\nMembres : Alaric Lindholm, Éléonore « Néo » Chen, Alba, Hadrien Rostand, Yuna Mori."],
+		["V. Les Égarés & Rémanences Éveillées", "Nature : Êtres nés de l'Heure Blanche ou gardiens de la frontière entre vivants et morts.\nMembres : Orphée-Zéro, Iris Valmont, Dante Ferraro, Véronica Kovács."]
+	]
+	for f in fac_lore:
+		factions_list.add_child(_make_lore_block(f[0], f[1], Color(0.75, 0.88, 1.0)))
+
+	factions_list.add_child(_make_lore_block(
+		"LES TROIS CARBURANTS MNÉSIQUES & LEURS COÛTS TRAGIQUES",
+		"1. Combustion Propre (Sacrifice Intime) : Brûle un souvenir personnel. Puissance pure, mais effacement définitif du souvenir (Effacement Blanc : cheveux blanchissants, articulations en porcelaine).\n" +
+		"2. Éclats de Rémanence (Emprunt aux Morts) : Canalise des flacons récoltés dans l'Heure Blanche. Préserve sa mémoire, au prix d'une Contamination Émotionnelle (phobies et chagrins d'autrui).\n" +
+		"3. Extraction sur Vivant (Tabou de la Cour) : Arrache un souvenir à un Diurne ou Éveillé. Carburant pur et lucratif, causant amnésies mutilantes et Dissonance d'Âme chez l'extracteur.",
+		Color(1.0, 0.72, 0.45)
+	))
+
+	var disc_lines: Array[String] = []
+	for k in GameData.disciplines.keys():
+		var d: Dictionary = GameData.disciplines[k]
+		disc_lines.append("• %s — %s" % [d.get("name", k), d.get("desc", "")])
+	factions_list.add_child(_make_lore_block(
+		"LES CINQ DISCIPLINES DE RÉSONANCE",
+		"\n".join(disc_lines),
+		Color(0.82, 0.76, 1.0)
+	))
+
+	factions_list.add_child(_make_lore_block(
+		"RELIQUES, LOIS ABSOLUES & PHÉNOMÈNES DE L'HEURE BLANCHE",
+		"• Reliques Signatures : Reliques de Lignée (Archet-Lame, Sceptre-Sablier), Reliques de Deuil (Faux-Pendule, Boîte à Musique d'Iris) et Reliques Synthétiques (Compas-Épée, corps d'Alba).\n" +
+		"• Trois Règles Absolues : (1) Aucune résurrection véritable d'un Diurne biologique ; (2) Principe de Contrecoup (perte sensorielle après surcharge) ; (3) Loi du Diurne (un Diurne brutalement exposé à la Résonance voit son esprit brisé).\n" +
+		"• Névrose Blanche & Statut de Verre : Plus l'Heure Blanche s'étire (63 -> 120 minutes), plus les Diurnes souffrent d'amnésies et les Éveillés risquent le Statut de Verre — avant le cataclysme de l'Éclipse de Verre.",
+		Color(0.95, 0.82, 0.45)
+	))
