@@ -54,14 +54,14 @@ size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="LeftScroll" type="ScrollContainer" parent="Margin/VBox/Body"]
-custom_minimum_size = Vector2(480, 0)
+custom_minimum_size = Vector2(490, 0)
 layout_mode = 2
 
 [node name="CharGrid" type="GridContainer" parent="Margin/VBox/Body/LeftScroll"]
 layout_mode = 2
 columns = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
 [node name="DetailPanel" type="PanelContainer" parent="Margin/VBox/Body"]
 layout_mode = 2
@@ -83,56 +83,91 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="ChibiBox" type="PanelContainer" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol"]
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 118)
 layout_mode = 2
 
 [node name="ChibiSprite" type="Sprite2D" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol/ChibiBox"]
 texture_filter = 1
-position = Vector2(110, 56)
-scale = Vector2(2.0, 2.0)
+position = Vector2(115, 62)
+scale = Vector2(1.65, 1.65)
 
 [node name="BtnAnim" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol"]
 layout_mode = 2
 text = "Anim Chibi : Idle"
 
-[node name="Right" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox"]
+[node name="RightTabs" type="TabContainer" parent="Margin/VBox/Body/DetailPanel/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="Profil" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs"]
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InfoText" type="RichTextLabel" parent="Margin/VBox/Body/DetailPanel/HBox/Right"]
+[node name="InfoText" type="RichTextLabel" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil"]
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
 text = "..."
 
-[node name="Actions" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/Right"]
+[node name="Actions" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="BtnTeam" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
+[node name="BtnTeam" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
 layout_mode = 2
 text = "Équipe"
 
-[node name="BtnLvl" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
+[node name="BtnLvl" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
 layout_mode = 2
 text = "+1 Niveau"
 
-[node name="BtnAwaken" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
+[node name="BtnAwaken" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
 layout_mode = 2
 text = "Éveil"
 
-[node name="BtnRelic" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/Actions"]
+[node name="BtnRelic" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
 layout_mode = 2
 text = "+Relique"
 
-[node name="MemBox" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/Right"]
+[node name="Constellations" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ConstellationMap" type="Control" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Constellations"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ConstDesc" type="Label" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Constellations"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+autowrap_mode = 2
+text = "Cliquez un nœud stellaire."
+
+[node name="Memoires" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SlotsGrid" type="GridContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Memoires"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="SetBonusLbl" type="Label" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Memoires"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Bonus de Sets actifs"
+
+[node name="MemBox" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Memoires"]
 layout_mode = 2
 
-[node name="MemOption" type="OptionButton" parent="Margin/VBox/Body/DetailPanel/HBox/Right/MemBox"]
+[node name="MemOption" type="OptionButton" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Memoires/MemBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="BtnEquipMem" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/Right/MemBox"]
+[node name="BtnEquipMem" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Memoires/MemBox"]
 layout_mode = 2
 text = "Équiper Éclat"

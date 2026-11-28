@@ -1,12 +1,16 @@
 extends Control
-## Écran Gacha Studio V2.0 :
-## Cinématique du Cadran 03h59 -> Bris de Verre coloré -> Révélation HD individuelle des SSR/UR/Nouveaux
-## -> Grille récapitulative + Historique des tirages & Spark 250.
+## Écran Gacha Studio V3.0 :
+## - Fond céleste gacha_bg.png + poussière d'or
+## - Cinématique 03h59 -> Bris de verre -> Révélation individuelle plein écran HD -> Grille encadrée
+## - Modales Historique, Taux & Règles, et Boutique d'Éclats d'Argent.
 
 signal back_to_hub
 
+@onready var bg_tex: TextureRect = $BG
 @onready var btn_back: Button = $Margin/VBox/Header/BtnBack
 @onready var pearls_lbl: Label = $Margin/VBox/Header/PearlsLbl
+@onready var btn_rates: Button = $Margin/VBox/Header/BtnRates
+@onready var btn_shop: Button = $Margin/VBox/Header/BtnShop
 @onready var btn_history: Button = $Margin/VBox/Header/BtnHistory
 @onready var banner_tabs: VBoxContainer = $Margin/VBox/Body/LeftBanners
 @onready var banner_title: Label = $Margin/VBox/Body/CenterInfo/BannerTitle
@@ -22,54 +26,99 @@ signal back_to_hub
 @onready var cine_dial: TextureRect = $CinematicOverlay/Dial
 @onready var cine_lbl: Label = $CinematicOverlay/Label
 
+@onready var solo_overlay: ColorRect = $SoloRevealOverlay
+@onready var solo_glow: ColorRect = $SoloRevealOverlay/GlowStrip
+@onready var solo_splash: TextureRect = $SoloRevealOverlay/HBox/Splash
+@onready var solo_rarity: Label = $SoloRevealOverlay/HBox/Info/RarityLbl
+@onready var solo_name: Label = $SoloRevealOverlay/HBox/Info/NameLbl
+@onready var solo_title: Label = $SoloRevealOverlay/HBox/Info/TitleLbl
+@onready var solo_quote: Label = $SoloRevealOverlay/HBox/Info/QuoteLbl
+@onready var solo_status: Label = $SoloRevealOverlay/HBox/Info/StatusLbl
+@onready var btn_next_solo: Button = $SoloRevealOverlay/HBox/Info/Buttons/BtnNextSolo
+@onready var btn_to_summary: Button = $SoloRevealOverlay/HBox/Info/Buttons/BtnToSummary
+
 @onready var reveal_overlay: ColorRect = $RevealOverlay
 @onready var reveal_grid: GridContainer = $RevealOverlay/VBox/Grid
 @onready var reveal_hd: TextureRect = $RevealOverlay/VBox/FeaturedSplash
 @onready var reveal_quote: Label = $RevealOverlay/VBox/QuoteLbl
 @onready var btn_close_reveal: Button = $RevealOverlay/VBox/BtnClose
 
-@onready var history_panel: PanelContainer = $HistoryPanel
-@onready var history_text: RichTextLabel = $HistoryPanel/VBox/Scroll/Text
-@onready var btn_close_hist: Button = $HistoryPanel/VBox/BtnCloseHist
+@onready var info_modal: PanelContainer = $InfoModal
+@onready var modal_title: Label = $InfoModal/VBox/Title
+@onready var modal_scroll: ScrollContainer = $InfoModal/VBox/Scroll
+@onready var modal_text: RichTextLabel = $InfoModal/VBox/Scroll/Text
+@onready var modal_shop: VBoxContainer = $InfoModal/VBox/ShopBox
+@onready var btn_close_modal: Button = $InfoModal/VBox/BtnCloseModal
 
 var current_banner_id: String = "permanent_val_dorphee"
+var _last_results: Array = []
+var _solo_queue: Array = []
+var _solo_idx: int = 0
+
+const RARITY_COLORS := {
+	"UR": Color("#FFD966"),
+	"SSR": Color("#FFA94D"),
+	"SR": Color("#C299FF"),
+	"R": Color("#7AA2D4"),
+}
 
 
 func _ready() -> void:
 	reveal_overlay.visible = false
+	solo_overlay.visible = false
 	cine_overlay.visible = false
-	history_panel.visible = false
+	info_modal.visible = false
+
+	if ResourceLoader.exists("res://assets/pixel/ui/gacha_bg.png"):
+		bg_tex.texture = load("res://assets/pixel/ui/gacha_bg.png")
+	if ResourceLoader.exists("res://assets/pixel/ui/clock_dial.png"):
+		cine_dial.texture = load("res://assets/pixel/ui/clock_dial.png")
+
 	btn_back.pressed.connect(func(): back_to_hub.emit())
 	btn_pull_1.pressed.connect(func(): _do_pull(1))
 	btn_pull_10.pressed.connect(func(): _do_pull(10))
 	btn_spark.pressed.connect(_do_spark)
 	btn_close_reveal.pressed.connect(func(): reveal_overlay.visible = false)
+	btn_next_solo.pressed.connect(_advance_solo_reveal)
+	btn_to_summary.pressed.connect(func():
+		solo_overlay.visible = false
+		_show_summary_grid(_last_results)
+	)
+	btn_rates.pressed.connect(_open_rates)
+	btn_shop.pressed.connect(_open_shop)
 	btn_history.pressed.connect(_open_history)
-	btn_close_hist.pressed.connect(func(): history_panel.visible = false)
-	if ResourceLoader.exists("res://assets/pixel/ui/clock_dial.png"):
-		cine_dial.texture = load("res://assets/pixel/ui/clock_dial.png")
+	btn_close_modal.pressed.connect(func(): info_modal.visible = false)
+	ProgressionManager.currency_changed.connect(_refresh_header)
 	refresh()
+
+
+func _refresh_header() -> void:
+	pearls_lbl.text = "Perles de Verre : %d  |  Éclats d'Argent : %d  |  Encre : %d" % [
+		int(ProgressionManager.state.get("pearls", 0)),
+		int(ProgressionManager.state.get("silver_shards", 0)),
+		int(ProgressionManager.state.get("mnemonic_ink", 0)),
+	]
 
 
 func refresh() -> void:
 	AudioManager.play_music("gacha_ambient")
-	pearls_lbl.text = "Perles de Verre : %d  |  Éclats d'Argent : %d" % [
-		int(ProgressionManager.state.get("pearls", 0)),
-		int(ProgressionManager.state.get("silver_shards", 0)),
-	]
+	_refresh_header()
 	for c in banner_tabs.get_children():
 		c.queue_free()
 
 	for b in GameData.banners_list:
-		var bid: String = b["id"]
+		var bid: String = str(b["id"])
 		var unlocked := GachaManager.is_banner_unlocked(bid)
 		var btn := Button.new()
-		btn.text = b["name"] if unlocked else ("🔒 %s (Acte %d)" % [b["name"], int(b.get("unlock_act", 1))])
+		btn.custom_minimum_size = Vector2(0, 46)
+		btn.text = str(b["name"]) if unlocked else ("🔒 %s (Acte %d)" % [b["name"], int(b.get("unlock_act", 1))])
 		btn.disabled = not unlocked
+		if bid == current_banner_id:
+			btn.modulate = Color("#FFE27A")
 		btn.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
 			current_banner_id = bid
-			_refresh_banner_detail()
+			refresh()
 		)
 		banner_tabs.add_child(btn)
 	_refresh_banner_detail()
@@ -79,17 +128,17 @@ func _refresh_banner_detail() -> void:
 	var b := GachaManager.get_banner(current_banner_id)
 	if b.is_empty():
 		return
-	banner_title.text = b["name"]
-	banner_desc.text = "%s\nTaux : UR Mythique 0,2%% (Spark 250) | SSR 1,8%% (Pity 65/80) | SR 10%% (x10 garanti) | R 88%%" % b["subtitle"]
+	banner_title.text = str(b["name"])
+	banner_desc.text = "%s\nUR Mythique 0,2%% (Spark 250) | SSR 1,8%% (Soft Pity 65 / Hard 80) | SR 10%% (x10 garanti) | R 88%%" % b["subtitle"]
 	var sp := ProgressionManager.get_spark_points(current_banner_id)
-	pity_lbl.text = "Pity SSR : %d/80  |  Pity SR : %d/10  |  Spark : %d/250" % [
+	pity_lbl.text = "Pity SSR : %d/80  |  Pity SR : %d/10  |  Points Spark : %d/250" % [
 		ProgressionManager.get_ssr_pity(), ProgressionManager.get_sr_pity(), sp
 	]
 	var feat_list: Array = b.get("featured_ur", [])
 	if feat_list.is_empty():
 		feat_list = b.get("featured_ssr", ["seraphine"])
 	var feat_ch := GameData.get_character(str(feat_list[0]))
-	var hd_p: String = feat_ch.get("assets", {}).get("hd", "")
+	var hd_p: String = str(feat_ch.get("assets", {}).get("hd", ""))
 	if ResourceLoader.exists(hd_p):
 		featured_art.texture = load(hd_p)
 
@@ -107,7 +156,7 @@ func _do_pull(count: int) -> void:
 		banner_desc.text = "⚠ " + str(res.get("error", "Erreur"))
 		return
 	await _play_gacha_cinematic(res["results"])
-	_show_results(res["results"])
+	present_results(res["results"])
 	refresh()
 
 
@@ -118,7 +167,7 @@ func _do_spark() -> void:
 	var res := GachaManager.redeem_spark(current_banner_id, target_id)
 	if res.get("ok", false):
 		await _play_gacha_cinematic(res["results"])
-		_show_results(res["results"])
+		present_results(res["results"])
 		refresh()
 
 
@@ -130,13 +179,9 @@ func _play_gacha_cinematic(results: Array) -> void:
 		var r := int(rank_val.get(item["rarity"], 1))
 		if r > best_rank:
 			best_rank = r
-			best_rar = item["rarity"]
+			best_rar = str(item["rarity"])
 
-	var col := Color("#6B96CC")
-	if best_rar == "UR": col = Color("#FFE27A")
-	elif best_rar == "SSR": col = Color("#FFA94D")
-	elif best_rar == "SR": col = Color("#C299FF")
-
+	var col: Color = RARITY_COLORS.get(best_rar, Color("#7AA2D4"))
 	cine_overlay.visible = true
 	cine_dial.pivot_offset = cine_dial.size * 0.5
 	cine_dial.rotation = 0.0
@@ -146,65 +191,187 @@ func _play_gacha_cinematic(results: Array) -> void:
 
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(cine_dial, "rotation", TAU * 1.5, 0.95).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(cine_dial, "modulate", col, 0.95)
+	tw.tween_property(cine_dial, "rotation", TAU * 1.5, 0.90).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(cine_dial, "modulate", col, 0.90)
 	await tw.finished
 
 	AudioManager.play_sfx("gacha_shatter")
 	cine_lbl.text = "✦ ÉCLAT %s RÉVÉLÉ ! ✦" % best_rar
-	await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(0.42).timeout
 	cine_overlay.visible = false
 
 
-func _show_results(results: Array) -> void:
+func present_results(results: Array) -> void:
+	_last_results = results
+	_solo_queue.clear()
+	for item in results:
+		var rar: String = str(item.get("rarity", "R"))
+		if bool(item.get("is_new", false)) or rar in ["SSR", "UR"] or results.size() == 1:
+			_solo_queue.append(item)
+	if _solo_queue.is_empty() and not results.is_empty():
+		_solo_queue.append(results[0])
+
+	if not _solo_queue.is_empty():
+		_solo_idx = 0
+		_show_solo_card(_solo_queue[0])
+	else:
+		_show_summary_grid(results)
+
+
+func _show_solo_card(item: Dictionary) -> void:
+	var ch := GameData.get_character(str(item["char_id"]))
+	var rar: String = str(item["rarity"])
+	var col: Color = RARITY_COLORS.get(rar, Color("#7AA2D4"))
+	var disc_name: String = str(GameData.disciplines.get(ch.get("discipline", ""), {}).get("name", ""))
+
+	solo_overlay.visible = true
+	reveal_overlay.visible = false
+	solo_glow.color = Color(col.r, col.g, col.b, 0.16)
+	var hd_p: String = str(ch.get("assets", {}).get("hd", ""))
+	if ResourceLoader.exists(hd_p):
+		solo_splash.texture = load(hd_p)
+
+	var stars := "★★★★" if rar == "UR" else ("★★★" if rar == "SSR" else ("★★" if rar == "SR" else "★"))
+	solo_rarity.text = "%s %s — %s" % [stars, rar, ("NOUVEAU PERSONNAGE !" if bool(item["is_new"]) else "DOUBLON RÉSONANCE")]
+	solo_rarity.modulate = col
+	solo_name.text = str(ch.get("name", item["char_id"]))
+	solo_title.text = "%s  |  %s  |  %s" % [ch.get("title", ""), ch.get("faction_name", ""), disc_name]
+	solo_quote.text = "« %s »" % str(ch.get("quote", "")).replace("\n", " ")
+	solo_status.text = ("Rejoint immédiatement votre équipe !" if bool(item["is_new"]) else "Constellation C%d débloquée (+%d Éclats d'Argent)" % [int(item["constellation"]), int(item["bonus_shards"])])
+	AudioManager.play_sfx("gacha_reveal_%s" % rar)
+
+	btn_next_solo.text = "Suivant (%d/%d) →" % [_solo_idx + 1, _solo_queue.size()] if _solo_idx + 1 < _solo_queue.size() else "Récapitulatif →"
+	btn_to_summary.visible = (_solo_queue.size() > 1 and _last_results.size() > 1)
+
+
+func _advance_solo_reveal() -> void:
+	_solo_idx += 1
+	if _solo_idx < _solo_queue.size():
+		_show_solo_card(_solo_queue[_solo_idx])
+	else:
+		solo_overlay.visible = false
+		if _last_results.size() > 1:
+			_show_summary_grid(_last_results)
+
+
+func _show_summary_grid(results: Array) -> void:
 	for c in reveal_grid.get_children():
 		c.queue_free()
 	var best_rank := 0
-	var best_char := GameData.get_character(results[0]["char_id"])
+	var best_char := GameData.get_character(str(results[0]["char_id"]))
 	var rank_val := {"R": 1, "SR": 2, "SSR": 3, "UR": 4}
 
 	for item in results:
-		var ch := GameData.get_character(item["char_id"])
-		var rar: String = item["rarity"]
+		var ch := GameData.get_character(str(item["char_id"]))
+		var rar: String = str(item["rarity"])
+		var col: Color = RARITY_COLORS.get(rar, Color("#7AA2D4"))
 		if int(rank_val.get(rar, 1)) > best_rank:
 			best_rank = int(rank_val.get(rar, 1))
 			best_char = ch
 
+		var frame := PanelContainer.new()
+		frame.custom_minimum_size = Vector2(204, 134)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.06, 0.08, 0.14, 0.94)
+		sb.border_color = col
+		sb.border_width_left = 2; sb.border_width_top = 2; sb.border_width_right = 2; sb.border_width_bottom = 2
+		sb.corner_radius_top_left = 8; sb.corner_radius_top_right = 8
+		sb.corner_radius_bottom_left = 8; sb.corner_radius_bottom_right = 8
+		sb.content_margin_left = 6; sb.content_margin_top = 6; sb.content_margin_right = 6; sb.content_margin_bottom = 6
+		frame.add_theme_stylebox_override("panel", sb)
+
 		var card := VBoxContainer.new()
-		card.custom_minimum_size = Vector2(180, 128)
+		card.alignment = BoxContainer.ALIGNMENT_CENTER
+		frame.add_child(card)
+
 		var tex := TextureRect.new()
-		tex.custom_minimum_size = Vector2(96, 96)
+		tex.custom_minimum_size = Vector2(78, 78)
 		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var av: String = ch.get("assets", {}).get("avatar", "")
+		var av: String = str(ch.get("assets", {}).get("avatar", ""))
 		if ResourceLoader.exists(av):
 			tex.texture = load(av)
 		card.add_child(tex)
 
 		var lbl := Label.new()
-		var status := "NOUVEAU !" if item["is_new"] else "C%d (+%d Éclats)" % [int(item["constellation"]), int(item["bonus_shards"])]
+		var status := "NOUVEAU !" if bool(item["is_new"]) else "C%d (+%d Éclats)" % [int(item["constellation"]), int(item["bonus_shards"])]
 		lbl.text = "[%s] %s\n%s" % [rar, ch.get("short_name", ch.get("name", "")), status]
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if rar == "UR": lbl.modulate = Color("#FFD966")
-		elif rar == "SSR": lbl.modulate = Color("#FFA94D")
-		elif rar == "SR": lbl.modulate = Color("#C299FF")
+		lbl.add_theme_font_size_override("font_size", 12)
+		lbl.modulate = col
 		card.add_child(lbl)
-		reveal_grid.add_child(card)
+		reveal_grid.add_child(frame)
 
-	var best_rar: String = best_char.get("rarity", "R")
-	AudioManager.play_sfx("gacha_reveal_%s" % best_rar)
-	var hd_p: String = best_char.get("assets", {}).get("hd", "")
+	var best_rar: String = str(best_char.get("rarity", "R"))
+	var hd_p: String = str(best_char.get("assets", {}).get("hd", ""))
 	if ResourceLoader.exists(hd_p):
 		reveal_hd.texture = load(hd_p)
-	reveal_quote.text = "%s (%s) — « %s »" % [best_char.get("name", ""), best_rar, best_char.get("quote", "").replace("\n", " ")]
+	reveal_quote.text = "%s (%s) — « %s »" % [best_char.get("name", ""), best_rar, str(best_char.get("quote", "")).replace("\n", " ")]
 	reveal_overlay.visible = true
 
 
 func _open_history() -> void:
+	modal_title.text = "Historique des Résonances (60 derniers tirages)"
+	modal_scroll.visible = true
+	modal_shop.visible = false
 	var hist: Array = ProgressionManager.state.get("gacha", {}).get("history", [])
 	var lines: Array[String] = []
 	for h in hist:
 		var ch := GameData.get_character(str(h.get("char_id", "")))
-		lines.append("[%s] %s — Bannière : %s" % [h.get("rarity", "?"), ch.get("name", h.get("char_id", "")), h.get("banner", "")])
-	history_text.text = "\n".join(lines) if not lines.is_empty() else "Aucun tirage enregistré pour l'instant."
-	history_panel.visible = true
+		lines.append("[b][%s][/b] %s — Bannière : %s" % [h.get("rarity", "?"), ch.get("name", h.get("char_id", "")), h.get("banner", "")])
+	modal_text.text = "\n".join(lines) if not lines.is_empty() else "Aucun tirage enregistré pour l'instant."
+	info_modal.visible = true
+
+
+func _open_rates() -> void:
+	modal_title.text = "Taux de Drop, Pity & Constellations"
+	modal_scroll.visible = true
+	modal_shop.visible = false
+	modal_text.text = "[b]Probabilités par Résonance :[/b]\n" \
+		+ "• [color=#FFD966]UR Mythique : 0,2 %%[/color] (Garanti via Spark à 250 tirages sur la bannière)\n" \
+		+ "• [color=#FFA94D]SSR : 1,8 %%[/color] (Soft Pity à partir du 65e tirage, Hard Pity garanti au 80e)\n" \
+		+ "• [color=#C299FF]SR : 10,0 %%[/color] (1 SR+ garanti tous les 10 tirages)\n" \
+		+ "• [color=#7AA2D4]R : 88,0 %%[/color]\n\n" \
+		+ "[b]Système de Doublons & Constellations (C0 → C6) :[/b]\n" \
+		+ "Chaque doublon débloque 1 nœud stellaire (jusqu'à C6) + 15 Éclats d'Argent (+60 si déjà C6).\n" \
+		+ "Les 24 personnages restent viables jusqu'en Endgame grâce aux rangs d'Éveil (1→5) et aux Éclats de Mémoire."
+	info_modal.visible = true
+
+
+func _open_shop() -> void:
+	modal_title.text = "Boutique d'Éclats d'Argent (%d disponibles)" % int(ProgressionManager.state.get("silver_shards", 0))
+	modal_scroll.visible = false
+	modal_shop.visible = true
+	for c in modal_shop.get_children():
+		c.queue_free()
+
+	var status := Label.new()
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.text = "Convertissez vos Éclats d'Argent en Perles ou ressources."
+	modal_shop.add_child(status)
+
+	var catalog := [
+		{"id": "pearls_160", "label": "160 Perles de Verre  —  30 Éclats"},
+		{"id": "pearls_1600", "label": "1 600 Perles de Verre  —  250 Éclats"},
+		{"id": "ink_40", "label": "40 Encre Mnésique  —  15 Éclats"},
+		{"id": "rare_memory", "label": "Forger 1 Éclat de Mémoire Rare  —  40 Éclats"},
+	]
+	for item in catalog:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 44)
+		btn.text = item["label"]
+		var iid: String = str(item["id"])
+		btn.pressed.connect(func():
+			var res := ProgressionManager.buy_shop_item(iid)
+			if res.get("ok", false):
+				AudioManager.play_sfx("ui_confirm")
+				status.text = str(res.get("msg", "Achat effectué !"))
+				status.modulate = Color("#7CE89B")
+				modal_title.text = "Boutique d'Éclats d'Argent (%d disponibles)" % int(ProgressionManager.state.get("silver_shards", 0))
+			else:
+				AudioManager.play_sfx("ui_click")
+				status.text = str(res.get("error", "Échec"))
+				status.modulate = Color("#FF8080")
+		)
+		modal_shop.add_child(btn)
+	info_modal.visible = true

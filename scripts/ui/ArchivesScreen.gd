@@ -1,7 +1,7 @@
 extends Control
-## Archives Mnésiques V2.0 :
-## - Codex complet des 24 personnages (avec triptyque de micro-expressions HD)
-## - Graphe Visuel des 14 Relations secrètes
+## Archives Mnésiques V3.0 Studio :
+## - Codex complet des 24 personnages avec triptyque de 3 micro-expressions HD
+## - Graphe Visuel des 14 Relations avec mini-avatars & surbrillance dorée interactive
 ## - 6 Quartiers & 10 Réactions Mnésiques.
 
 signal back_to_hub
@@ -13,7 +13,7 @@ signal back_to_hub
 @onready var lore_list: VBoxContainer = $Margin/VBox/Tabs/Val_dOrphee/Scroll/List
 
 var _graph_nodes: Dictionary = {}
-var _selected_rel_idx: int = 0
+var _selected_char_id: String = "seraphine"
 
 
 func _ready() -> void:
@@ -35,28 +35,33 @@ func refresh() -> void:
 		var aff := int(ProgressionManager.state.get("affinity_points", {}).get(c["id"], 0))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
-		var av := TextureRect.new()
-		av.custom_minimum_size = Vector2(72, 72)
-		av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var av_p: String = c.get("assets", {}).get("avatar", "")
-		if ResourceLoader.exists(av_p):
-			av.texture = load(av_p)
-		row.add_child(av)
+
+		var expr_box := HBoxContainer.new()
+		expr_box.add_theme_constant_override("separation", 6)
+		for e_idx in range(3):
+			var av := TextureRect.new()
+			av.custom_minimum_size = Vector2(68, 68)
+			av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			var p_p: String = str(c.get("assets", {}).get("portrait_%d" % e_idx, ""))
+			if ResourceLoader.exists(p_p):
+				av.texture = load(p_p)
+			expr_box.add_child(av)
+		row.add_child(expr_box)
 
 		var lbl := Label.new()
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		var secret_txt: String = c["secret"] if (owned and aff >= 10) else "[Débloquez ce personnage et augmentez son Affinité (>=10) pour révéler son secret]"
+		var secret_txt: String = str(c["secret"]) if (owned and aff >= 10) else "[Débloquez ce personnage et augmentez son Affinité (>=10) pour révéler son secret]"
 		lbl.text = "%02d. %s — %s [%s | %s]\n« %s »\nPsychologie : %s\nSecret : %s" % [
 			int(c["num"]), c["name"], c["title"], c["rarity"], c["faction_name"],
-			c["quote"].replace("\n", " "), c["psychology"], secret_txt
+			str(c["quote"]).replace("\n", " "), c["psychology"], secret_txt
 		]
 		row.add_child(lbl)
 		chars_list.add_child(row)
 		chars_list.add_child(HSeparator.new())
 
-	# Graphe interactif des 14 Relations : 2 colonnes face à face pour voir toutes les liaisons clairement
+	# Graphe interactif des 14 Relations en 2 colonnes face à face avec mini-avatars
 	var left_col: Array[String] = []
 	var right_col: Array[String] = []
 	for rel in GameData.relations:
@@ -66,16 +71,17 @@ func refresh() -> void:
 			right_col.append(rel["b"])
 	for idx_l in range(left_col.size()):
 		var cid := left_col[idx_l]
-		var pos := Vector2(210.0, 28.0 + float(idx_l) * (360.0 / maxf(1.0, float(left_col.size() - 1))))
+		var pos := Vector2(215.0, 28.0 + float(idx_l) * (350.0 / maxf(1.0, float(left_col.size() - 1))))
 		_add_graph_node(cid, pos)
 	for idx_r in range(right_col.size()):
 		var cid := right_col[idx_r]
-		var pos := Vector2(960.0, 28.0 + float(idx_r) * (360.0 / maxf(1.0, float(right_col.size() - 1))))
+		var pos := Vector2(960.0, 28.0 + float(idx_r) * (350.0 / maxf(1.0, float(right_col.size() - 1))))
 		_add_graph_node(cid, pos)
-	graph_canvas.queue_redraw()
-	if not GameData.relations.is_empty():
-		var r0: Dictionary = GameData.relations[0]
-		rel_detail.text = "Cliquez sur un personnage du graphe pour voir ses liens.\nExemple : %s ↔ %s : %s" % [r0["a"], r0["b"], r0["label"]]
+
+	if not left_col.is_empty():
+		_select_graph_char(left_col[0])
+	else:
+		graph_canvas.queue_redraw()
 
 	var collected: Array = ProgressionManager.state.get("collected_secrets", [])
 	for d in GameData.districts:
@@ -104,25 +110,46 @@ func refresh() -> void:
 func _add_graph_node(cid: String, pos: Vector2) -> void:
 	_graph_nodes[cid] = pos
 	var ch := GameData.get_character(cid)
+	var holder := HBoxContainer.new()
+	holder.position = pos - Vector2(72, 16)
+	holder.custom_minimum_size = Vector2(144, 32)
+	holder.add_theme_constant_override("separation", 6)
+
+	var av := TextureRect.new()
+	av.custom_minimum_size = Vector2(28, 28)
+	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var av_p: String = str(ch.get("assets", {}).get("avatar", ""))
+	if ResourceLoader.exists(av_p):
+		av.texture = load(av_p)
+	holder.add_child(av)
+
 	var btn := Button.new()
-	btn.text = ch.get("short_name", cid)
-	btn.position = pos - Vector2(54, 15)
-	btn.custom_minimum_size = Vector2(108, 30)
-	btn.pressed.connect(func():
-		var rels: Array[String] = []
-		for r in GameData.relations:
-			if r["a"] == cid or r["b"] == cid:
-				rels.append("• %s ↔ %s : %s" % [
-					GameData.get_character(r["a"]).get("short_name", r["a"]),
-					GameData.get_character(r["b"]).get("short_name", r["b"]),
-					r["label"]
-				])
-		rel_detail.text = "%s (%s)\n%s" % [ch.get("name", cid), ch.get("faction_name", ""), "\n".join(rels)]
-	)
-	graph_canvas.add_child(btn)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.text = str(ch.get("short_name", cid))
+	btn.pressed.connect(func(): _select_graph_char(cid))
+	holder.add_child(btn)
+	graph_canvas.add_child(holder)
+
+
+func _select_graph_char(cid: String) -> void:
+	_selected_char_id = cid
+	var ch := GameData.get_character(cid)
+	var rels: Array[String] = []
+	for r in GameData.relations:
+		if r["a"] == cid or r["b"] == cid:
+			rels.append("• %s ↔ %s : %s" % [
+				GameData.get_character(r["a"]).get("short_name", r["a"]),
+				GameData.get_character(r["b"]).get("short_name", r["b"]),
+				r["label"]
+			])
+	rel_detail.text = "%s (%s)\n%s" % [ch.get("name", cid), ch.get("faction_name", ""), "\n".join(rels)]
+	graph_canvas.queue_redraw()
 
 
 func _draw_relations_graph() -> void:
 	for r in GameData.relations:
 		if _graph_nodes.has(r["a"]) and _graph_nodes.has(r["b"]):
-			graph_canvas.draw_line(_graph_nodes[r["a"]], _graph_nodes[r["b"]], Color(0.79, 0.68, 0.45, 0.55), 2.0)
+			var connected: bool = (r["a"] == _selected_char_id or r["b"] == _selected_char_id)
+			var col := Color("#FFE27A", 0.95) if connected else Color(0.55, 0.62, 0.78, 0.25)
+			graph_canvas.draw_line(_graph_nodes[r["a"]], _graph_nodes[r["b"]], col, 3.2 if connected else 1.5, true)

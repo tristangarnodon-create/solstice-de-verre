@@ -28,7 +28,7 @@ theme_override_constants/margin_bottom = 20
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
@@ -42,7 +42,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 24
-text = "Épreuves des Rémanences (Boss Rush — Rangs S / SS / SSS)"
+text = "Épreuves des Rémanences (Boss Rush)"
+
+[node name="GuideLbl" type="Label" parent="Margin/VBox"]
+modulate = Color(0.88, 0.78, 0.54, 1)
+layout_mode = 2
+horizontal_alignment = 1
+text = "Rangs : SSS >= 120 pts · SS >= 100 · S >= 80  |  +12 pts par Parade/Esquive Parfaite, -25 pts si un Diurne est brisé"
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
 layout_mode = 2
@@ -51,6 +57,6 @@ size_flags_vertical = 3
 [node name="BossGrid" type="GridContainer" parent="Margin/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-columns = 3
+columns = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16

@@ -1,17 +1,25 @@
 extends Control
-## Écran Titre V2.0 — Solstice de Verre :
-## Cadran 03h59 animé, pluie cristalline, résumé de progression et lancement direct.
+## Écran Titre V3.0 Studio — Solstice de Verre :
+## Panorama nocturne pixel art 32-bit, Séraphine HD, cadran 03h59 animé et Options accessibles dès le menu.
 
+@onready var bg_art: TextureRect = $BG
 @onready var hero_art: TextureRect = $HBox/HeroSplash
 @onready var dial: TextureRect = $ClockDial
 @onready var save_info: Label = $HBox/Menu/SaveInfo
 @onready var btn_continue: Button = $HBox/Menu/BtnContinue
 @onready var btn_new: Button = $HBox/Menu/BtnNew
+@onready var btn_options: Button = $HBox/Menu/BtnOptions
 @onready var btn_quit: Button = $HBox/Menu/BtnQuit
+@onready var settings_modal: Control = $SettingsModal
+
+var _settings_scene := preload("res://scenes/ui/SettingsScreen.tscn")
 
 
 func _ready() -> void:
+	settings_modal.visible = false
 	AudioManager.play_music("theme_title")
+	if ResourceLoader.exists("res://assets/pixel/ui/title_bg.png"):
+		bg_art.texture = load("res://assets/pixel/ui/title_bg.png")
 	if ResourceLoader.exists("res://assets/hd/01_seraphine_valmont_hd.png"):
 		hero_art.texture = load("res://assets/hd/01_seraphine_valmont_hd.png")
 	if dial and ResourceLoader.exists("res://assets/pixel/ui/clock_dial.png"):
@@ -38,8 +46,22 @@ func _ready() -> void:
 		ProgressionManager.init_new_game()
 		get_tree().change_scene_to_file("res://scenes/boot/GameRoot.tscn")
 	)
+	btn_options.pressed.connect(_open_options)
 	btn_quit.visible = not OS.has_feature("mobile")
 	btn_quit.pressed.connect(func(): get_tree().quit())
+
+
+func _open_options() -> void:
+	AudioManager.play_sfx("ui_click")
+	for c in settings_modal.get_children():
+		c.queue_free()
+	var st := _settings_scene.instantiate()
+	settings_modal.add_child(st)
+	settings_modal.visible = true
+	st.back_to_hub.connect(func():
+		settings_modal.visible = false
+		st.queue_free()
+	)
 
 
 func _process(delta: float) -> void:

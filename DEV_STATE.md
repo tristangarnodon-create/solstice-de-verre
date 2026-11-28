@@ -7,7 +7,7 @@
 - [x] **Phase V3-2** — OST Acoustique & Modélisation Physique (Karplus-Strong, piano dynamique, violoncelle formants, réverbération Schroeder, 48–56s)
 - [x] **Phase V3-3** — Combat Studio (HUD avatars HD, barre Posture Boss, Combo/Style, ActionBar cooldowns, Hitstop, Tutoriel Acte 1 Ch 1)
 - [x] **Phase V3-4** — Dialogues avec décors pixel art & 4 mini-jeux dessinés, Hub explorable + Boutique d'Éclats d'Argent
-- [ ] **Phase V3-5** — Gacha révélations HD individuelles, Roster Cartes + Carte Stellaire Constellations C0→C6, Écran Titre, Endgame & Archives
+- [x] **Phase V3-5** — Gacha révélations HD individuelles, Roster Cartes + Carte Stellaire Constellations C0→C6, Écran Titre, Endgame & Archives
 - [ ] **Phase V3-6** — Audit visuel 10 captures GPU réelles, Suite QA V3.0, Re-builds Windows / Android / iOS & Push GitHub final
 
 ## Livrables Compilés Locaux (V2.0 à rafraîchir en V3-6)

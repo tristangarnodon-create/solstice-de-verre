@@ -1,5 +1,6 @@
 extends Control
-## Épreuves des Rémanences V2.0 : Boss Rush haute difficulté à rangs B / A / S / SS / SSS.
+## Épreuves des Rémanences V3.0 Studio :
+## Cartes Boss Rush enrichies avec aperçu pixel art 112x112 + légende des rangs B / A / S / SS / SSS.
 
 signal back_to_hub
 signal launch_boss(cfg: Dictionary)
@@ -18,14 +19,49 @@ func refresh() -> void:
 		c.queue_free()
 	var ranks: Dictionary = ProgressionManager.state.get("endgame", {}).get("boss_ranks", {})
 	for b in GameData.bosses:
-		var bid: String = b["id"]
-		var best: String = ranks.get(bid, "—")
-		var disc_name: String = GameData.disciplines.get(b["discipline"], {}).get("name", b["discipline"])
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(310, 130)
-		btn.text = "%s\n%s\nPhases: %d | %s\nMeilleur Rang : %s | +%d Perles" % [
-			b["name"], b["title"], int(b["phases"]), disc_name.split("(")[0].strip_edges(), best, int(b.get("reward_pearls", 300))
+		var bid: String = str(b["id"])
+		var best: String = str(ranks.get(bid, "—"))
+		var disc_name: String = str(GameData.disciplines.get(b["discipline"], {}).get("name", b["discipline"])).split("(")[0].strip_edges()
+
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(560, 146)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 14)
+		card.add_child(hb)
+
+		var preview := TextureRect.new()
+		preview.custom_minimum_size = Vector2(112, 112)
+		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var sh_p := "res://assets/pixel/bosses/%s_sheet.png" % bid
+		if ResourceLoader.exists(sh_p):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = load(sh_p)
+			atlas.region = Rect2(0, 0, 112, 112)
+			preview.texture = atlas
+		hb.add_child(preview)
+
+		var vb := VBoxContainer.new()
+		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb.add_theme_constant_override("separation", 4)
+		hb.add_child(vb)
+
+		var title := Label.new()
+		title.add_theme_font_size_override("font_size", 18)
+		title.text = "%s — %s" % [b["name"], b["title"]]
+		vb.add_child(title)
+
+		var info := Label.new()
+		info.text = "Phases : %d  |  Discipline : %s\nMeilleur Rang : %s  |  Récompense : +%d Perles" % [
+			int(b["phases"]), disc_name, best, int(b.get("reward_pearls", 300))
 		]
+		vb.add_child(info)
+
+		var btn := Button.new()
+		btn.text = "Défier %s" % b["name"]
 		btn.pressed.connect(func():
 			AudioManager.play_sfx("ui_confirm")
 			launch_boss.emit({
@@ -36,4 +72,5 @@ func refresh() -> void:
 				"boss_rush_id": bid,
 			})
 		)
-		boss_grid.add_child(btn)
+		vb.add_child(btn)
+		boss_grid.add_child(card)

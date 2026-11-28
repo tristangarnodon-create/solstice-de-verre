@@ -28,10 +28,11 @@ theme_override_constants/margin_bottom = 24
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="BtnBack" type="Button" parent="Margin/VBox/Header"]
 layout_mode = 2
@@ -57,10 +58,18 @@ text = "Étage 1"
 [node name="PerksLbl" type="Label" parent="Margin/VBox"]
 layout_mode = 2
 horizontal_alignment = 1
+autowrap_mode = 2
 text = "Bénédictions : Aucune"
 
 [node name="ChoicesBox" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 alignment = 1
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
+
+[node name="BtnCashOut" type="Button" parent="Margin/VBox"]
+visible = false
+custom_minimum_size = Vector2(360, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Encaisser & Rentrer au Refuge"

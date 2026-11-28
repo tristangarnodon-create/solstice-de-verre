@@ -15,23 +15,27 @@ scale = Vector2(2, 2)
 [node name="Walls" type="StaticBody2D" parent="."]
 
 [node name="Top" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(-450, -240, 450, -240, 450, -260, -450, -260)
+polygon = PackedVector2Array(-580, -240, 580, -240, 580, -265, -580, -265)
 
 [node name="Bottom" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(-450, 220, 450, 220, 450, 240, -450, 240)
+polygon = PackedVector2Array(-580, 290, 580, 290, 580, 315, -580, 315)
 
 [node name="Left" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(-470, -250, -450, -250, -450, 230, -470, 230)
+polygon = PackedVector2Array(-580, -250, -560, -250, -560, 300, -580, 300)
 
 [node name="Right" type="CollisionPolygon2D" parent="Walls"]
-polygon = PackedVector2Array(450, -250, 470, -250, 470, 230, 450, 230)
+polygon = PackedVector2Array(560, -250, 580, -250, 580, 300, 560, 300)
 
 [node name="Interactables" type="Node2D" parent="."]
 
 [node name="PlayerController" parent="." instance=ExtResource("2")]
 
 [node name="Camera2D" type="Camera2D" parent="PlayerController"]
-zoom = Vector2(1.4, 1.4)
+zoom = Vector2(1.25, 1.25)
+limit_left = -640
+limit_top = -360
+limit_right = 640
+limit_bottom = 360
 position_smoothing_enabled = true
 
 [node name="WhiteHourRain" type="CPUParticles2D" parent="."]

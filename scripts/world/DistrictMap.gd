@@ -79,7 +79,7 @@ func _load_district() -> void:
 		var chest := Sprite2D.new()
 		chest.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		chest.texture = load("res://assets/pixel/props/memory_chest.png")
-		chest.position = Vector2(-260 + i * 260, -130 + (i % 2) * 180)
+		chest.position = Vector2(-340 + i * 340, -90 + (i % 2) * 180)
 		chest.set_meta("kind", "secret")
 		chest.set_meta("secret_name", sname)
 		interactables_root.add_child(chest)
@@ -88,7 +88,7 @@ func _load_district() -> void:
 	var portal := Sprite2D.new()
 	portal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portal.texture = load("res://assets/pixel/props/quest_portal.png")
-	portal.position = Vector2(280, 30)
+	portal.position = Vector2(360, 40)
 	portal.set_meta("kind", "combat")
 	interactables_root.add_child(portal)
 
@@ -98,7 +98,7 @@ func _load_district() -> void:
 			var di := Sprite2D.new()
 			di.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			di.texture = load("res://assets/pixel/props/diurne_frozen.png")
-			di.position = Vector2(-180 + j * 170, 120)
+			di.position = Vector2(-240 + j * 220, 145)
 			di.set_meta("kind", "diurne")
 			interactables_root.add_child(di)
 
