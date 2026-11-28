@@ -197,6 +197,57 @@ func add_silver_shards(amount: int) -> void:
 	currency_changed.emit()
 
 
+func spend_silver_shards(amount: int) -> bool:
+	var cur := int(state.get("silver_shards", 0))
+	if cur < amount:
+		return false
+	state["silver_shards"] = cur - amount
+	currency_changed.emit()
+	return true
+
+
+func buy_shop_item(item_id: String) -> Dictionary:
+	match item_id:
+		"pearls_160":
+			if not spend_silver_shards(30):
+				return {"ok": false, "error": "Éclats d'Argent insuffisants (30 requis)."}
+			add_pearls(160)
+			save_now()
+			return {"ok": true, "msg": "+160 Perles de Verre acquises !"}
+		"pearls_1600":
+			if not spend_silver_shards(250):
+				return {"ok": false, "error": "Éclats d'Argent insuffisants (250 requis)."}
+			add_pearls(1600)
+			save_now()
+			return {"ok": true, "msg": "+1 600 Perles de Verre acquises !"}
+		"ink_40":
+			if not spend_silver_shards(15):
+				return {"ok": false, "error": "Éclats d'Argent insuffisants (15 requis)."}
+			add_mnemonic_ink(40)
+			save_now()
+			return {"ok": true, "msg": "+40 Encre Mnésique acquise !"}
+		"rare_memory":
+			if not spend_silver_shards(40):
+				return {"ok": false, "error": "Éclats d'Argent insuffisants (40 requis)."}
+			var sets := GameData.memory_sets
+			var sid: String = str(sets[randi() % sets.size()]["id"]) if not sets.is_empty() else "set_fil_argent"
+			var slots := ["Fragment", "Sceau", "Pendule", "Écho"]
+			var slot: String = slots[randi() % slots.size()]
+			var item := {
+				"uid": "mem_rare_%d_%d" % [Time.get_unix_time_from_system(), randi() % 99999],
+				"set_id": sid,
+				"slot": slot,
+				"level": 2,
+				"atk_flat": randi_range(24, 38),
+				"hp_flat": randi_range(100, 180),
+			}
+			state["memory_inventory"].append(item)
+			save_now()
+			state_changed.emit()
+			return {"ok": true, "msg": "Éclat Rare [%s] forgé (+%d ATQ / +%d PV) !" % [slot, int(item["atk_flat"]), int(item["hp_flat"])]}
+	return {"ok": false, "error": "Article inconnu."}
+
+
 func add_mnemonic_ink(amount: int) -> void:
 	state["mnemonic_ink"] = max(0, int(state.get("mnemonic_ink", 0)) + amount)
 	currency_changed.emit()

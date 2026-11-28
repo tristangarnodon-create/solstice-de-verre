@@ -11,13 +11,49 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
+[node name="SceneBackdrop" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
 [node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.04, 0.05, 0.09, 0.90)
+color = Color(0.03, 0.04, 0.08, 0.62)
+
+[node name="RainFX" type="CPUParticles2D" parent="."]
+position = Vector2(640, 260)
+amount = 48
+lifetime = 3.2
+emission_shape = 3
+emission_rect_extents = Vector2(640, 320)
+gravity = Vector2(0, 7)
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color = Color(0.75, 0.9, 1.0, 0.35)
+
+[node name="LocationPill" type="PanelContainer" parent="."]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 340.0
+offset_bottom = 50.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="LocationPill"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "◆ La Grande Verrière — 03h59"
 
 [node name="Stage" type="Control" parent="."]
 layout_mode = 1
@@ -33,9 +69,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 86.0
-offset_top = -220.0
-offset_right = 366.0
-offset_bottom = 220.0
+offset_top = -215.0
+offset_right = 376.0
+offset_bottom = 225.0
 grow_vertical = 2
 mouse_filter = 2
 
@@ -57,7 +93,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.05, 0.06, 0.11, 0.82)
+color = Color(0.05, 0.06, 0.11, 0.85)
 
 [node name="RightPortraitPanel" type="PanelContainer" parent="Stage"]
 visible = false
@@ -67,10 +103,10 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -366.0
-offset_top = -220.0
+offset_left = -376.0
+offset_top = -215.0
 offset_right = -86.0
-offset_bottom = 220.0
+offset_bottom = 225.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -93,7 +129,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.05, 0.06, 0.11, 0.82)
+color = Color(0.05, 0.06, 0.11, 0.85)
 
 [node name="DialogueBox" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -158,10 +194,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -170.0
-offset_right = 280.0
-offset_bottom = 70.0
+offset_left = -310.0
+offset_top = -205.0
+offset_right = 310.0
+offset_bottom = 85.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -182,7 +218,7 @@ autowrap_mode = 2
 text = "Instructions"
 
 [node name="Stage" type="Control" parent="MinigamePanel/VBox"]
-custom_minimum_size = Vector2(520, 145)
+custom_minimum_size = Vector2(580, 185)
 layout_mode = 2
 
 [node name="LogPanel" type="PanelContainer" parent="."]

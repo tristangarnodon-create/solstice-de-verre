@@ -1,7 +1,9 @@
 extends Control
-## Hub Vivant V2.0 :
-## Utilise la vraie carte architecturale hub_refuge_{day,white}.png + Tramway Fantôme,
-## Banters de Duo entre persos liés, pastilles de notification, et accès aux 24 Chapitres d'Affinité.
+## Hub Vivant V3.0 Studio :
+## - Carte 640x360 pixel-perfect (scale 2.0) + Tramway Fantôme
+## - NPCs chibis 64x64 bornés strictement dans la zone praticable (y: 235..440) avec pilules sombres
+## - Personnage joueur déplaçable [ZQSD/Flèches] + [F] ou clic direct sur un allié pour lancer son Chapitre d'Affinité
+## - Boutique d'Éclats d'Argent intégrée.
 
 signal open_campaign
 signal open_districts
@@ -13,22 +15,36 @@ signal open_archives
 signal open_settings
 signal start_affinity_dialogue(char_id: String)
 
+@onready var world_viewport: SubViewportContainer = $WorldViewport
 @onready var floor_rect: Sprite2D = $WorldViewport/SubViewport/HubWorld/Floor
 @onready var tram_sprite: Sprite2D = $WorldViewport/SubViewport/HubWorld/Tram
 @onready var npcs_root: Node2D = $WorldViewport/SubViewport/HubWorld/NPCs
+@onready var player_lead: Sprite2D = $WorldViewport/SubViewport/HubWorld/PlayerLead
 @onready var currency_lbl: Label = $UI/TopBar/CurrencyLbl
+@onready var btn_shop: Button = $UI/TopBar/BtnShop
 @onready var time_btn: Button = $UI/TopBar/BtnCycle
-@onready var char_hint_lbl: Label = $UI/HubNotice
+@onready var char_hint_lbl: Label = $UI/NoticePill/HubNotice
 @onready var affinity_list: HBoxContainer = $UI/AffinityBar/Scroll/List
+@onready var shop_panel: PanelContainer = $UI/ShopPanel
+@onready var shop_status: Label = $UI/ShopPanel/VBox/StatusLbl
+@onready var shop_items: VBoxContainer = $UI/ShopPanel/VBox/Items
+@onready var btn_close_shop: Button = $UI/ShopPanel/VBox/BtnCloseShop
 
 var _npc_agents: Array = []
 var _duo_timer: float = 4.0
+var _lead_anim_t: float = 0.0
+var _nearest_npc_id: String = ""
 
 
 func _ready() -> void:
+	shop_panel.visible = false
 	ProgressionManager.state_changed.connect(refresh)
 	ProgressionManager.currency_changed.connect(_update_currencies)
 	time_btn.pressed.connect(_toggle_time)
+	btn_shop.pressed.connect(_open_shop)
+	btn_close_shop.pressed.connect(func(): shop_panel.visible = false)
+	world_viewport.gui_input.connect(_on_world_gui_input)
+
 	$UI/NavDock/BtnCampaign.pressed.connect(func(): open_campaign.emit())
 	$UI/NavDock/BtnDistricts.pressed.connect(func(): open_districts.emit())
 	$UI/NavDock/BtnGacha.pressed.connect(func(): open_gacha.emit())
@@ -37,7 +53,42 @@ func _ready() -> void:
 	$UI/NavDock/BtnBossRush.pressed.connect(func(): open_boss_rush.emit())
 	$UI/NavDock/BtnArchives.pressed.connect(func(): open_archives.emit())
 	$UI/NavDock/BtnSettings.pressed.connect(func(): open_settings.emit())
+	_populate_shop()
 	refresh()
+
+
+func _populate_shop() -> void:
+	for c in shop_items.get_children():
+		c.queue_free()
+	var catalog := [
+		{"id": "pearls_160", "label": "160 Perles de Verre  —  30 Éclats d'Argent"},
+		{"id": "pearls_1600", "label": "1 600 Perles de Verre (10x Résonance)  —  250 Éclats d'Argent"},
+		{"id": "ink_40", "label": "40 Encre Mnésique (Évolution)  —  15 Éclats d'Argent"},
+		{"id": "rare_memory", "label": "Forger 1 Éclat de Mémoire Rare  —  40 Éclats d'Argent"},
+	]
+	for item in catalog:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 42)
+		btn.text = item["label"]
+		var iid: String = str(item["id"])
+		btn.pressed.connect(func():
+			var res := ProgressionManager.buy_shop_item(iid)
+			if res.get("ok", false):
+				AudioManager.play_sfx("ui_confirm")
+				shop_status.text = str(res.get("msg", "Achat effectué !"))
+				shop_status.modulate = Color("#7CE89B")
+			else:
+				AudioManager.play_sfx("ui_click")
+				shop_status.text = str(res.get("error", "Échec"))
+				shop_status.modulate = Color("#FF8080")
+		)
+		shop_items.add_child(btn)
+
+
+func _open_shop() -> void:
+	shop_status.text = "Éclats disponibles : %d  |  Échange instantané" % int(ProgressionManager.state.get("silver_shards", 0))
+	shop_status.modulate = Color("#C9AE74")
+	shop_panel.visible = true
 
 
 func refresh() -> void:
@@ -49,13 +100,22 @@ func refresh() -> void:
 	if ResourceLoader.exists(map_path):
 		floor_rect.texture = load(map_path)
 		floor_rect.region_enabled = false
-		floor_rect.position = Vector2(640, 270)
-		floor_rect.scale = Vector2(2.67, 2.0)
+		floor_rect.position = Vector2(640, 360)
+		floor_rect.scale = Vector2(2.0, 2.0)
 
 	if tram_sprite and tram_sprite.texture == null and ResourceLoader.exists("res://assets/pixel/props/ghost_tram.png"):
 		tram_sprite.texture = load("res://assets/pixel/props/ghost_tram.png")
 	if tram_sprite:
 		tram_sprite.visible = white
+
+	var team: Array = ProgressionManager.state.get("active_team", ["seraphine"])
+	var lead_id: String = str(team[0]) if not team.is_empty() else "seraphine"
+	var lead_ch := GameData.get_character(lead_id)
+	var lead_sh: String = str(lead_ch.get("assets", {}).get("spritesheet", ""))
+	if ResourceLoader.exists(lead_sh):
+		player_lead.texture = load(lead_sh)
+		player_lead.hframes = 6
+		player_lead.vframes = 7
 
 	for n in npcs_root.get_children():
 		n.queue_free()
@@ -70,30 +130,54 @@ func refresh() -> void:
 		var ch := GameData.get_character(cid)
 		if ch.is_empty():
 			continue
-		var agent := Node2D.new()
-		agent.position = Vector2(140 + (idx % 6) * 180, 140 + (idx / 6) * 90)
-		var sp := Sprite2D.new()
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sp.scale = Vector2(2.1, 2.1)
-		var sheet_p: String = ch.get("assets", {}).get("spritesheet", "")
-		if ResourceLoader.exists(sheet_p):
-			sp.texture = load(sheet_p)
-			sp.hframes = 6
-			sp.vframes = 7
-		agent.add_child(sp)
-		var bark := Label.new()
-		bark.position = Vector2(-80, -68)
-		bark.custom_minimum_size = Vector2(160, 22)
-		bark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bark.add_theme_font_size_override("font_size", 11)
-		bark.text = ch.get("short_name", ch["name"])
-		agent.add_child(bark)
-		npcs_root.add_child(agent)
-		_npc_agents.append({
-			"node": agent, "sprite": sp, "bark": bark, "char_id": cid,
-			"dir": Vector2(randf_range(-1, 1), randf_range(-0.5, 0.5)).normalized(),
-			"timer": randf_range(0.5, 3.0), "frame_t": 0.0,
-		})
+		if cid != lead_id:
+			var agent := Node2D.new()
+			agent.position = Vector2(160 + (idx % 6) * 185, 345 + ((idx / 6) % 3) * 72)
+			var sp := Sprite2D.new()
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp.scale = Vector2(1.5, 1.5)
+			var sheet_p: String = str(ch.get("assets", {}).get("spritesheet", ""))
+			if ResourceLoader.exists(sheet_p):
+				sp.texture = load(sheet_p)
+				sp.hframes = 6
+				sp.vframes = 7
+			agent.add_child(sp)
+
+			# Pilule sombre derrière le nom pour lisibilité studio
+			var pill := PanelContainer.new()
+			pill.position = Vector2(-68, -74)
+			pill.custom_minimum_size = Vector2(136, 22)
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.04, 0.06, 0.11, 0.86)
+			sb.border_color = Color(0.79, 0.68, 0.45, 0.7)
+			sb.border_width_left = 1
+			sb.border_width_top = 1
+			sb.border_width_right = 1
+			sb.border_width_bottom = 1
+			sb.corner_radius_top_left = 5
+			sb.corner_radius_top_right = 5
+			sb.corner_radius_bottom_left = 5
+			sb.corner_radius_bottom_right = 5
+			sb.content_margin_left = 6
+			sb.content_margin_right = 6
+			sb.content_margin_top = 2
+			sb.content_margin_bottom = 2
+			pill.add_theme_stylebox_override("panel", sb)
+
+			var bark := Label.new()
+			bark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			bark.add_theme_font_size_override("font_size", 11)
+			bark.text = str(ch.get("short_name", ch["name"]))
+			pill.add_child(bark)
+			agent.add_child(pill)
+
+			npcs_root.add_child(agent)
+			_npc_agents.append({
+				"node": agent, "sprite": sp, "bark": bark, "char_id": cid,
+				"dir": Vector2(randf_range(-1, 1), randf_range(-0.4, 0.4)).normalized(),
+				"timer": randf_range(0.5, 3.0), "frame_t": 0.0,
+			})
+			idx += 1
 
 		var btn := Button.new()
 		var done: bool = cid in ProgressionManager.state.get("completed_affinity", [])
@@ -104,20 +188,30 @@ func refresh() -> void:
 			start_affinity_dialogue.emit(cid)
 		)
 		affinity_list.add_child(btn)
-		idx += 1
 
 	var pearls := int(ProgressionManager.state.get("pearls", 0))
 	$UI/NavDock/BtnGacha.text = "Résonance (Gacha) !" if pearls >= 160 else "Résonance (Gacha)"
 	var comp_cnt: int = ProgressionManager.state.get("completed_chapters", []).size()
 	$UI/NavDock/BtnCampaign.text = "Histoire (%d/16) !" % comp_cnt if comp_cnt < 16 else "Histoire (16/16)"
-	char_hint_lbl.text = "Refuge de Val-d'Orphée — %d/24 Alliés présents | Acte %d | Cliquez un allié en bas pour son Chapitre d'Affinité" % [
-		owned_ids.size(), ProgressionManager.current_act
-	]
+	char_hint_lbl.text = "Refuge — %d/24 Alliés | Déplacez-vous [ZQSD] ou cliquez directement sur un allié pour son Chapitre d'Affinité" % owned_ids.size()
+
+
+func _on_world_gui_input(event: InputEvent) -> void:
+	if shop_panel.visible:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var click_pos: Vector2 = event.position
+		for ag in _npc_agents:
+			var n: Node2D = ag["node"]
+			if n.position.distance_to(click_pos) <= 44.0:
+				AudioManager.play_sfx("ui_confirm")
+				start_affinity_dialogue.emit(str(ag["char_id"]))
+				return
 
 
 func _update_currencies() -> void:
 	var s := ProgressionManager.state
-	currency_lbl.text = "Perles: %d  |  Éclats d'Argent: %d  |  Encre: %d" % [
+	currency_lbl.text = "Perles: %d  |  Éclats: %d  |  Encre: %d" % [
 		int(s.get("pearls", 0)), int(s.get("silver_shards", 0)), int(s.get("mnemonic_ink", 0))
 	]
 
@@ -130,32 +224,56 @@ func _toggle_time() -> void:
 
 func _process(delta: float) -> void:
 	var white := bool(ProgressionManager.state.get("is_white_hour", true))
-	_duo_timer -= delta
-	if _duo_timer <= 0.0:
-		_duo_timer = 7.5
-		for duo in GameData.hub_duos:
-			if ProgressionManager.is_char_owned(duo["a"]) and ProgressionManager.is_char_owned(duo["b"]) and randf() < 0.45:
-				char_hint_lbl.text = "%s   |   %s" % [duo["lines"][0], duo["lines"][1]]
-				break
 
+	# Déplacement du leader dans le Refuge
+	var move_v := InputManager.get_move_vector() if not shop_panel.visible else Vector2.ZERO
+	_lead_anim_t += delta
+	if move_v.length() > 0.1:
+		player_lead.position += move_v * 180.0 * delta
+		player_lead.position.x = clampf(player_lead.position.x, 110.0, 1130.0)
+		player_lead.position.y = clampf(player_lead.position.y, 320.0, 525.0)
+		player_lead.flip_h = move_v.x < -0.05
+		player_lead.frame = 6 + (int(_lead_anim_t * 10.0) % 6)
+	else:
+		player_lead.frame = int(_lead_anim_t * 6.0) % 6
+
+	_nearest_npc_id = ""
 	for ag in _npc_agents:
 		var n: Node2D = ag["node"]
 		var sp: Sprite2D = ag["sprite"]
+		if n.position.distance_to(player_lead.position) <= 62.0 and _nearest_npc_id == "":
+			_nearest_npc_id = str(ag["char_id"])
+			var ch := GameData.get_character(_nearest_npc_id)
+			char_hint_lbl.text = "[F] Parler à %s (Chapitre d'Affinité)" % str(ch.get("name", _nearest_npc_id))
+
 		ag["timer"] -= delta
 		ag["frame_t"] += delta
 		if ag["timer"] <= 0.0:
-			ag["timer"] = randf_range(2.2, 4.8)
-			ag["dir"] = Vector2(randf_range(-1, 1), randf_range(-0.5, 0.5)).normalized() if randf() < 0.65 else Vector2.ZERO
-			if randf() < 0.45:
+			ag["timer"] = randf_range(2.4, 5.0)
+			ag["dir"] = Vector2(randf_range(-1, 1), randf_range(-0.35, 0.35)).normalized() if randf() < 0.6 else Vector2.ZERO
+			if randf() < 0.40:
 				var barks: Array = GameData.hub_barks.get(ag["char_id"], {}).get("white_hour" if white else "day", [])
 				if not barks.is_empty():
-					ag["bark"].text = str(barks[randi() % barks.size()]).substr(0, 34) + "…"
+					ag["bark"].text = str(barks[randi() % barks.size()]).substr(0, 28) + "…"
 		var dvec: Vector2 = ag["dir"]
-		n.position += dvec * 32.0 * delta
-		n.position.x = clampf(n.position.x, 80.0, 1180.0)
-		n.position.y = clampf(n.position.y, 110.0, 400.0)
+		n.position += dvec * 28.0 * delta
+		n.position.x = clampf(n.position.x, 110.0, 1130.0)
+		n.position.y = clampf(n.position.y, 320.0, 525.0)
 		if dvec.length() > 0.1:
 			sp.flip_h = dvec.x < 0.0
 			sp.frame = 6 + (int(ag["frame_t"] * 7.0) % 6)
 		else:
 			sp.frame = int(ag["frame_t"] * 4.0) % 6
+
+	if _nearest_npc_id != "" and Input.is_action_just_pressed("interact"):
+		AudioManager.play_sfx("ui_confirm")
+		start_affinity_dialogue.emit(_nearest_npc_id)
+
+	_duo_timer -= delta
+	if _duo_timer <= 0.0:
+		_duo_timer = 7.5
+		if _nearest_npc_id == "":
+			for duo in GameData.hub_duos:
+				if ProgressionManager.is_char_owned(duo["a"]) and ProgressionManager.is_char_owned(duo["b"]) and randf() < 0.45:
+					char_hint_lbl.text = "%s   |   %s" % [duo["lines"][0], duo["lines"][1]]
+					break

@@ -21,29 +21,33 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 60.0
-offset_bottom = -140.0
 stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="WorldViewport"]
 handle_input_locally = false
-size = Vector2i(1280, 520)
+size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="HubWorld" type="Node2D" parent="WorldViewport/SubViewport"]
 
 [node name="Floor" type="Sprite2D" parent="WorldViewport/SubViewport/HubWorld"]
 texture_filter = 1
-texture_repeat = 2
-position = Vector2(640, 260)
+position = Vector2(640, 360)
 scale = Vector2(2, 2)
 
 [node name="Tram" type="Sprite2D" parent="WorldViewport/SubViewport/HubWorld"]
 texture_filter = 1
-position = Vector2(1080, 120)
-scale = Vector2(2, 2)
+position = Vector2(1075, 165)
+scale = Vector2(1.5, 1.5)
 
 [node name="NPCs" type="Node2D" parent="WorldViewport/SubViewport/HubWorld"]
+
+[node name="PlayerLead" type="Sprite2D" parent="WorldViewport/SubViewport/HubWorld"]
+texture_filter = 1
+position = Vector2(640, 440)
+scale = Vector2(1.55, 1.55)
+hframes = 6
+vframes = 7
 
 [node name="UI" type="Control" parent="."]
 layout_mode = 1
@@ -57,10 +61,10 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 18.0
-offset_top = 12.0
+offset_top = 10.0
 offset_right = -18.0
-offset_bottom = 50.0
-theme_override_constants/separation = 14
+offset_bottom = 48.0
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="UI/TopBar"]
 layout_mode = 2
@@ -73,18 +77,26 @@ size_flags_horizontal = 3
 horizontal_alignment = 1
 text = "Perles: 0"
 
+[node name="BtnShop" type="Button" parent="UI/TopBar"]
+layout_mode = 2
+text = "Boutique d'Éclats"
+
 [node name="BtnCycle" type="Button" parent="UI/TopBar"]
 layout_mode = 2
 text = "Heure Blanche (03h59)"
 
-[node name="HubNotice" type="Label" parent="UI"]
+[node name="NoticePill" type="PanelContainer" parent="UI"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 18.0
-offset_top = 64.0
+offset_top = 56.0
 offset_right = -18.0
-offset_bottom = 90.0
+offset_bottom = 86.0
+mouse_filter = 2
+
+[node name="HubNotice" type="Label" parent="UI/NoticePill"]
+layout_mode = 2
 text = "Refuge"
 
 [node name="AffinityBar" type="PanelContainer" parent="UI"]
@@ -160,3 +172,43 @@ text = "Archives"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Options"
+
+[node name="ShopPanel" type="PanelContainer" parent="UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -185.0
+offset_right = 280.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/ShopPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="UI/ShopPanel/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+text = "Boutique d'Éclats d'Argent"
+
+[node name="StatusLbl" type="Label" parent="UI/ShopPanel/VBox"]
+modulate = Color(0.79, 0.68, 0.45, 1)
+layout_mode = 2
+horizontal_alignment = 1
+text = "Échangez vos Éclats d'Argent obtenus en double."
+
+[node name="Items" type="VBoxContainer" parent="UI/ShopPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BtnCloseShop" type="Button" parent="UI/ShopPanel/VBox"]
+layout_mode = 2
+text = "Fermer"
