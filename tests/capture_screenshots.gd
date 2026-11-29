@@ -1,7 +1,7 @@
 extends SceneTree
-## Capture de 16 vrais screenshots GPU pour l'audit visuel complet V8.0.
+## Capture de 16 vrais screenshots GPU pour l'audit visuel complet V9.0.
 
-const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v8"
+const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v9"
 
 
 func _init() -> void:
@@ -145,5 +145,10 @@ func _run_captures() -> void:
 	await process_frame
 
 	pm.init_new_game()
-	print("ALL_V8_SCREENSHOTS_CAPTURED")
+	var am := root.get_node_or_null("AudioManager")
+	if am:
+		am.call("stop_all")
+	await process_frame
+	await process_frame
+	print("ALL_V9_SCREENSHOTS_CAPTURED")
 	quit(0)

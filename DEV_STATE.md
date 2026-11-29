@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V8.0 Ultimate Gameplay Fidelity — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V9.0 Gold Master Polish — TERMINÉ)
 
-> Édition **Solstice de Verre V8.0 Ultimate Gameplay Fidelity** terminée, testée (`19/19` scènes, `ALL_V8_QA_TESTS_PASSED`), auditée sur GPU (`16/16` captures) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V9.0 Gold Master Polish** terminée, auditée sur GPU (`16/16` captures `screens_v9/`), testée (`19/19` scènes, `ALL_V9_QA_TESTS_PASSED`, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
 
-## Avancement V8.0 (Fidélité 100 % Mécanique & Polish Multiplateforme)
+## Avancement V9.0 (Finition Technique, Accessibilité Manette & Thème Doré)
+- [x] **V9-1 Raffinement Relique R0–R5, D-Pad & Arrêt Audio Propre** — Déblocage automatique des paliers de raffinement de relique (`relic_refine` `R0→R5` aux niveaux `8/16/24/32/40`) dans `ProgressionManager.upgrade_relic()`, exposition explicite de `relic_refine` et `relic_sig_bonus` dans `get_effective_stats()`, affichage `R0..R5 (+15 %..+30 % Comp/Ult)` et repère `★R1..R5` dans `RosterScreen`, mappage complet des touches D-Pad (`button_index` `13/11/14/12`) sur `switch_1..4` dans `project.godot` + documentation dans `SettingsScreen`, et méthode `AudioManager.stop_all()` + garde headless & `_notification()` supprimant totalement les fuites `AudioStreamOggVorbis` à l'extinction.
+- [x] **V9-2 Enrichissement du Thème `theme_solstice.tres`** — Extension à 10 sous-ressources `StyleBoxFlat` (`load_steps=11`) ajoutant les styles dorés `Button/styles/focus`, `ProgressBar/styles/background`, et l'habillage complet `TabContainer/*` (`tab_selected`, `tab_unselected`, `tab_hovered`, `panel`, couleurs de police sélectionnée/non sélectionnée).
+- [x] **V9-3 / V9-4 QA V9.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` enrichie (raffinement relique `R0→R1`, D-Pad `InputMap`, validation croisée intégrale des chapitres `story_acts` -> `districts`/`bosses`/`enemies`/`characters`, `Scènes vérifiées V9.0: 19/19`, `ALL_V9_QA_TESTS_PASSED`, `QA_EXIT=0`), audit visuel **16 captures GPU** (`screens_v9/`, `ALL_V9_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V8.0 (Base Complétée)
 - [x] **V8-1 24/24 Passifs Personnages & Reliques Signatures** — Câblage complet des 9 derniers passifs (`seraphine`, `eliott`, `isolde`, `noemi`, `maelis`, `viktorien`, `malachie`, `yuna`, `dante`) + ajustements exacts (`veronica` +30 %, `eleonore` +20 %), passif d'Affinité Relique Signature (`+15 %` + `3 %/raffinement` en Compétence/Ultime), protection des Diurnes par Noémi (`FrozenDiurne.gd`), et récompenses échelonnées par Boss Rush (`reward_pearls` 320→1200 + 150 bonus amélioration de rang).
 - [x] **V8-2 Équilibrage Faille, Plein Écran, Import Sécurisé & Tactile** — Limitation du Sanctuaire de Soin dans `RiftRoguelite` aux paliers multiples de 3 + rotation des 8 Boss, mode Plein Écran PC (`SaveManager.apply_display_mode` + `BtnFullscreen`), `ProgressionManager.import_state()` avec migration, support tactile direct sur les alliés du Refuge (`LivingHub`), et réinitialisation anti-blocage du joystick (`TouchControls`) + `fit_to_longest_item = false` dans `RosterScreen`.
 - [x] **V8-3 / V8-4 QA V8.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` (`Scènes vérifiées V8.0: 19/19`, `ALL_V8_QA_TESTS_PASSED`), audit visuel **16 captures GPU** (`ALL_V8_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -31,7 +36,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V8.0 Ultimate Gameplay Fidelity)
-- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,54 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (106,89 Mo — `arm64-v8a`, manifeste et assets vérifiés)
-- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + pipeline GitHub Actions `.github/workflows/build_ios.yml`
+## Livrables Compilés Locaux (V9.0 Gold Master Polish)
+- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,55 Mo — `WIN_SMOKE_EXIT=0`)
+- **Android** : `builds/android/SolsticeDeVerre.apk` (106,90 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
+- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,26 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`

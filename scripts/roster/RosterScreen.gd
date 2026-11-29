@@ -234,14 +234,16 @@ func _refresh_detail() -> void:
 	var lvl := int(prog.get("level", 1))
 	var awk := int(prog.get("awakening", 0))
 	var rl := int(prog.get("relic_level", 1))
+	var rel_ref := int(prog.get("relic_refine", int(eff.get("relic_refine", 0))))
+	var rel_pct := int(roundf(float(eff.get("relic_sig_bonus", 0.15 + 0.03 * float(rel_ref))) * 100.0))
 	var c_lvl := int(prog.get("constellation", 0))
 
 	detail_lbl.text = "[b]%s[/b] — %s (%s | %s)\nDiscipline : %s | Rôle : %s (%s)\n\n" % [
 		ch["name"], ch["title"], ch["rarity"], ch["faction_name"], disc_name, ch["role"], ch["range"]
 	]
 	if owned:
-		detail_lbl.text += "Niveau %d/60 | Éveil %d/5 | Constellation C%d/6 | Relique Nv.%d\nPV: %d | ATQ: %d | DÉF: %d | Crit: %d%%\n\n" % [
-			lvl, awk, c_lvl, rl, int(eff["hp"]), int(eff["atk"]), int(eff["def"]), int(float(eff["crit_rate"]) * 100.0)
+		detail_lbl.text += "Niveau %d/60 | Éveil %d/5 | Constellation C%d/6 | Relique Nv.%d (R%d · +%d%% Comp/Ult)\nPV: %d | ATQ: %d | DÉF: %d | Crit: %d%%\n\n" % [
+			lvl, awk, c_lvl, rl, rel_ref, rel_pct, int(eff["hp"]), int(eff["atk"]), int(eff["def"]), int(float(eff["crit_rate"]) * 100.0)
 		]
 	else:
 		detail_lbl.text += "[Personnage non obtenu — invoquez sur les bannières ou progressez en Histoire]\n\n"
@@ -264,7 +266,14 @@ func _refresh_detail() -> void:
 	btn_awk.disabled = not owned or awk >= 5
 	btn_awk.text = "Éveil (%d Éclats)" % (20 + awk * 15) if awk < 5 else "Éveil MAX"
 	btn_relic.disabled = not owned or rl >= 40
-	btn_relic.text = "+Relique (%d Éclats)" % (12 + rl * 3) if rl < 40 else "Relique MAX"
+	var next_rl := rl + 1
+	var relic_cost := 12 + rl * 3
+	if rl >= 40:
+		btn_relic.text = "Relique MAX"
+	elif next_rl % 8 == 0:
+		btn_relic.text = "+Relique ★R%d (%d Éclats)" % [clampi(int(float(next_rl) / 8.0), 0, 5), relic_cost]
+	else:
+		btn_relic.text = "+Relique (%d Éclats)" % relic_cost
 
 	_rebuild_constellation_nodes(ch, c_lvl)
 	_rebuild_memory_slots(prog, eff, owned)

@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V8.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V9.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -278,10 +278,58 @@ func _run_tests() -> void:
 		printerr("FAIL: shader white_hour_atmosphere.gdshader introuvable ou invalide")
 		failures += 1
 
+	# 9. Audits V9.0 : Raffinement Relique (R0->R1), D-Pad InputMap et intégrité Campagne
+	pm.add_silver_shards(5000)
+	for _r in range(7):
+		if not pm.upgrade_relic("seraphine"):
+			printerr("FAIL: upgrade_relic seraphine a échoué prématurément")
+			failures += 1
+			break
+	var s_prog: Dictionary = pm.get_char_progress("seraphine")
+	var s_eff: Dictionary = pm.get_effective_stats("seraphine")
+	if int(s_prog.get("relic_level", 1)) != 8 or int(s_prog.get("relic_refine", 0)) != 1 or float(s_eff.get("relic_sig_bonus", 0.0)) < 0.179:
+		printerr("FAIL: raffinement relique R0->R1 invalide -> lv=", s_prog.get("relic_level", 1), " ref=", s_prog.get("relic_refine", 0), " sig=", s_eff.get("relic_sig_bonus", 0.0))
+		failures += 1
+
+	var expected_dpad := {"switch_1": 13, "switch_2": 11, "switch_3": 14, "switch_4": 12}
+	for act_name in expected_dpad.keys():
+		var found_pad := false
+		for ev in InputMap.action_get_events(act_name):
+			if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == int(expected_dpad[act_name]):
+				found_pad = true
+				break
+		if not found_pad:
+			printerr("FAIL: D-Pad manquant sur ", act_name)
+			failures += 1
+
+	for act_data in gd.story_acts:
+		for ch_data in act_data.get("chapters", []):
+			var dist_id: String = str(ch_data.get("district", ""))
+			if not gd.districts_by_id.has(dist_id):
+				printerr("FAIL: district inconnu dans chapitre ", ch_data.get("id", ""), " -> ", dist_id)
+				failures += 1
+			var boss_id: String = str(ch_data.get("boss", ""))
+			if boss_id != "" and not gd.bosses_by_id.has(boss_id):
+				printerr("FAIL: boss inconnu dans chapitre ", ch_data.get("id", ""), " -> ", boss_id)
+				failures += 1
+			for eid in ch_data.get("enemies", []):
+				if not gd.enemies_by_id.has(str(eid)):
+					printerr("FAIL: ennemi inconnu dans chapitre ", ch_data.get("id", ""), " -> ", eid)
+					failures += 1
+			var uch: String = str(ch_data.get("unlock_char", ""))
+			if uch != "" and not gd.characters_by_id.has(uch):
+				printerr("FAIL: unlock_char inconnu -> ", uch)
+				failures += 1
+
 	pm.init_new_game()
+	var am := root.get_node_or_null("AudioManager")
+	if am:
+		am.call("stop_all")
+	await process_frame
+	await process_frame
 	if failures == 0:
-		print("ALL_V8_QA_TESTS_PASSED")
+		print("ALL_V9_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V8_QA_FAILED: ", failures)
+		printerr("V9_QA_FAILED: ", failures)
 		quit(1)

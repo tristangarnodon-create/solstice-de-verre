@@ -256,6 +256,8 @@ func get_effective_stats(char_id: String) -> Dictionary:
 		"energy_recharge": energy_recharge,
 		"heal_bonus": heal_bonus,
 		"reaction_bonus": reaction_bonus,
+		"relic_refine": rel_refine,
+		"relic_sig_bonus": relic_sig_bonus,
 	}
 
 
@@ -419,8 +421,10 @@ func upgrade_relic(char_id: String) -> bool:
 	var cost := 12 + rl * 3
 	if int(state.get("silver_shards", 0)) < cost:
 		return false
+	var next_rl := rl + 1
 	state["silver_shards"] = int(state["silver_shards"]) - cost
-	prog["relic_level"] = rl + 1
+	prog["relic_level"] = next_rl
+	prog["relic_refine"] = maxi(int(prog.get("relic_refine", 0)), clampi(int(float(next_rl) / 8.0), 0, 5))
 	save_now()
 	state_changed.emit()
 	currency_changed.emit()

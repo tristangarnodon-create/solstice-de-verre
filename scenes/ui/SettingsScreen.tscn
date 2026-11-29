@@ -152,7 +152,7 @@ layout_mode = 2
 autowrap_mode = 3
 theme_override_colors/font_color = Color(0.76, 0.85, 0.96, 1)
 theme_override_font_sizes/font_size = 13
-text = "Contrôles — Clavier : [ZQSD/Flèches] Déplacer · [J/Clic G] Attaquer · [Maj/Espace] Esquive · [K/Clic D] Parade Parfaite · [E] Compétence · [Q] Ultime · [R] Carburant · [1-4] Relais Équipe · [F] Interagir  |  Manette : Stick G, X/B/LB/Y/A/RB"
+text = "Contrôles — Clavier : [ZQSD/Flèches] Déplacer · [J/Clic G] Attaquer · [Maj/Espace] Esquive · [K/Clic D] Parade Parfaite · [E] Compétence · [Q] Ultime · [R] Carburant · [1-4] Relais Équipe · [F] Interagir  |  Manette : Stick G, X/B/LB/Y/A/RB, D-Pad (Relais 1-4)"
 
 [node name="SaveBox" type="HBoxContainer" parent="Margin/VBox/List"]
 layout_mode = 2

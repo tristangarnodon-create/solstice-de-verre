@@ -95,7 +95,8 @@ func play_music(track_id: String, fade_sec: float = 0.8) -> void:
 
 	incoming.stream = st
 	incoming.volume_db = -40.0
-	incoming.play()
+	if DisplayServer.get_name() != "headless":
+		incoming.play()
 
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
@@ -119,6 +120,8 @@ func play_sfx(sfx_id: String, pitch_jitter: float = 0.05) -> void:
 		_stream_cache[path] = st
 	if st == null:
 		return
+	if DisplayServer.get_name() == "headless":
+		return
 	for p in sfx_pool:
 		if not p.playing:
 			p.stream = st
@@ -139,7 +142,7 @@ func play_voice_blip(char_id: String) -> void:
 		if st is AudioStreamOggVorbis:
 			st.loop = false
 		_stream_cache[path] = st
-	if st != null:
+	if st != null and DisplayServer.get_name() != "headless":
 		voice_player.stream = st
 		voice_player.pitch_scale = randf_range(0.95, 1.06)
 		voice_player.play()
@@ -156,7 +159,8 @@ func set_backlash_muffle(enabled: bool) -> void:
 		_lowpass_effect.cutoff_hz = 20000.0
 
 
-func _exit_tree() -> void:
+func stop_all() -> void:
+	current_track = ""
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
 	_music_tween = null
@@ -168,7 +172,16 @@ func _exit_tree() -> void:
 		if is_instance_valid(sp):
 			sp.stop()
 			sp.stream = null
+	_stream_cache.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		stop_all()
+
+
+func _exit_tree() -> void:
+	stop_all()
 	if music_bus_idx >= 0 and AudioServer.get_bus_effect_count(music_bus_idx) > 0:
 		AudioServer.remove_bus_effect(music_bus_idx, 0)
 	_lowpass_effect = null
-	_stream_cache.clear()
