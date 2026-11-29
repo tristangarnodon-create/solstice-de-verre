@@ -16,6 +16,7 @@ signal back_to_hub
 @onready var factions_list: VBoxContainer = $Margin/VBox/Tabs/Factions_et_Lois/Scroll/List
 
 var _graph_nodes: Dictionary = {}
+var _graph_buttons: Dictionary = {}
 var _selected_char_id: String = "seraphine"
 
 
@@ -38,6 +39,7 @@ func refresh() -> void:
 	for ch in graph_canvas.get_children():
 		ch.queue_free()
 	_graph_nodes.clear()
+	_graph_buttons.clear()
 
 	for c in GameData.characters:
 		var owned := ProgressionManager.is_char_owned(c["id"])
@@ -70,7 +72,7 @@ func refresh() -> void:
 		chars_list.add_child(row)
 		chars_list.add_child(HSeparator.new())
 
-	# Graphe interactif des 14 Relations en 2 colonnes face à face avec mini-avatars
+	# Graphe interactif des 14 Relations en 2 colonnes équilibrées (12 / 12) sans chevauchement
 	var left_col: Array[String] = []
 	var right_col: Array[String] = []
 	for rel in GameData.relations:
@@ -78,13 +80,15 @@ func refresh() -> void:
 			left_col.append(rel["a"])
 		if not (rel["b"] in right_col) and not (rel["b"] in left_col):
 			right_col.append(rel["b"])
+	while right_col.size() > left_col.size() + 1:
+		left_col.append(right_col.pop_back())
 	for idx_l in range(left_col.size()):
 		var cid := left_col[idx_l]
-		var pos := Vector2(215.0, 28.0 + float(idx_l) * (350.0 / maxf(1.0, float(left_col.size() - 1))))
+		var pos := Vector2(110.0, 18.0 + float(idx_l) * (360.0 / maxf(1.0, float(left_col.size() - 1))))
 		_add_graph_node(cid, pos)
 	for idx_r in range(right_col.size()):
 		var cid := right_col[idx_r]
-		var pos := Vector2(960.0, 28.0 + float(idx_r) * (350.0 / maxf(1.0, float(right_col.size() - 1))))
+		var pos := Vector2(1040.0, 18.0 + float(idx_r) * (360.0 / maxf(1.0, float(right_col.size() - 1))))
 		_add_graph_node(cid, pos)
 
 	if not left_col.is_empty():
@@ -142,12 +146,12 @@ func _add_graph_node(cid: String, pos: Vector2) -> void:
 	_graph_nodes[cid] = pos
 	var ch := GameData.get_character(cid)
 	var holder := HBoxContainer.new()
-	holder.position = pos - Vector2(72, 16)
-	holder.custom_minimum_size = Vector2(144, 32)
-	holder.add_theme_constant_override("separation", 6)
+	holder.position = pos - Vector2(80, 14)
+	holder.custom_minimum_size = Vector2(160, 28)
+	holder.add_theme_constant_override("separation", 5)
 
 	var av := TextureRect.new()
-	av.custom_minimum_size = Vector2(28, 28)
+	av.custom_minimum_size = Vector2(24, 24)
 	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var av_p: String = str(ch.get("assets", {}).get("avatar", ""))
@@ -157,23 +161,36 @@ func _add_graph_node(cid: String, pos: Vector2) -> void:
 
 	var btn := Button.new()
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.add_theme_font_size_override("font_size", 13)
 	btn.text = str(ch.get("short_name", cid))
 	btn.pressed.connect(func(): _select_graph_char(cid))
 	holder.add_child(btn)
+	_graph_buttons[cid] = btn
 	graph_canvas.add_child(holder)
 
 
 func _select_graph_char(cid: String) -> void:
 	_selected_char_id = cid
 	var ch := GameData.get_character(cid)
+	var linked: Array[String] = []
 	var rels: Array[String] = []
 	for r in GameData.relations:
 		if r["a"] == cid or r["b"] == cid:
+			linked.append(str(r["b"]) if r["a"] == cid else str(r["a"]))
 			rels.append("• %s ↔ %s : %s" % [
 				GameData.get_character(r["a"]).get("short_name", r["a"]),
 				GameData.get_character(r["b"]).get("short_name", r["b"]),
 				r["label"]
 			])
+	for bid in _graph_buttons.keys():
+		var b := _graph_buttons[bid] as Button
+		if is_instance_valid(b):
+			if bid == cid:
+				b.modulate = Color("#FFE27A")
+			elif bid in linked:
+				b.modulate = Color("#8FD0FF")
+			else:
+				b.modulate = Color(0.68, 0.72, 0.80)
 	rel_detail.text = "%s (%s)\n%s" % [ch.get("name", cid), ch.get("faction_name", ""), "\n".join(rels)]
 	graph_canvas.queue_redraw()
 
@@ -181,9 +198,13 @@ func _select_graph_char(cid: String) -> void:
 func _draw_relations_graph() -> void:
 	for r in GameData.relations:
 		if _graph_nodes.has(r["a"]) and _graph_nodes.has(r["b"]):
+			var pa: Vector2 = _graph_nodes[r["a"]]
+			var pb: Vector2 = _graph_nodes[r["b"]]
+			var ea := Vector2(pa.x + (82.0 if pa.x < 500.0 else -82.0), pa.y)
+			var eb := Vector2(pb.x + (82.0 if pb.x < 500.0 else -82.0), pb.y)
 			var connected: bool = (r["a"] == _selected_char_id or r["b"] == _selected_char_id)
 			var col := Color("#FFE27A", 0.95) if connected else Color(0.55, 0.62, 0.78, 0.25)
-			graph_canvas.draw_line(_graph_nodes[r["a"]], _graph_nodes[r["b"]], col, 3.2 if connected else 1.5, true)
+			graph_canvas.draw_line(ea, eb, col, 3.0 if connected else 1.4, true)
 
 
 func _make_lore_block(title: String, body: String, accent: Color = Color(0.95, 0.82, 0.45)) -> VBoxContainer:

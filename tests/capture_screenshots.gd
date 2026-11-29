@@ -1,7 +1,7 @@
 extends SceneTree
-## Capture de 16 vrais screenshots GPU pour l'audit visuel complet V11.0.
+## Capture de 18 vrais screenshots GPU pour l'audit visuel complet V12.0.
 
-const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v11"
+const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v12"
 
 
 func _init() -> void:
@@ -144,11 +144,41 @@ func _run_captures() -> void:
 	roster_mem.queue_free()
 	await process_frame
 
+	# 17. ArchivesScreen — Onglet Relations V12.0 (2 colonnes 12/12 sans chevauchement)
+	var arch_rel: Node = _inst("res://scenes/ui/ArchivesScreen.tscn")
+	root.add_child(arch_rel)
+	for _i in range(4):
+		await process_frame
+	var r_tabs := arch_rel.get_node_or_null("Margin/VBox/Tabs") as TabContainer
+	if r_tabs:
+		r_tabs.current_tab = 1
+	for _i in range(6):
+		await process_frame
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("17_archives_relations.png"))
+	print("CAPTURED: 17_archives_relations.png")
+	arch_rel.queue_free()
+	await process_frame
+
+	# 18. RosterScreen — Onglet Constellations C0-C6 V12.0
+	var roster_con: Node = _inst("res://scenes/roster/RosterScreen.tscn")
+	root.add_child(roster_con)
+	for _i in range(4):
+		await process_frame
+	var c_tabs := roster_con.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs") as TabContainer
+	if c_tabs:
+		c_tabs.current_tab = 1
+	for _i in range(6):
+		await process_frame
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("18_roster_constellations.png"))
+	print("CAPTURED: 18_roster_constellations.png")
+	roster_con.queue_free()
+	await process_frame
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
 		am.call("stop_all")
 	await process_frame
 	await process_frame
-	print("ALL_V11_SCREENSHOTS_CAPTURED")
+	print("ALL_V12_SCREENSHOTS_CAPTURED")
 	quit(0)

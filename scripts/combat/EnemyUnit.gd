@@ -211,9 +211,15 @@ func _execute_attack(to_target: Vector2, dist_to_player: float) -> void:
 				var pdir := dir.rotated(ang) if count == 5 else Vector2(cos(ang), sin(ang))
 				_spawn_enemy_proj(pdir, 230.0, int(atk * 0.75))
 			return
-		elif unit_id in ["viktorien_orlov", "isolde_keren"] and pattern_counter % 2 == 1:
+		elif unit_id in ["viktorien_orlov", "isolde_keren", "dissonance_quai"] and pattern_counter % 2 == 1:
 			dash_vec = dir
-			dash_active_timer = 0.38
+			dash_active_timer = 0.34 if unit_id == "dissonance_quai" else 0.38
+			return
+		elif unit_id in ["pere_malachie", "cassien_vane"] and pattern_counter % 2 == 1:
+			var count := 4 if current_phase == 1 else 6
+			for i in range(count):
+				var ang := -0.60 + (1.20 * float(i) / maxf(1.0, float(count - 1)))
+				_spawn_enemy_proj(dir.rotated(ang), 215.0, int(atk * 0.72))
 			return
 		elif pattern_counter % 3 == 0:
 			for i in range(6 + current_phase * 2):

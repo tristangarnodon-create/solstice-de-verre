@@ -143,6 +143,8 @@ func _toggle_pause() -> void:
 	if _finished:
 		return
 	var p := not get_tree().paused
+	if p:
+		Engine.time_scale = 1.0
 	get_tree().paused = p
 	pause_panel.visible = p
 

@@ -13,10 +13,10 @@
           "text": "[Sous les voûtes de la Grande Verrière] — Tu as bravé le brouillard jusqu'ici ? Viens t'asseoir près de moi un instant."
         },
         {
-          "speaker": "seraphine",
+          "speaker": "noemi",
           "expr": 0,
           "side": "right",
-          "text": "Pourquoi recouds-tu encore ces livres sans mots après minuit ?",
+          "text": "Séraphine, pourquoi recouds-tu encore ces livres sans mots après minuit ?",
           "other": "seraphine",
           "other_expr": 0
         },
@@ -25,7 +25,7 @@
           "expr": 1,
           "side": "left",
           "text": "Pour que personne ne se réveille un matin avec une page arrachée comme la mienne.",
-          "other": "seraphine",
+          "other": "noemi",
           "other_expr": 1,
           "choices": [
             {
@@ -50,8 +50,8 @@
           "speaker": "seraphine",
           "expr": 1,
           "side": "left",
-          "text": "Fille d'une restauratrice de manuscrits disparue tôt, Séraphine est recueillie très jeune avec sa petite sœur **Iris** par l'Archivum après la perte de leurs parents. En 2019, une Dissonance de classe majeure brise les sceaux du t…",
-          "other": "seraphine",
+          "text": "Fille d'une restauratrice de manuscrits disparue tôt, Séraphine est recueillie très jeune avec sa petite sœur Iris par l'Archivum après la perte de leurs parents.",
+          "other": "noemi",
           "other_expr": 1
         },
         {
@@ -59,7 +59,7 @@
           "expr": 2,
           "side": "left",
           "text": "Chaque livre que je couds porte le silence de quelqu'un qui n'a plus personne pour l'écouter. Alors dites-moi… pourquoi mon propre cœur sonne-t-il comme une page arrachée ?",
-          "other": "seraphine",
+          "other": "noemi",
           "other_expr": 2,
           "mini_action": {
             "type": "suture_fil",
@@ -119,7 +119,7 @@
           "speaker": "cassien",
           "expr": 1,
           "side": "left",
-          "text": "Ancien compagnon d'armes d'Alaric Lindholm dans sa jeunesse, Cassien a assisté en 2004 à la folie collective d'un quartier entier lorsque la Cour a brisé un sceau mémoriel. Ce soir-là, il a juré que la stabilité de Val-d'Orphée pa…",
+          "text": "Ancien compagnon d'armes d'Alaric Lindholm dans sa jeunesse, Cassien a assisté en 2004 à la folie collective d'un quartier entier lorsque la Cour a brisé un sceau mémoriel. Ce soir-là, il a juré que la stabilité de Val-d'Orphée passerait avant toute morale individuelle.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -188,7 +188,7 @@
           "speaker": "eliott",
           "expr": 1,
           "side": "left",
-          "text": "Ancien prodige du Conservatoire de Val-d'Orphée, Eliott devait partir en tournée européenne lorsqu'il s'est éveillé à l'Heure Blanche à 19 ans. En 2019, lors de l'attaque d'une Dissonance dans la crypte, il saisit à mains nues les…",
+          "text": "Ancien prodige du Conservatoire de Val-d'Orphée, Eliott devait partir en tournée européenne lorsqu'il s'est éveillé à l'Heure Blanche à 19 ans. En 2019, lors de l'attaque d'une Dissonance dans la crypte, il saisit à mains nues les fils mnésiques corrompus pour empêcher qu'ils ne déchirent le visage de Séraphine.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -257,7 +257,7 @@
           "speaker": "isolde",
           "expr": 1,
           "side": "left",
-          "text": "Originaire d'une lignée d'archivistes bretons installés à Val-d'Orphée, Isolde a assisté à 17 ans à l'effondrement psychique de son propre père, rongé par une Contamination Émotionnelle pour avoir refusé d'effacer la mémoire d'un …",
+          "text": "Originaire d'une lignée d'archivistes bretons installés à Val-d'Orphée, Isolde a assisté à 17 ans à l'effondrement psychique de son propre père, rongé par une Contamination Émotionnelle pour avoir refusé d'effacer la mémoire d'un meurtrier.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -326,7 +326,7 @@
           "speaker": "noemi",
           "expr": 1,
           "side": "left",
-          "text": "Fille d'un gardien de phare disparu en mer alors qu'elle avait neuf ans, Noémi s'est éveillée l'hiver suivant en voyant la silhouette lumineuse de son père allumer sa lanterne sur la digue pendant l'Heure Blanche. Recueillie par l…",
+          "text": "Fille d'un gardien de phare disparu en mer alors qu'elle avait neuf ans, Noémi s'est éveillée l'hiver suivant en voyant la silhouette lumineuse de son père allumer sa lanterne sur la digue pendant l'Heure Blanche.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -395,7 +395,7 @@
           "speaker": "kaelen",
           "expr": 1,
           "side": "left",
-          "text": "Orphelin survivant de la Nuit de Porcelaine en 2011, Kaelen fut adopté par Cassien Vane et formé pour devenir l'exécuteur le plus redoutable de l'Ordre. En 2022, lors de la purge du Quai 13, on lui ordonna de sceller un tunnel où …",
+          "text": "Orphelin survivant de la Nuit de Porcelaine en 2011, Kaelen fut adopté par Cassien Vane et formé pour devenir l'exécuteur le plus redoutable de l'Ordre. En 2022, lors de la purge du Quai 13, on lui ordonna de sceller un tunnel où des dizaines de civils contaminés imploraient de l'aide.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -464,7 +464,7 @@
           "speaker": "lyra",
           "expr": 1,
           "side": "left",
-          "text": "Ancienne danseuse classique prometteuse à l'Opéra de Val-d'Orphée, Lyra a vu la carrière et la santé mentale de son frère aîné détruites par la *Poussière d'Or* vendue par Julien Delacroix. Lorsqu'elle a tenté de porter plainte au…",
+          "text": "Ancienne danseuse classique prometteuse à l'Opéra de Val-d'Orphée, Lyra a vu la carrière et la santé mentale de son frère aîné détruites par la Poussière d'Or vendue par Julien Delacroix.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -533,7 +533,7 @@
           "speaker": "darius",
           "expr": 1,
           "side": "left",
-          "text": "Ancien chirurgien humanitaire brillant et compagnon de mission de **Père Malachie Vernet**, Darius a découvert l'Heure Blanche lorsque l'hôpital Saint-Luc a été frappé par une vague de Névrose Blanche en 2016. Tandis que Malachie …",
+          "text": "Ancien chirurgien humanitaire brillant et compagnon de mission de Père Malachie Vernet, Darius a découvert l'Heure Blanche lorsque l'hôpital Saint-Luc a été frappé par une vague de Névrose Blanche en 2016.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -602,7 +602,7 @@
           "speaker": "soren",
           "expr": 1,
           "side": "left",
-          "text": "Orphelins survivants de la Nuit de Porcelaine (2011), Soren et Maelis avaient quatre ans lorsqu'un mur de verre enflammé s'effondra sur eux. Soren protégea sa sœur de son corps, recevant une entaille profonde au-dessus de l'épaule…",
+          "text": "Orphelins survivants de la Nuit de Porcelaine (2011), Soren et Maelis avaient quatre ans lorsqu'un mur de verre enflammé s'effondra sur eux. Soren protégea sa sœur de son corps, recevant une entaille profonde au-dessus de l'épaule et développant une résonance défensive jumelle avec elle.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -671,7 +671,7 @@
           "speaker": "maelis",
           "expr": 1,
           "side": "left",
-          "text": "Jumelle de **Soren**, sauvée par lui lors de la Nuit de Porcelaine en 2011. Elle a perdu pendant plusieurs mois l'usage de la parole après l'incendie, jusqu'au jour où elle a touché une vieille harpe abandonnée dans le grenier de …",
+          "text": "Jumelle de Soren, sauvée par lui lors de la Nuit de Porcelaine en 2011. Elle a perdu pendant plusieurs mois l'usage de la parole après l'incendie, jusqu'au jour où elle a touché une vieille harpe abandonnée dans le grenier de l'Hospice.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -740,7 +740,7 @@
           "speaker": "aurelia",
           "expr": 1,
           "side": "left",
-          "text": "Dans sa jeunesse, Aurélia fut brièvement fiancée à **Cassien Vane** avant que leurs familles et leurs visions de l'Heure Blanche ne les séparent. Mariée par alliance politique à un magnat portuaire, elle eut un fils, Raphaël, qui …",
+          "text": "Dans sa jeunesse, Aurélia fut brièvement fiancée à Cassien Vane avant que leurs familles et leurs visions de l'Heure Blanche ne les séparent. Mariée par alliance politique à un magnat portuaire, elle eut un fils, Raphaël, qui mourut d'une fièvre foudroyante à six ans.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -809,7 +809,7 @@
           "speaker": "julien",
           "expr": 1,
           "side": "left",
-          "text": "Fils cadet d'une famille de banquiers ruinés, Julien a compris dès l'adolescence que les scrupules sont un luxe de faibles. Lorsqu'il s'est éveillé durant l'Heure Blanche, il a rapidement vu l'opportunité commerciale de la *Poussi…",
+          "text": "Fils cadet d'une famille de banquiers ruinés, Julien a compris dès l'adolescence que les scrupules sont un luxe de faibles. Lorsqu'il s'est éveillé durant l'Heure Blanche, il a rapidement vu l'opportunité commerciale de la Poussière d'Or.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -878,7 +878,7 @@
           "speaker": "viktorien",
           "expr": 1,
           "side": "left",
-          "text": "Ancien capitaine de brise-glace et contrebandier baltique installé sur les Quais de Brume, Viktorien a tout perdu en une nuit de tempête lorsque sa fille unique, Nadia, fut victime d'un accident de Névrose Blanche qui la plongea d…",
+          "text": "Ancien capitaine de brise-glace et contrebandier baltique installé sur les Quais de Brume, Viktorien a tout perdu en une nuit de tempête lorsque sa fille unique, Nadia, fut victime d'un accident de Névrose Blanche qui la plongea dans un Statut de Verre partiel.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -947,7 +947,7 @@
           "speaker": "celeste",
           "expr": 1,
           "side": "left",
-          "text": "Rescapée de l'orphelinat de Saint-Germain en 2011 avec une fracture au visage réparée par alchimie dorée (*kintsugi*), Céleste fut achetée par Julien Delacroix pour devenir la muse des Enchères de l'Éclipse. Pour la rendre docile,…",
+          "text": "Rescapée de l'orphelinat de Saint-Germain en 2011 avec une fracture au visage réparée par alchimie dorée (kintsugi), Céleste fut achetée par Julien Delacroix pour devenir la muse des Enchères de l'Éclipse.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1016,7 +1016,7 @@
           "speaker": "malachie",
           "expr": 1,
           "side": "left",
-          "text": "Ancien prêtre-médecin aux côtés de **Darius Vance**, Malachie a perdu la foi traditionnelle après avoir vu des innocents mourir dans d'atroces souffrances sans réponse divine. Lorsqu'il découvrit qu'il pouvait littéralement « extr…",
+          "text": "Ancien prêtre-médecin aux côtés de Darius Vance, Malachie a perdu la foi traditionnelle après avoir vu des innocents mourir dans d'atroces souffrances sans réponse divine.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1085,7 +1085,7 @@
           "speaker": "alaric",
           "expr": 1,
           "side": "left",
-          "text": "Ancien ami de jeunesse de Cassien Vane, Alaric quitta l'Archivum pour diriger l'Observatoire du Méridien Zéro à Basse-Horloge. En 2019, il mena l'expérience interdite consistant à greffer un cœur de verre mnésique dans un automate…",
+          "text": "Ancien ami de jeunesse de Cassien Vane, Alaric quitta l'Archivum pour diriger l'Observatoire du Méridien Zéro à Basse-Horloge. En 2019, il mena l'expérience interdite consistant à greffer un cœur de verre mnésique dans un automate de la série 09 — donnant naissance à Alba.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1154,7 +1154,7 @@
           "speaker": "eleonore",
           "expr": 1,
           "side": "left",
-          "text": "Fille d'architectes ferroviaires ayant travaillé sur l'extension oubliée du métro de Val-d'Orphée, Néo découvrit dès 19 ans une carte de 1924 montrant des galeries effacées sous la Grande Verrière. Recrutée par Alaric Lindholm, el…",
+          "text": "Fille d'architectes ferroviaires ayant travaillé sur l'extension oubliée du métro de Val-d'Orphée, Néo découvrit dès 19 ans une carte de 1924 montrant des galeries effacées sous la Grande Verrière.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1223,7 +1223,7 @@
           "speaker": "alba",
           "expr": 1,
           "side": "left",
-          "text": "Seul automate réussi de la série expérimentale lancée par **Alaric Lindholm**, Alba fut assemblée avec de la porcelaine synthétique, du titane noir et un cœur de verre contenant une graine de Rémanence vierge. Là où les séries 01 …",
+          "text": "Seul automate réussi de la série expérimentale lancée par Alaric Lindholm, Alba fut assemblée avec de la porcelaine synthétique, du titane noir et un cœur de verre contenant une graine de Rémanence vierge.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1292,7 +1292,7 @@
           "speaker": "hadrien",
           "expr": 1,
           "side": "left",
-          "text": "Enfant prodige issu d'une lignée modeste obsédée par la réussite, Hadrien a vu sa mère sombrer dans une démence précoce avant même ses 15 ans, oubliant jusqu'à son existence. Ce traumatisme a forgé sa haine absolue de l'impuissanc…",
+          "text": "Enfant prodige issu d'une lignée modeste obsédée par la réussite, Hadrien a vu sa mère sombrer dans une démence précoce avant même ses 15 ans, oubliant jusqu'à son existence. Ce traumatisme a forgé sa haine absolue de l'impuissance humaine face au temps.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1361,7 +1361,7 @@
           "speaker": "yuna",
           "expr": 1,
           "side": "left",
-          "text": "Issue d'une lignée de souffleurs de verre installée à Val-d'Orphée depuis l'après-guerre, Yuna a vu l'atelier familial incendié par des hommes de main d'Orlov en 2020 après que son père eut refusé de fabriquer des fioles illégales…",
+          "text": "Issue d'une lignée de souffleurs de verre installée à Val-d'Orphée depuis l'après-guerre, Yuna a vu l'atelier familial incendié par des hommes de main d'Orlov en 2020 après que son père eut refusé de fabriquer des fioles illégales de Poussière d'Or.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1430,7 +1430,7 @@
           "speaker": "orphee",
           "expr": 1,
           "side": "left",
-          "text": "Lors du Grand Incendie du Quai 13 en 1924, un jeune conducteur ou musicien — dont le prénom véritable n'est plus connu que de **Dante Ferraro** — resta dans le tunnel enfumé pour guider les enfants vers l'issue avant que la voûte …",
+          "text": "Lors du Grand Incendie du Quai 13 en 1924, un jeune conducteur ou musicien — dont le prénom véritable n'est plus connu que de Dante Ferraro — resta dans le tunnel enfumé pour guider les enfants vers l'issue avant que la voûte ne s'effondre.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1499,7 +1499,7 @@
           "speaker": "iris",
           "expr": 1,
           "side": "left",
-          "text": "Enfant dotée dès sa naissance d'une résonance mnésique exceptionnelle, Iris fut attirée en 2022 par l'anomalie béante du Quai 13 lors d'une visite d'inspection. Lorsque le sceau menaça d'exploser, Iris comprit que sa propre résona…",
+          "text": "Enfant dotée dès sa naissance d'une résonance mnésique exceptionnelle, Iris fut attirée en 2022 par l'anomalie béante du Quai 13 lors d'une visite d'inspection. Lorsque le sceau menaça d'exploser, Iris comprit que sa propre résonance pouvait servir de bouchon vivant.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1568,7 +1568,7 @@
           "speaker": "dante",
           "expr": 1,
           "side": "left",
-          "text": "Ancien conducteur de tramway nocturne des transports municipaux, Dante hérita malgré lui du service de la ligne 13 lorsque son vieux mentor disparut en 2010 en lui confiant la lourde clé de bronze. Durant seize ans, Dante a vu déf…",
+          "text": "Ancien conducteur de tramway nocturne des transports municipaux, Dante hérita malgré lui du service de la ligne 13 lorsque son vieux mentor disparut en 2010 en lui confiant la lourde clé de bronze.",
           "other": "seraphine",
           "other_expr": 1
         },
@@ -1637,7 +1637,7 @@
           "speaker": "veronica",
           "expr": 1,
           "side": "left",
-          "text": "Ancienne tireuse d'élite engagée brièvement comme auxiliaire par la branche dure de l'Ordre, Véronica vit son jeune frère — un simple coursier éveillé — arrêté et entièrement effacé par **Isolde de Keren** en 2021 pour avoir invol…",
+          "text": "Ancienne tireuse d'élite engagée brièvement comme auxiliaire par la branche dure de l'Ordre, Véronica vit son jeune frère — un simple coursier éveillé — arrêté et entièrement effacé par Isolde de Keren en 2021 pour avoir involontairement transporté un pli compromettant.",
           "other": "seraphine",
           "other_expr": 1
         },

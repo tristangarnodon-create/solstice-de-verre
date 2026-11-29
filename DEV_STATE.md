@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V11.0 Rock-Solid Edition — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V12.0 Literary & Visual Perfection — TERMINÉ)
 
-> Édition **Solstice de Verre V11.0 Rock-Solid Edition** terminée, auditée sur GPU (`16/16` captures `screens_v11/`), testée (`19/19` scènes, `ALL_V11_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V12.0 Literary & Visual Perfection** terminée, auditée sur GPU (**18/18** captures `screens_v12/`), testée (`19/19` scènes, `ALL_V12_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
 
-## Avancement V11.0 (Fiabilité Combat, Tactile, Navigation & Zéro Erreur Runtime)
+## Avancement V12.0 (Propreté Littéraire, Graphe Relations & Chorégraphie Complète)
+- [x] **V12-1 Nettoyage Littéraire Intégral (`characters.json` & `affinity_and_hub.json`)** — Suppression des 68 marqueurs Markdown bruts (`**...**` / `*...*`), réécriture en phrases complètes des **24 biographies d'Affinité** autrefois tronquées (`…`), et correction du dialogue d'affinité de Séraphine (Noémi comme interlocutrice, `0` auto-dialogue `speaker == other`).
+- [x] **V12-2 Graphe Relations, Chorégraphie Boss, Spark & Pause** — Répartition équilibrée **12 / 12** sans chevauchement dans `ArchivesScreen` (`160×28 px`, hauteur `DetailLabel` étendue à `96 px`, surbrillance dorée/bleu clair et liaisons bord-à-bord), motifs uniques pour `dissonance_quai`, `pere_malachie` et `cassien_vane` dans `EnemyUnit._execute_attack()`, journalisation des échanges Spark via `ProgressionManager.record_gacha_history()` dans `GachaManager.redeem_spark()`, et réinitialisation de `Engine.time_scale` à l'ouverture de pause dans `CombatArena._toggle_pause()`.
+- [x] **V12-3 / V12-4 QA V12.0, Audit GPU 18 Captures & Livraison** — Tests V12.0 (`0` Markdown brut, `24/24` quêtes d'affinité saines, `redeem_spark` journalisé, `24` nœuds Relations sans chevauchement `>= 28 px` ; `Scènes vérifiées V12.0: 19/19`, `ALL_V12_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur/fuite**), audit visuel **18 captures GPU** (`screens_v12/` incluant `17_archives_relations.png` et `18_roster_constellations.png`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V11.0 (Base Complétée)
 - [x] **V11-1 Fiabilité Combat, Pause Réversible & Isolation Faille** — Passage de `CombatArena` en `PROCESS_MODE_ALWAYS` (`process_mode = 3`) avec `Enemies`, `PlayerController`, `Diurnes` et `CombatProjectile` en `PROCESS_MODE_PAUSABLE` pour que `[Échap]` reste réversible pendant la pause, isolation stricte de `player.rift_perks` aux combats de Faille (`cfg.has("rift_floor")`), garde anti-double-progression `_wave_advancing` dans `_on_enemy_died()`, calcul exact du `_max_combo` de session et sécurisation de `Engine.time_scale` / signaux dans `_exit_tree()`.
 - [x] **V11-2 Tactile, Navigation `[Échap]`/Manette, JSON Silencieux & Élisions FR** — Libération systématique des actions tactiles bloquées (`BOUND_ACTIONS`) dans `TouchControls._reset_stick()` et pivots d'échelle ancrés, retour rapide `[Échap]`/`ui_cancel` vers le Refuge (`GameRoot._unhandled_input`) et fermeture des modales + focus initial sur l'écran titre (`TitleScreen`), parseur `_parse_json_dict()` basé sur `JSON.new()` dans `SaveManager` (zéro erreur C++ sur entrée corrompue), et correction des 24 élisions françaises C5/C6 dans `data/characters.json`.
 - [x] **V11-3 / V11-4 QA V11.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` étendue (élisions C1–C6, `process_mode` Pause & isolation Faille, relâchement `TouchControls`; `Scènes vérifiées V11.0: 19/19`, `ALL_V11_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur/fuite**), audit visuel **16 captures GPU** (`screens_v11/`, `ALL_V11_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -47,7 +52,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V11.0 Rock-Solid Edition)
+## Livrables Compilés Locaux (V12.0 Literary & Visual Perfection)
 - **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,56 Mo — `WIN_SMOKE_EXIT=0`)
 - **Android** : `builds/android/SolsticeDeVerre.apk` (106,91 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
-- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,27 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`
+- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,28 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`

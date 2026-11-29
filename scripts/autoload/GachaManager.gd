@@ -147,8 +147,9 @@ func redeem_spark(banner_id: String, target_char_id: String) -> Dictionary:
 
 	ProgressionManager.add_spark_points(banner_id, -threshold)
 	var grant_info := ProgressionManager.grant_character_pull(target_char_id)
-	ProgressionManager.save_now()
 	var c := GameData.get_character(target_char_id)
+	ProgressionManager.record_gacha_history(banner_id, target_char_id, str(c.get("rarity", "UR")))
+	ProgressionManager.save_now()
 	return {
 		"ok": true,
 		"results": [{

@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V11.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V12.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -412,6 +412,68 @@ func _run_tests() -> void:
 	root.remove_child(tc)
 	tc.free()
 
+	# 12. Audits V12.0 : Zéro Markdown brut, 24 biographies Affinité non tronquées, Spark historique, Graphe Relations
+	for ch_md in gd.characters:
+		for fkey in ["history", "psychology", "secret", "powers_lore"]:
+			if "*" in str(ch_md.get(fkey, "")):
+				printerr("FAIL: astérisque Markdown dans ", ch_md["id"], ".", fkey)
+				failures += 1
+
+	if gd.affinity_quests.size() != 24:
+		printerr("FAIL: attendu 24 quêtes d'affinité, obtenu ", gd.affinity_quests.size())
+		failures += 1
+	for aq_id in gd.affinity_quests.keys():
+		var aq_dlg: Array = gd.affinity_quests[aq_id].get("dialogue", [])
+		for dl_item in aq_dlg:
+			if str(dl_item.get("speaker", "")) == str(dl_item.get("other", "")) and str(dl_item.get("other", "")) != "":
+				printerr("FAIL: auto-dialogue speaker == other dans ", aq_id)
+				failures += 1
+			if "*" in str(dl_item.get("text", "")):
+				printerr("FAIL: astérisque Markdown dans dialogue affinité ", aq_id)
+				failures += 1
+		if aq_dlg.size() > 3 and str(aq_dlg[3].get("text", "")).ends_with("…"):
+			printerr("FAIL: biographie affinité tronquée (…) pour ", aq_id)
+			failures += 1
+
+	pm.add_spark_points("permanent_val_dorphee", 250)
+	var sp_res: Dictionary = gm.redeem_spark("permanent_val_dorphee", "orphee")
+	var g_hist: Array = pm.state.get("gacha", {}).get("history", [])
+	var spark_logged := false
+	for h_entry in g_hist:
+		if str(h_entry.get("char_id", "")) == "orphee":
+			spark_logged = true
+			break
+	if not bool(sp_res.get("ok", false)) or not spark_logged:
+		printerr("FAIL: redeem_spark n'a pas enregistré orphee dans gacha_history")
+		failures += 1
+
+	var arch_g := (load("res://scenes/ui/ArchivesScreen.tscn") as PackedScene).instantiate()
+	root.add_child(arch_g)
+	var g_nodes: Dictionary = arch_g.get("_graph_nodes")
+	if g_nodes.size() != 24:
+		printerr("FAIL: graphe Relations attendu 24 nœuds, obtenu ", g_nodes.size())
+		failures += 1
+	var left_ys: Array[float] = []
+	var right_ys: Array[float] = []
+	for gk in g_nodes.keys():
+		var gp: Vector2 = g_nodes[gk]
+		if gp.x < 500.0:
+			left_ys.append(gp.y)
+		else:
+			right_ys.append(gp.y)
+	left_ys.sort()
+	right_ys.sort()
+	for yi in range(1, left_ys.size()):
+		if absf(left_ys[yi] - left_ys[yi - 1]) < 28.0:
+			printerr("FAIL: chevauchement colonne gauche Relations -> ", left_ys[yi - 1], " vs ", left_ys[yi])
+			failures += 1
+	for yi in range(1, right_ys.size()):
+		if absf(right_ys[yi] - right_ys[yi - 1]) < 28.0:
+			printerr("FAIL: chevauchement colonne droite Relations -> ", right_ys[yi - 1], " vs ", right_ys[yi])
+			failures += 1
+	root.remove_child(arch_g)
+	arch_g.free()
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -419,8 +481,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V11_QA_TESTS_PASSED")
+		print("ALL_V12_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V11_QA_FAILED: ", failures)
+		printerr("V12_QA_FAILED: ", failures)
 		quit(1)
