@@ -1,8 +1,14 @@
-# DEV_STATE — Solstice de Verre (V9.0 Gold Master Polish — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V10.0 Definitive Edition — TERMINÉ)
 
-> Édition **Solstice de Verre V9.0 Gold Master Polish** terminée, auditée sur GPU (`16/16` captures `screens_v9/`), testée (`19/19` scènes, `ALL_V9_QA_TESTS_PASSED`, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V10.0 Definitive Edition** terminée, auditée sur GPU (`16/16` captures `screens_v10/`), testée (`19/19` scènes, `ALL_V10_QA_TESTS_PASSED`, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
 
-## Avancement V9.0 (Finition Technique, Accessibilité Manette & Thème Doré)
+## Avancement V10.0 (Constellations C1–C6, Sauvegarde Atomique & Refonte UI Studio)
+- [x] **V10-1 Constellations C1–C6, Noms C6 Français & Sauvegarde Atomique** — Corrections des élisions et prénoms sur les 10 titres `Éclat VI — Éveil Absolu ...` dans `data/characters.json`, câblage intégral de C3 (+12 % dégâts/portée/vitesse d'attaques normales & +18 % compétence), C4 (+25 % synergie Réactions Mnésiques dans `ProgressionManager`), C5 (+30 % bris de posture sur Boss en Ultime) et C6 (amorçage réactif garanti dans `PlayerController.perform_ultimate()`), plus écriture atomique `.tmp -> rename` + garde anti-corruption de backup (`_is_valid_save_raw`) dans `SaveManager`.
+- [x] **V10-2 Thème UI Global & Scrollbars Propres** — Extension de `assets/theme_solstice.tres` à 17 sous-ressources (`load_steps=18`) couvrant `LineEdit`, `OptionButton`, `PopupMenu`, `HSlider`, `VScrollBar` et `HScrollBar`, et suppression des barres de défilement horizontales/verticales parasites sur l'ensemble des `ScrollContainer` (`CampaignScreen`, `BossRush`, `RosterScreen`, `MissionsScreen`, `ArchivesScreen`, `DialogueOverlay`, `GachaScreen`, `LivingHub`).
+- [x] **V10-3 Refonte Visuelle des 5 Écrans Audités** — Cartes structurées `PanelContainer` (catégorie colorée, aperçu pixel art 96×96, encadré Bénédiction, récompense et bouton d'action) dans `RiftRoguelite`, panneau vedette enrichi `FeaturedCard` dans `GachaScreen`, bandeaux lisibles `TopBarBg` / `BottomPromptBg` dans `LivingHub` et `DistrictMap`, et masquage propre de `$Stage` pendant les mini-jeux mnésiques dans `DialogueOverlay`.
+- [x] **V10-4 QA V10.0, Audit GPU & Livraison** — Tests V10.0 (`C6` élisions, `C4` bonus réactions, sauvegarde/restauration atomique `SaveManager`, `RiftRoguelite` 4 cartes, `GachaScreen FeaturedCard`, thème complet ; `ALL_V10_QA_TESTS_PASSED`, `QA_EXIT=0`), audit visuel **16 captures GPU** (`screens_v10/`, `ALL_V10_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V9.0 (Base Complétée)
 - [x] **V9-1 Raffinement Relique R0–R5, D-Pad & Arrêt Audio Propre** — Déblocage automatique des paliers de raffinement de relique (`relic_refine` `R0→R5` aux niveaux `8/16/24/32/40`) dans `ProgressionManager.upgrade_relic()`, exposition explicite de `relic_refine` et `relic_sig_bonus` dans `get_effective_stats()`, affichage `R0..R5 (+15 %..+30 % Comp/Ult)` et repère `★R1..R5` dans `RosterScreen`, mappage complet des touches D-Pad (`button_index` `13/11/14/12`) sur `switch_1..4` dans `project.godot` + documentation dans `SettingsScreen`, et méthode `AudioManager.stop_all()` + garde headless & `_notification()` supprimant totalement les fuites `AudioStreamOggVorbis` à l'extinction.
 - [x] **V9-2 Enrichissement du Thème `theme_solstice.tres`** — Extension à 10 sous-ressources `StyleBoxFlat` (`load_steps=11`) ajoutant les styles dorés `Button/styles/focus`, `ProgressBar/styles/background`, et l'habillage complet `TabContainer/*` (`tab_selected`, `tab_unselected`, `tab_hovered`, `panel`, couleurs de police sélectionnée/non sélectionnée).
 - [x] **V9-3 / V9-4 QA V9.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` enrichie (raffinement relique `R0→R1`, D-Pad `InputMap`, validation croisée intégrale des chapitres `story_acts` -> `districts`/`bosses`/`enemies`/`characters`, `Scènes vérifiées V9.0: 19/19`, `ALL_V9_QA_TESTS_PASSED`, `QA_EXIT=0`), audit visuel **16 captures GPU** (`screens_v9/`, `ALL_V9_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -36,7 +42,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V9.0 Gold Master Polish)
-- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,55 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (106,90 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
-- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,26 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`
+## Livrables Compilés Locaux (V10.0 Definitive Edition)
+- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,56 Mo — `WIN_SMOKE_EXIT=0`)
+- **Android** : `builds/android/SolsticeDeVerre.apk` (106,91 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
+- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,27 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`

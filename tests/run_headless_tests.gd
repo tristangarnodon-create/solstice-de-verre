@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V9.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V10.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -321,6 +321,62 @@ func _run_tests() -> void:
 				printerr("FAIL: unlock_char inconnu -> ", uch)
 				failures += 1
 
+	# 10. Audits V10.0 : Constellations C6 noms français + C4 réaction + SaveManager atomique + UI V10
+	var bad_c6_tokens := ["de Maître", "de Lady", "de Père", "de Professeur", "de Automaton-09", "de A", "de E", "de É", "de I", "de O"]
+	for ch_item in gd.characters:
+		for con_item in ch_item.get("constellations", []):
+			if int(con_item.get("level", 0)) == 6:
+				var c6_name: String = str(con_item.get("name", ""))
+				for bad_tok in bad_c6_tokens:
+					if bad_tok in c6_name:
+						printerr("FAIL: nom C6 invalide pour ", ch_item["id"], " -> ", c6_name)
+						failures += 1
+
+	s_prog["constellation"] = 4
+	var c4_eff: Dictionary = pm.get_effective_stats("seraphine")
+	if float(c4_eff.get("reaction_bonus", 0.0)) < 0.249:
+		printerr("FAIL: C4 reaction_bonus invalide -> ", c4_eff.get("reaction_bonus", 0.0))
+		failures += 1
+
+	sm.save_game({"v10_marker": 111})
+	sm.save_game({"v10_marker": 222})
+	var corrupt_f := FileAccess.open("user://save_slot_1.dat", FileAccess.WRITE)
+	if corrupt_f:
+		corrupt_f.store_string("{CORRUPTED_SAVE")
+		corrupt_f.close()
+	var recovered: Dictionary = sm.load_game()
+	if int(recovered.get("v10_marker", 0)) != 111:
+		printerr("FAIL: SaveManager fallback backup invalide -> ", recovered)
+		failures += 1
+	sm.save_game({"v10_marker": 333})
+	var bak_raw := FileAccess.get_file_as_string("user://save_slot_1.bak")
+	if "CORRUPTED_SAVE" in bak_raw:
+		printerr("FAIL: SaveManager a écrasé le backup avec une sauvegarde corrompue")
+		failures += 1
+
+	var rift_inst := (load("res://scenes/endgame/RiftRoguelite.tscn") as PackedScene).instantiate()
+	root.add_child(rift_inst)
+	var rbox := rift_inst.get_node_or_null("Margin/VBox/ChoicesBox")
+	if rbox == null or rbox.get_child_count() != 4 or not (rbox.get_child(0) is PanelContainer):
+		printerr("FAIL: RiftRoguelite doit afficher 4 cartes PanelContainer structurées")
+		failures += 1
+	root.remove_child(rift_inst)
+	rift_inst.free()
+
+	var gacha_inst := (load("res://scenes/gacha/GachaScreen.tscn") as PackedScene).instantiate()
+	root.add_child(gacha_inst)
+	var feat_name := gacha_inst.get_node_or_null("Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatNameLbl") as Label
+	if feat_name == null or feat_name.text == "" or feat_name.text == "Nom":
+		printerr("FAIL: GachaScreen FeaturedCard non peuplée")
+		failures += 1
+	root.remove_child(gacha_inst)
+	gacha_inst.free()
+
+	var theme_res := load("res://assets/theme_solstice.tres") as Theme
+	if theme_res == null or not theme_res.has_stylebox("slider", "HSlider") or not theme_res.has_stylebox("normal", "LineEdit") or not theme_res.has_stylebox("scroll", "VScrollBar") or not theme_res.has_stylebox("normal", "OptionButton") or not theme_res.has_stylebox("panel", "PopupMenu"):
+		printerr("FAIL: theme_solstice.tres incomplet pour V10.0")
+		failures += 1
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -328,8 +384,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V9_QA_TESTS_PASSED")
+		print("ALL_V10_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V9_QA_FAILED: ", failures)
+		printerr("V10_QA_FAILED: ", failures)
 		quit(1)

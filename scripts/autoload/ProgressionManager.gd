@@ -234,7 +234,7 @@ func get_effective_stats(char_id: String) -> Dictionary:
 	var energy_recharge := 1.20 if int(mem_sets.get("set_meridien", 0)) >= 2 else 1.0
 	var ult_dmg_bonus := relic_sig_bonus + (0.25 if int(mem_sets.get("set_quai_13", 0)) >= 2 else 0.0)
 	var heal_bonus := 0.22 if int(mem_sets.get("set_lanterne", 0)) >= 2 else 0.0
-	var reaction_bonus := 0.15 if int(mem_sets.get("set_poussiere_or", 0)) >= 2 else 0.0
+	var reaction_bonus: float = (0.15 if int(mem_sets.get("set_poussiere_or", 0)) >= 2 else 0.0) + (0.25 if const_lvl >= 4 else 0.0)
 
 	var hp_val := int((float(st["hp"]) * lvl_mult * awk_mult * c_mult + mem_hp) * (1.0 + set_hp_pct))
 	var atk_val := int(((float(st["atk"]) * lvl_mult * awk_mult * c_mult) + relic_atk + mem_atk) * (1.0 + set_atk_pct))

@@ -348,8 +348,10 @@ func perform_attack() -> void:
 	var aim := _nearest_enemy_dir()
 	facing = aim
 	sprite.flip_h = aim.x < -0.05
+	var cid := get_active_id()
+	var c_lvl: int = int(ProgressionManager.get_char_progress(cid).get("constellation", 0))
 	var mults: Array = c.get("kit", {}).get("combo", {}).get("multipliers", [0.85, 1.0, 1.45])
-	var mult := float(mults[combo_step % mults.size()])
+	var mult := float(mults[combo_step % mults.size()]) * (1.12 if c_lvl >= 3 else 1.0)
 	var is_third := (combo_step == 2)
 	combo_step = (combo_step + 1) % 3
 	combo_reset_timer = 1.15
@@ -361,11 +363,13 @@ func perform_attack() -> void:
 
 	if c.get("range", "melee") == "ranged" or (c.get("range", "melee") == "mid" and is_third):
 		AudioManager.play_sfx("projectile_fire")
-		_fire_projectile(aim, mult, 360.0, 2 if is_third else 1, "normal")
+		var proj_spd: float = 360.0 * (1.12 if c_lvl >= 3 else 1.0)
+		_fire_projectile(aim, mult, proj_spd, 2 if is_third else 1, "normal")
 	else:
 		AudioManager.play_sfx("attack_heavy" if is_third else "attack_slash")
 		_spawn_vfx("slash_arc", global_position + aim * 26.0, dcol, aim.angle(), 1.2 if is_third else 0.95)
-		_strike_enemies(mult, 72.0, is_third, "normal")
+		var atk_rad: float = 72.0 * (1.12 if c_lvl >= 3 else 1.0)
+		_strike_enemies(mult, atk_rad, is_third, "normal")
 	action_performed.emit("attack")
 
 
@@ -377,14 +381,15 @@ func perform_skill() -> void:
 	var sk: Dictionary = c.get("kit", {}).get("skill", {})
 	var cd := float(sk.get("cooldown", 5.0))
 	var prog := ProgressionManager.get_char_progress(cid)
-	if int(prog.get("constellation", 0)) >= 1:
+	var c_lvl: int = int(prog.get("constellation", 0))
+	if c_lvl >= 1:
 		cd *= 0.85
 	skill_cooldowns[cid] = cd
 	action_lock_timer = 0.26 * (0.78 if meridien_haste_timer > 0.0 else 1.0)
 	state = "skill"
 	anim_frame = 0
 	AudioManager.play_sfx("skill_cast")
-	var mult := float(sk.get("mult", 1.9)) * (1.2 if int(prog.get("constellation", 0)) >= 1 else 1.0)
+	var mult: float = float(sk.get("mult", 1.9)) * (1.2 if c_lvl >= 1 else 1.0) * (1.18 if c_lvl >= 3 else 1.0)
 	var disc: String = str(c.get("discipline", "reliure"))
 	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 	_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 1.45)
@@ -424,6 +429,14 @@ func perform_ultimate() -> void:
 	var disc: String = str(c.get("discipline", "reliure"))
 	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 	_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 2.3)
+	if c_lvl >= 6:
+		var prime_disc: String = "echo_pur" if disc != "echo_pur" else "reliure"
+		for body in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(body) and not body.is_queued_for_deletion() and global_position.distance_to(body.global_position) <= 185.0:
+				var cur_p: String = str(body.get("primed_discipline"))
+				if cur_p == "" or cur_p == disc:
+					body.set("primed_discipline", prime_disc)
+					body.set("prime_timer", 8.0)
 	_strike_enemies(float(ult.get("mult", 4.5)) * (1.18 if c_lvl >= 5 else 1.0), 185.0, true, "ultimate")
 	if int(get_active_stats().get("active_sets", {}).get("set_quai_13", 0)) >= 4:
 		quai13_next_ally_ready = true
@@ -588,6 +601,7 @@ func handle_projectile_hit(body: Node2D, skill_mult: float, disc: String, is_ref
 
 func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool, attack_kind: String = "normal") -> void:
 	var c := get_active_char()
+	var c_lvl: int = int(ProgressionManager.get_char_progress(get_active_id()).get("constellation", 0))
 	var disc: String = str(c.get("discipline", "reliure"))
 	var st := get_active_stats()
 	var rx_bonus := float(st.get("reaction_bonus", 0.0))
@@ -603,7 +617,10 @@ func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool, attack_ki
 			if bool(res["crit"]):
 				had_crit = true
 			if body.has_method("apply_hit"):
-				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0), 18.0 if is_heavy else 6.0, rx_bonus)
+				var posture_dmg: float = 18.0 if is_heavy else 6.0
+				if attack_kind == "ultimate":
+					posture_dmg = 24.0 * (1.30 if (c_lvl >= 5 and bool(body.get("is_boss"))) else 1.0)
+				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0), posture_dmg, rx_bonus)
 				if not rx.is_empty():
 					_handle_reaction_effects(rx, body, disc)
 				_try_poussiere_or_proc(body, st)

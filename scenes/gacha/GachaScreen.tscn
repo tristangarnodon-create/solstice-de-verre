@@ -108,11 +108,65 @@ modulate = Color(0.95, 0.85, 0.55, 1)
 layout_mode = 2
 text = "Pity"
 
-[node name="FeaturedArt" type="TextureRect" parent="Margin/VBox/Body/CenterInfo"]
+[node name="FeaturedCard" type="PanelContainer" parent="Margin/VBox/Body/CenterInfo"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/Body/CenterInfo/FeaturedCard"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="FeaturedArt" type="TextureRect" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox"]
+custom_minimum_size = Vector2(230, 0)
 layout_mode = 2
 size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 5
+
+[node name="FeaturedInfo" type="VBoxContainer" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="FeatRarityLbl" type="Label" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "★★★★ UR EN VEDETTE"
+
+[node name="FeatNameLbl" type="Label" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Nom"
+
+[node name="FeatMetaLbl" type="Label" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo"]
+layout_mode = 2
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.86, 0.98, 1)
+theme_override_font_sizes/font_size = 14
+text = "Titre | Discipline | Faction"
+
+[node name="FeatRelicLbl" type="Label" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo"]
+layout_mode = 2
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.78, 0.54, 1)
+theme_override_font_sizes/font_size = 14
+text = "Relique"
+
+[node name="FeatQuoteLbl" type="Label" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo"]
+layout_mode = 2
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Citation"
+
+[node name="FeatPoolLbl" type="Label" parent="Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo"]
+layout_mode = 2
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pool vedette"
 
 [node name="SparkBox" type="HBoxContainer" parent="Margin/VBox/Body/CenterInfo"]
 layout_mode = 2
@@ -335,6 +389,7 @@ text = "Historique"
 [node name="Scroll" type="ScrollContainer" parent="InfoModal/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="Text" type="RichTextLabel" parent="InfoModal/VBox/Scroll"]
 layout_mode = 2

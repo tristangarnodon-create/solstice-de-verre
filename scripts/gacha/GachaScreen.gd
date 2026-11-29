@@ -16,7 +16,13 @@ signal back_to_hub
 @onready var banner_title: Label = $Margin/VBox/Body/CenterInfo/BannerTitle
 @onready var banner_desc: Label = $Margin/VBox/Body/CenterInfo/BannerDesc
 @onready var pity_lbl: Label = $Margin/VBox/Body/CenterInfo/PityLbl
-@onready var featured_art: TextureRect = $Margin/VBox/Body/CenterInfo/FeaturedArt
+@onready var featured_art: TextureRect = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedArt
+@onready var feat_rarity_lbl: Label = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatRarityLbl
+@onready var feat_name_lbl: Label = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatNameLbl
+@onready var feat_meta_lbl: Label = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatMetaLbl
+@onready var feat_relic_lbl: Label = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatRelicLbl
+@onready var feat_quote_lbl: Label = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatQuoteLbl
+@onready var feat_pool_lbl: Label = $Margin/VBox/Body/CenterInfo/FeaturedCard/HBox/FeaturedInfo/FeatPoolLbl
 @onready var btn_pull_1: Button = $Margin/VBox/Body/CenterInfo/Actions/BtnPull1
 @onready var btn_pull_10: Button = $Margin/VBox/Body/CenterInfo/Actions/BtnPull10
 @onready var spark_choice: OptionButton = $Margin/VBox/Body/CenterInfo/SparkBox/SparkOption
@@ -152,10 +158,27 @@ func _refresh_banner_detail() -> void:
 	var feat_list: Array = b.get("featured_ur", [])
 	if feat_list.is_empty():
 		feat_list = b.get("featured_ssr", ["seraphine"])
-	var feat_ch := GameData.get_character(str(feat_list[0]))
+	var feat_id: String = str(feat_list[0])
+	var feat_ch := GameData.get_character(feat_id)
 	var hd_p: String = str(feat_ch.get("assets", {}).get("hd", ""))
 	if ResourceLoader.exists(hd_p):
 		featured_art.texture = load(hd_p)
+	var feat_rar: String = str(feat_ch.get("rarity", "SSR"))
+	var stars_str: String = "★★★★" if feat_rar == "UR" else "★★★"
+	feat_rarity_lbl.text = "%s %s EN VEDETTE" % [stars_str, feat_rar]
+	feat_rarity_lbl.modulate = RARITY_COLORS.get(feat_rar, Color("#FFD966"))
+	feat_name_lbl.text = str(feat_ch.get("name", feat_id))
+	var disc_name: String = str(GameData.disciplines.get(feat_ch.get("discipline", ""), {}).get("name", ""))
+	feat_meta_lbl.text = "%s  ·  %s  ·  %s" % [feat_ch.get("title", ""), disc_name, feat_ch.get("faction_name", "")]
+	var relic_d: Dictionary = GameData.relics_by_owner.get(feat_id, {})
+	feat_relic_lbl.text = "Relique signature : %s" % str(relic_d.get("name", feat_ch.get("weapon", "")))
+	feat_quote_lbl.text = "« %s »" % str(feat_ch.get("quote", ""))
+	var pool_names: Array[String] = []
+	for pid in b.get("featured_ur", []):
+		pool_names.append("%s [UR]" % GameData.get_character(str(pid)).get("short_name", pid))
+	for pid in b.get("featured_ssr", []):
+		pool_names.append("%s [SSR]" % GameData.get_character(str(pid)).get("short_name", pid))
+	feat_pool_lbl.text = "Vedettes de la bannière : " + (", ".join(pool_names) if not pool_names.is_empty() else "Catalogue général")
 
 	spark_choice.clear()
 	for cid in b.get("spark_choices", []):

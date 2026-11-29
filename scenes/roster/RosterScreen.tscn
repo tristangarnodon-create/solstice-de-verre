@@ -56,6 +56,7 @@ theme_override_constants/separation = 14
 [node name="LeftScroll" type="ScrollContainer" parent="Margin/VBox/Body"]
 custom_minimum_size = Vector2(490, 0)
 layout_mode = 2
+horizontal_scroll_mode = 0
 
 [node name="CharGrid" type="GridContainer" parent="Margin/VBox/Body/LeftScroll"]
 layout_mode = 2

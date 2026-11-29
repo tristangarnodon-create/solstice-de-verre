@@ -64,6 +64,7 @@ text = "Rangs : SSS >= 120 pts · SS >= 100 · S >= 80  |  +12 pts par Parade/Es
 [node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="BossGrid" type="GridContainer" parent="Margin/VBox/Scroll"]
 layout_mode = 2

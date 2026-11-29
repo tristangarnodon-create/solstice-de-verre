@@ -53,6 +53,7 @@ var _mg_done_cb: Callable = Callable()
 var _suture_coords: Array[Vector2] = [Vector2(70, 56), Vector2(215, 130), Vector2(365, 52), Vector2(505, 124)]
 var _hint_pulse_t: float = 0.0
 @onready var dialogue_box: PanelContainer = $DialogueBox
+@onready var stage_node: Control = $Stage
 var _box_base_left: float = 44.0
 
 
@@ -74,6 +75,7 @@ func start_dialogue(dialogue_lines: Array, context: Dictionary = {}) -> void:
 	_history_entries.clear()
 	minigame_panel.visible = false
 	log_panel.visible = false
+	stage_node.visible = true
 	visible = true
 
 	var dist_id: String = str(context.get("district", "grande_verriere"))
@@ -250,6 +252,7 @@ func _launch_minigame(mg_type: String, prompt: String, on_done: Callable) -> voi
 	for c in mg_stage.get_children():
 		c.queue_free()
 	minigame_panel.visible = true
+	stage_node.visible = false
 	mg_title.text = "✦ ÉPREUVE MNÉSIQUE INTERACTIVE"
 
 	if mg_type == "suture_fil":
@@ -393,6 +396,7 @@ func _complete_minigame() -> void:
 	_active_mg_type = ""
 	mg_stage.queue_redraw()
 	minigame_panel.visible = false
+	stage_node.visible = true
 	AudioManager.play_sfx("minigame_win")
 	if _mg_done_cb.is_valid():
 		_mg_done_cb.call()

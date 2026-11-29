@@ -269,7 +269,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Maître",
+          "name": "Éclat VI — Éveil Absolu de Cassien",
           "desc": "Lors de l'activation de Décret de la Nef Silencieuse, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -390,7 +390,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Eliott",
+          "name": "Éclat VI — Éveil Absolu d'Eliott",
           "desc": "Lors de l'activation de Requiem des Mains de Porcelaine, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -511,7 +511,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Isolde",
+          "name": "Éclat VI — Éveil Absolu d'Isolde",
           "desc": "Lors de l'activation de Verdict de l'Inquisitrice, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -1358,7 +1358,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Lady",
+          "name": "Éclat VI — Éveil Absolu d'Aurélia",
           "desc": "Lors de l'activation de Reflet du Pavillon Brisé, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -1842,7 +1842,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Père",
+          "name": "Éclat VI — Éveil Absolu de Malachie",
           "desc": "Lors de l'activation de Liturgie de l'Ombre, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -1962,7 +1962,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Professeur",
+          "name": "Éclat VI — Éveil Absolu d'Alaric",
           "desc": "Lors de l'activation de Grand Astrolabe Zéro, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -2083,7 +2083,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Éléonore",
+          "name": "Éclat VI — Éveil Absolu d'Éléonore",
           "desc": "Lors de l'activation de Cartographie de Faille, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -2204,7 +2204,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Automaton-09",
+          "name": "Éclat VI — Éveil Absolu d'Alba",
           "desc": "Lors de l'activation de Battement d'Une Seconde, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -2567,7 +2567,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Orphée-Zéro",
+          "name": "Éclat VI — Éveil Absolu d'Orphée-Zéro",
           "desc": "Lors de l'activation de Aube de 1924, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
@@ -2688,7 +2688,7 @@
         },
         {
           "level": 6,
-          "name": "Éclat VI — Éveil Absolu de Iris",
+          "name": "Éclat VI — Éveil Absolu d'Iris",
           "desc": "Lors de l'activation de Dernier Quai Lumineux, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]

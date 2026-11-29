@@ -2,8 +2,10 @@ extends Node
 ## Gestionnaire de sauvegarde locale sécurisée avec checksum SHA-256, backup et export/import Base64.
 
 const SAVE_PATH := "user://save_slot_1.dat"
+const SAVE_TMP_PATH := "user://save_slot_1.tmp"
 const BACKUP_PATH := "user://save_slot_1.bak"
 const SETTINGS_PATH := "user://settings.json"
+const SETTINGS_TMP_PATH := "user://settings.tmp"
 const SAVE_SALT := "SOLSTICE_DE_VERRE_03H59_VAL_DORPHEE"
 const SAVE_VERSION := 1
 
@@ -33,9 +35,17 @@ func apply_display_mode() -> void:
 
 
 func save_settings() -> void:
+	var raw := JSON.stringify(settings, "\t")
+	var ft := FileAccess.open(SETTINGS_TMP_PATH, FileAccess.WRITE)
+	if ft:
+		ft.store_string(raw)
+		ft.close()
+		var err := DirAccess.rename_absolute(ProjectSettings.globalize_path(SETTINGS_TMP_PATH), ProjectSettings.globalize_path(SETTINGS_PATH))
+		if err == OK:
+			return
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(settings, "\t"))
+		f.store_string(raw)
 		f.close()
 
 
@@ -54,6 +64,18 @@ func _compute_signature(payload_json: String) -> String:
 	return ctx.finish().hex_encode()
 
 
+func _is_valid_save_raw(raw: String) -> bool:
+	var env: Variant = JSON.parse_string(raw)
+	if typeof(env) != TYPE_DICTIONARY:
+		return false
+	var payload: String = str(env.get("payload", ""))
+	var sig: String = str(env.get("sig", ""))
+	if payload == "" or sig != _compute_signature(payload):
+		return false
+	var wrapper: Variant = JSON.parse_string(payload)
+	return typeof(wrapper) == TYPE_DICTIONARY and wrapper.has("data")
+
+
 func save_game(state: Dictionary) -> bool:
 	var wrapper := {
 		"version": SAVE_VERSION,
@@ -69,10 +91,20 @@ func save_game(state: Dictionary) -> bool:
 
 	if FileAccess.file_exists(SAVE_PATH):
 		var old_raw := FileAccess.get_file_as_string(SAVE_PATH)
-		var fb := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
-		if fb:
-			fb.store_string(old_raw)
-			fb.close()
+		if _is_valid_save_raw(old_raw):
+			var fb := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
+			if fb:
+				fb.store_string(old_raw)
+				fb.close()
+
+	var ft := FileAccess.open(SAVE_TMP_PATH, FileAccess.WRITE)
+	if ft == null:
+		return false
+	ft.store_string(raw)
+	ft.close()
+	var err := DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE_TMP_PATH), ProjectSettings.globalize_path(SAVE_PATH))
+	if err == OK:
+		return true
 
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
