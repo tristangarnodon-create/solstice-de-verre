@@ -143,7 +143,7 @@ func _run_chapter(ch: Dictionary) -> void:
 	dialogue.sequence_finished.connect(_on_chapter_dialogue_done, CONNECT_ONE_SHOT)
 	dialogue.start_dialogue(lines, {
 		"district": ch.get("district", "grande_verriere"),
-		"white_hour": true,
+		"white_hour": bool(ch.get("white_hour", true)),
 	})
 
 

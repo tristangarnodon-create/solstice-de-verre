@@ -34,6 +34,7 @@ var primed_discipline: String = ""
 var prime_timer: float = 0.0
 var dot_timer: float = 0.0
 var dot_dmg: int = 0
+var def_debuff_timer: float = 0.0
 
 var atk_cooldown: float = 1.6
 var windup_timer: float = 0.0
@@ -115,6 +116,9 @@ func _physics_process(delta: float) -> void:
 		dot_timer -= delta
 		if int(dot_timer * 2.0) != int((dot_timer + delta) * 2.0):
 			_apply_raw_damage(dot_dmg, false, "Brûlure", Color("#FF7844"))
+
+	if def_debuff_timer > 0.0:
+		def_debuff_timer = maxf(0.0, def_debuff_timer - delta)
 
 	if stagger_timer > 0.0:
 		stagger_timer -= delta
@@ -249,7 +253,11 @@ func stagger_from_parry() -> void:
 	_apply_raw_damage(int(max_hp * 0.05), true, "POSTURE BRISÉE!", Color("#F2E29B"))
 
 
-func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, posture_dmg: float = 8.0) -> Dictionary:
+func apply_def_debuff(duration: float = 6.0) -> void:
+	def_debuff_timer = maxf(def_debuff_timer, duration)
+
+
+func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, posture_dmg: float = 8.0, rx_dmg_bonus: float = 0.0) -> Dictionary:
 	if hp <= 0:
 		return {}
 	velocity = knockback * (0.28 if is_boss else 1.0)
@@ -271,11 +279,16 @@ func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, po
 		primed_discipline = ""
 		disc_badge.visible = false
 		if not reaction_res.is_empty():
-			var rx_dmg := int(float(raw_dmg) * float(reaction_res.get("mult", 1.5)))
+			var rx_dmg := int(float(raw_dmg) * float(reaction_res.get("mult", 1.5)) * (1.0 + rx_dmg_bonus))
 			_apply_raw_damage(rx_dmg, true, reaction_res["name"], Color(reaction_res["color"]))
 			if reaction_res.get("effect", "") == "dot_burn":
 				dot_timer = 4.0
 				dot_dmg = maxi(20, int(raw_dmg * 0.35))
+			elif reaction_res.get("effect", "") == "burst_shatter":
+				if stagger_timer <= 0.0:
+					posture = maxf(0.0, posture - max_posture * 0.35)
+					if posture <= 0.0:
+						stagger_from_parry()
 			elif reaction_res.get("effect", "") in ["snare_gold", "white_hour_slow", "time_bind"]:
 				stagger_timer = maxf(stagger_timer, 1.4)
 
@@ -289,6 +302,8 @@ func _apply_raw_damage(amount: int, is_crit: bool, label: String, col: Color) ->
 	var final_amt := maxi(1, amount)
 	if stagger_timer > 0.0:
 		final_amt = int(float(final_amt) * 1.25)
+	if def_debuff_timer > 0.0:
+		final_amt = int(float(final_amt) * 1.20)
 	hp = maxi(0, hp - final_amt)
 	_update_hp_ui()
 	_flash_hit()

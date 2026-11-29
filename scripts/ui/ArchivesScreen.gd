@@ -109,13 +109,18 @@ func refresh() -> void:
 		lore_list.add_child(lbl)
 
 	var discovered_rx: Array = ProgressionManager.state.get("stats", {}).get("reactions_discovered", [])
+	var found_rx_cnt: int = 0
+	for k in GameData.reactions.keys():
+		var rx_chk: Dictionary = GameData.reactions[k]
+		if (k in discovered_rx) or (str(rx_chk.get("name", "")) in discovered_rx):
+			found_rx_cnt += 1
 	var rx_title := Label.new()
-	rx_title.text = "\n=== LES 10 RÉACTIONS MNÉSIQUES (%d/10 découvertes en combat) ===" % discovered_rx.size()
+	rx_title.text = "\n=== LES 10 RÉACTIONS MNÉSIQUES (%d/10 découvertes en combat) ===" % found_rx_cnt
 	rx_title.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
 	lore_list.add_child(rx_title)
 	for k in GameData.reactions.keys():
 		var rx: Dictionary = GameData.reactions[k]
-		var found: bool = (k in discovered_rx)
+		var found: bool = (k in discovered_rx) or (str(rx.get("name", "")) in discovered_rx)
 		var rl := Label.new()
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD
 		rl.text = "%s %s (%s) : %s" % [("[✓]" if found else "[ ]"), rx["name"], k, rx["desc"]]

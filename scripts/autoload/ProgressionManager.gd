@@ -78,8 +78,34 @@ func _migrate_state_defaults() -> void:
 		state["gacha"] = {"ssr_pity": 0, "sr_pity": 0, "spark": {}, "history": []}
 	if not state.has("stats"):
 		state["stats"] = {"combats_won": 0, "parries_total": 0, "dodges_total": 0, "pulls_total": 0, "reactions_discovered": [], "shop_buys": 0}
+	var raw_rx: Array = state["stats"].get("reactions_discovered", [])
+	var norm_rx: Array = []
+	for r in raw_rx:
+		var nk := _normalize_reaction_key(str(r))
+		if nk != "" and not (nk in norm_rx):
+			norm_rx.append(nk)
+	state["stats"]["reactions_discovered"] = norm_rx
 	if not state.has("claimed_missions"):
 		state["claimed_missions"] = []
+
+
+func _normalize_reaction_key(raw_key: String) -> String:
+	if raw_key == "":
+		return ""
+	if GameData.reactions.has(raw_key):
+		return raw_key
+	if "+" in raw_key:
+		var parts := raw_key.split("+")
+		if parts.size() == 2:
+			var pair: Array[String] = [parts[0], parts[1]]
+			pair.sort()
+			var sorted_key := pair[0] + "+" + pair[1]
+			if GameData.reactions.has(sorted_key):
+				return sorted_key
+	for k in GameData.reactions.keys():
+		if str(GameData.reactions[k].get("name", "")) == raw_key:
+			return str(k)
+	return raw_key
 
 
 func record_stat(key: String, delta: int = 1) -> void:
@@ -91,13 +117,14 @@ func record_stat(key: String, delta: int = 1) -> void:
 
 
 func record_reaction_discovered(rx_name: String) -> void:
-	if rx_name == "":
+	var norm := _normalize_reaction_key(rx_name)
+	if norm == "":
 		return
 	if not state.has("stats"):
 		_migrate_state_defaults()
 	var disc: Array = state["stats"].get("reactions_discovered", [])
-	if not (rx_name in disc):
-		disc.append(rx_name)
+	if not (norm in disc):
+		disc.append(norm)
 		state["stats"]["reactions_discovered"] = disc
 		save_now()
 		state_changed.emit()
@@ -192,10 +219,16 @@ func get_effective_stats(char_id: String) -> Dictionary:
 	var set_atk_pct := 0.18 if int(mem_sets.get("set_fil_argent", 0)) >= 2 else 0.0
 	var set_crit_pct := 0.12 if int(mem_sets.get("set_cendre_aube", 0)) >= 2 else 0.0
 	var set_hp_pct := 0.15 if int(mem_sets.get("set_porcelaine", 0)) >= 2 else 0.0
+	var set_def_pct := 0.24 if int(mem_sets.get("set_porcelaine", 0)) >= 2 else 0.0
+	var skill_dmg_bonus := 0.20 if int(mem_sets.get("set_valserose", 0)) >= 2 else 0.0
+	var energy_recharge := 1.20 if int(mem_sets.get("set_meridien", 0)) >= 2 else 1.0
+	var ult_dmg_bonus := 0.25 if int(mem_sets.get("set_quai_13", 0)) >= 2 else 0.0
+	var heal_bonus := 0.22 if int(mem_sets.get("set_lanterne", 0)) >= 2 else 0.0
+	var reaction_bonus := 0.15 if int(mem_sets.get("set_poussiere_or", 0)) >= 2 else 0.0
 
 	var hp_val := int((float(st["hp"]) * lvl_mult * awk_mult * c_mult + mem_hp) * (1.0 + set_hp_pct))
 	var atk_val := int(((float(st["atk"]) * lvl_mult * awk_mult * c_mult) + relic_atk + mem_atk) * (1.0 + set_atk_pct))
-	var def_val := int(float(st["def"]) * lvl_mult * awk_mult * c_mult)
+	var def_val := int(float(st["def"]) * lvl_mult * awk_mult * c_mult * (1.0 + set_def_pct))
 
 	return {
 		"hp": hp_val,
@@ -208,6 +241,11 @@ func get_effective_stats(char_id: String) -> Dictionary:
 		"awakening": awk,
 		"level": lvl,
 		"active_sets": mem_sets,
+		"skill_dmg_bonus": skill_dmg_bonus,
+		"ult_dmg_bonus": ult_dmg_bonus,
+		"energy_recharge": energy_recharge,
+		"heal_bonus": heal_bonus,
+		"reaction_bonus": reaction_bonus,
 	}
 
 
@@ -392,6 +430,20 @@ func toggle_team_member(char_id: String) -> void:
 	state_changed.emit()
 
 
+func set_team_leader(char_id: String) -> bool:
+	if not is_char_owned(char_id):
+		return false
+	var team: Array = state["active_team"]
+	if char_id in team:
+		team.erase(char_id)
+	elif team.size() >= 4:
+		team.pop_back()
+	team.push_front(char_id)
+	save_now()
+	state_changed.emit()
+	return true
+
+
 func grant_memory_shard(set_id: String = "") -> Dictionary:
 	var sets := GameData.memory_sets
 	if sets.is_empty():
@@ -419,10 +471,45 @@ func equip_memory(char_id: String, uid: String) -> void:
 	for m in state.get("memory_inventory", []):
 		if m["uid"] == uid:
 			var slot: String = m["slot"]
+			var owned: Dictionary = state.get("owned_chars", {})
+			for other_id in owned.keys():
+				var mems: Dictionary = owned[other_id].get("memories", {})
+				if str(mems.get(slot, "")) == uid:
+					mems[slot] = ""
 			state["owned_chars"][char_id]["memories"][slot] = uid
 			save_now()
 			state_changed.emit()
 			return
+
+
+func unequip_memory(char_id: String, slot: String) -> bool:
+	if not is_char_owned(char_id):
+		return false
+	var mems: Dictionary = state["owned_chars"][char_id].get("memories", {})
+	if str(mems.get(slot, "")) == "":
+		return false
+	mems[slot] = ""
+	save_now()
+	state_changed.emit()
+	return true
+
+
+func upgrade_memory(uid: String) -> Dictionary:
+	for m in state.get("memory_inventory", []):
+		if str(m.get("uid", "")) == uid:
+			var lvl := int(m.get("level", 1))
+			if lvl >= 10:
+				return {"ok": false, "error": "Niveau maximum atteint (10)."}
+			var cost := 6 + lvl * 4
+			if int(state.get("mnemonic_ink", 0)) < cost:
+				return {"ok": false, "error": "Encre Mnésique insuffisante (%d requis)." % cost}
+			state["mnemonic_ink"] = int(state["mnemonic_ink"]) - cost
+			m["level"] = lvl + 1
+			save_now()
+			state_changed.emit()
+			currency_changed.emit()
+			return {"ok": true, "level": lvl + 1, "cost": cost}
+	return {"ok": false, "error": "Éclat de Mémoire introuvable."}
 
 
 # --- Histoire, Affinité & Endgame ---

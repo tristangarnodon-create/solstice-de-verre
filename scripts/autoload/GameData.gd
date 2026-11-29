@@ -171,7 +171,12 @@ func get_reaction(disc_a: String, disc_b: String) -> Dictionary:
 	var pair: Array[String] = [disc_a, disc_b]
 	pair.sort()
 	var key: String = pair[0] + "+" + pair[1]
-	return reactions.get(key, {})
+	var rx: Dictionary = reactions.get(key, {})
+	if rx.is_empty():
+		return {}
+	var out: Dictionary = rx.duplicate()
+	out["key"] = key
+	return out
 
 
 func get_chapter(chapter_id: String) -> Dictionary:

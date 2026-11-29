@@ -38,6 +38,13 @@ var darius_save_cd: float = 0.0
 var c6_crit_buff: float = 0.0
 var c2_atk_buff: float = 0.0
 var aurelia_stacks: int = 0
+var shield_hp: int = 0
+var reaction_atk_buff: float = 0.0
+var meridien_haste_timer: float = 0.0
+var quai13_next_ally_ready: bool = false
+var quai13_atk_buff: float = 0.0
+var lanterne_atk_buff: float = 0.0
+var poussiere_or_cd: float = 0.0
 
 var facing: Vector2 = Vector2.RIGHT
 var state: String = "idle"
@@ -76,6 +83,23 @@ func init_team(ids: Array) -> void:
 	skill_cooldowns.clear()
 	switch_resonance_cd.clear()
 	alba_immune_used = false
+	overheat = 0.0
+	backlash_timer = 0.0
+	darius_save_cd = 0.0
+	c6_crit_buff = 0.0
+	c2_atk_buff = 0.0
+	aurelia_stacks = 0
+	shield_hp = 0
+	reaction_atk_buff = 0.0
+	meridien_haste_timer = 0.0
+	quai13_next_ally_ready = false
+	quai13_atk_buff = 0.0
+	lanterne_atk_buff = 0.0
+	poussiere_or_cd = 0.0
+	state = "idle"
+	action_lock_timer = 0.0
+	invuln_timer = 0.0
+	AudioManager.set_backlash_muffle(false)
 	for cid in ids:
 		var s_cid := str(cid)
 		team_ids.append(s_cid)
@@ -153,7 +177,7 @@ func _physics_process(delta: float) -> void:
 		combo_reset_timer -= delta
 		if combo_reset_timer <= 0.0:
 			combo_step = 0
-	for t_ref in ["dodge_cooldown", "parry_cooldown", "perfect_dodge_window", "parry_window", "invuln_timer", "darius_save_cd", "c6_crit_buff", "c2_atk_buff"]:
+	for t_ref in ["dodge_cooldown", "parry_cooldown", "perfect_dodge_window", "parry_window", "invuln_timer", "darius_save_cd", "c6_crit_buff", "c2_atk_buff", "reaction_atk_buff", "meridien_haste_timer", "quai13_atk_buff", "lanterne_atk_buff", "poussiere_or_cd"]:
 		if get(t_ref) > 0.0:
 			set(t_ref, maxf(0.0, float(get(t_ref)) - delta))
 
@@ -179,6 +203,8 @@ func _physics_process(delta: float) -> void:
 
 	var move_vec := InputManager.get_move_vector()
 	var spd_mult := float(get_active_stats().get("spd", 1.0))
+	if meridien_haste_timer > 0.0:
+		spd_mult += 0.15
 	if get_active_id() == "kaelen" and current_fuel == "combustion":
 		spd_mult += 0.16
 	if backlash_timer > 0.0:
@@ -238,6 +264,9 @@ func switch_to(idx: int) -> void:
 		return
 	active_idx = idx
 	_load_active_sprite()
+	if quai13_next_ally_ready:
+		quai13_next_ally_ready = false
+		quai13_atk_buff = 8.0
 	active_char_changed.emit(get_active_id(), active_idx)
 	if float(switch_resonance_cd.get(target_id, 0.0)) <= 0.0:
 		switch_resonance_cd[target_id] = 4.0
@@ -320,7 +349,7 @@ func perform_attack() -> void:
 	var is_third := (combo_step == 2)
 	combo_step = (combo_step + 1) % 3
 	combo_reset_timer = 1.15
-	action_lock_timer = 0.17
+	action_lock_timer = 0.17 * (0.78 if meridien_haste_timer > 0.0 else 1.0)
 	state = "attack"
 	anim_frame = combo_step * 2
 	var disc: String = str(c.get("discipline", "reliure"))
@@ -328,11 +357,11 @@ func perform_attack() -> void:
 
 	if c.get("range", "melee") == "ranged" or (c.get("range", "melee") == "mid" and is_third):
 		AudioManager.play_sfx("projectile_fire")
-		_fire_projectile(aim, mult, 360.0, 2 if is_third else 1)
+		_fire_projectile(aim, mult, 360.0, 2 if is_third else 1, "normal")
 	else:
 		AudioManager.play_sfx("attack_heavy" if is_third else "attack_slash")
 		_spawn_vfx("slash_arc", global_position + aim * 26.0, dcol, aim.angle(), 1.2 if is_third else 0.95)
-		_strike_enemies(mult, 72.0, is_third)
+		_strike_enemies(mult, 72.0, is_third, "normal")
 	action_performed.emit("attack")
 
 
@@ -347,7 +376,7 @@ func perform_skill() -> void:
 	if int(prog.get("constellation", 0)) >= 1:
 		cd *= 0.85
 	skill_cooldowns[cid] = cd
-	action_lock_timer = 0.26
+	action_lock_timer = 0.26 * (0.78 if meridien_haste_timer > 0.0 else 1.0)
 	state = "skill"
 	anim_frame = 0
 	AudioManager.play_sfx("skill_cast")
@@ -359,9 +388,9 @@ func perform_skill() -> void:
 	if c.get("range", "melee") == "ranged":
 		var aim := _nearest_enemy_dir()
 		for ang_off in [-0.22, 0.0, 0.22]:
-			_fire_projectile(aim.rotated(ang_off), mult * 0.65, 390.0, 2)
+			_fire_projectile(aim.rotated(ang_off), mult * 0.65, 390.0, 2, "skill")
 	else:
-		_strike_enemies(mult, 114.0, true)
+		_strike_enemies(mult, 114.0, true, "skill")
 
 	if c.get("role", "") == "Support":
 		var heal_pct := 0.22 if (cid == "iris" and "seraphine" in team_ids) else 0.18
@@ -391,7 +420,9 @@ func perform_ultimate() -> void:
 	var disc: String = str(c.get("discipline", "reliure"))
 	var dcol := Color(GameData.disciplines.get(disc, {}).get("color", "#FFFFFF"))
 	_spawn_vfx("reaction_burst", global_position, dcol, 0.0, 2.3)
-	_strike_enemies(float(ult.get("mult", 4.5)) * (1.18 if c_lvl >= 5 else 1.0), 185.0, true)
+	_strike_enemies(float(ult.get("mult", 4.5)) * (1.18 if c_lvl >= 5 else 1.0), 185.0, true, "ultimate")
+	if int(get_active_stats().get("active_sets", {}).get("set_quai_13", 0)) >= 4:
+		quai13_next_ally_ready = true
 
 	if disc == "horlogerie":
 		for body in get_tree().get_nodes_in_group("enemies"):
@@ -409,15 +440,28 @@ func perform_ultimate() -> void:
 	action_performed.emit("ultimate")
 
 
-func _compute_damage(skill_mult: float, target_is_boss: bool) -> Dictionary:
+func _compute_damage(skill_mult: float, target_is_boss: bool, attack_kind: String = "normal") -> Dictionary:
 	var cid := get_active_id()
 	var st := get_active_stats()
+	var active_sets: Dictionary = st.get("active_sets", {})
 	var fuel_cfg: Dictionary = GameData.fuels.get(current_fuel, {})
 	var fuel_dmg := float(fuel_cfg.get("dmg_mult", 1.0))
+
+	var final_mult := skill_mult
+	if attack_kind == "skill":
+		final_mult *= (1.0 + float(st.get("skill_dmg_bonus", 0.0)))
+	elif attack_kind == "ultimate":
+		final_mult *= (1.0 + float(st.get("ult_dmg_bonus", 0.0)))
 
 	var atk_val := float(st["atk"])
 	if c2_atk_buff > 0.0:
 		atk_val *= 1.15
+	if reaction_atk_buff > 0.0:
+		atk_val *= 1.15
+	if quai13_atk_buff > 0.0:
+		atk_val *= 1.30
+	if lanterne_atk_buff > 0.0:
+		atk_val *= 1.16
 	if cid == "celeste" and int(team_hp.get(cid, 0)) < int(team_max_hp.get(cid, 1)) * 0.5:
 		atk_val *= 1.28
 	if cid == "hadrien" and current_fuel == "extraction":
@@ -440,24 +484,82 @@ func _compute_damage(skill_mult: float, target_is_boss: bool) -> Dictionary:
 	if cid == "kaelen" and current_fuel == "combustion":
 		crit_rate += 0.15
 	var is_crit := randf() < crit_rate
-	var crit_m := (float(st.get("crit_dmg", 1.5)) + (0.40 if c6_crit_buff > 0.0 else 0.0)) if is_crit else 1.0
+	var crit_bonus := 0.40 if c6_crit_buff > 0.0 else 0.0
+	if current_fuel == "combustion" and int(active_sets.get("set_cendre_aube", 0)) >= 4:
+		crit_bonus += 0.35
+	var crit_m := (float(st.get("crit_dmg", 1.5)) + crit_bonus) if is_crit else 1.0
 
-	var dmg := int(atk_val * skill_mult * fuel_dmg * crit_m)
+	var dmg := int(atk_val * final_mult * fuel_dmg * crit_m)
 	return {"dmg": dmg, "crit": is_crit}
 
 
-func _fire_projectile(dir: Vector2, skill_mult: float, spd: float, pierce: int) -> void:
+func _fire_projectile(dir: Vector2, skill_mult: float, spd: float, pierce: int, attack_kind: String = "normal") -> void:
 	var c := get_active_char()
-	var res := _compute_damage(skill_mult, false)
+	var res := _compute_damage(skill_mult, false, attack_kind)
 	var proj := CombatProjectile.new()
-	proj.setup(global_position + dir * 18.0, dir, spd, int(res["dmg"]), true, str(c.get("discipline", "echo_pur")), bool(res["crit"]), pierce)
+	proj.setup(global_position + dir * 18.0, dir, spd, int(res["dmg"]), true, str(c.get("discipline", "echo_pur")), bool(res["crit"]), pierce, skill_mult, attack_kind)
 	get_parent().add_child(proj)
+
+
+func _handle_reaction_effects(rx: Dictionary, body: Node2D, disc: String) -> void:
+	var rx_key: String = str(rx.get("key", rx.get("name", "")))
+	ProgressionManager.record_reaction_discovered(rx_key)
+	reaction_triggered.emit(rx, body.global_position)
+	AudioManager.play_sfx("reaction_trigger")
+	_spawn_vfx("reaction_burst", body.global_position, Color(rx.get("color", "#FFFFFF")), 0.0, 1.6)
+	var cid := get_active_id()
+	var st := get_active_stats()
+	var active_sets: Dictionary = st.get("active_sets", {})
+	if cid == "aurelia":
+		aurelia_stacks = mini(3, aurelia_stacks + 1)
+	if "orphee" in team_ids and disc == "echo_pur":
+		_add_energy_all(8.0)
+	var eff_name: String = str(rx.get("effect", ""))
+	if eff_name == "heal_pulse":
+		_heal_team(90)
+	elif eff_name == "energy_refund":
+		_add_energy_all(15.0)
+		for k in skill_cooldowns.keys():
+			skill_cooldowns[k] = maxf(0.0, float(skill_cooldowns[k]) - 1.5)
+	elif eff_name == "shield_team":
+		var cap := int(float(team_max_hp.get(cid, 1000)) * 0.14 * (1.0 + float(st.get("heal_bonus", 0.0))))
+		shield_hp = maxi(shield_hp, cap)
+		reaction_atk_buff = 8.0
+	if int(active_sets.get("set_fil_argent", 0)) >= 4 and ("reliure" in rx_key) and body.has_method("apply_def_debuff"):
+		body.apply_def_debuff(6.0)
+	if int(active_sets.get("set_valserose", 0)) >= 4 and ("transmutation" in rx_key):
+		team_energy[cid] = minf(100.0, float(team_energy.get(cid, 0.0)) + 6.0)
+
+
+func _try_poussiere_or_proc(body: Node2D, st: Dictionary) -> void:
+	var active_sets: Dictionary = st.get("active_sets", {})
+	if int(active_sets.get("set_poussiere_or", 0)) >= 4 and poussiere_or_cd <= 0.0 and is_instance_valid(body) and body.has_method("_apply_raw_damage"):
+		poussiere_or_cd = 10.0
+		body._apply_raw_damage(int(float(st["atk"]) * 1.40), true, "Réplique d'Or", Color("#C9AE74"))
+
+
+func handle_projectile_hit(body: Node2D, skill_mult: float, disc: String, is_reflected: bool, base_damage_override: int, attack_kind: String, knockback: Vector2) -> void:
+	if not is_instance_valid(body) or not body.has_method("apply_hit"):
+		return
+	var st := get_active_stats()
+	var dmg := base_damage_override
+	var crit := true
+	if not is_reflected:
+		var res := _compute_damage(skill_mult, bool(body.get("is_boss")), attack_kind)
+		dmg = int(res["dmg"])
+		crit = bool(res["crit"])
+	var rx: Dictionary = body.apply_hit(dmg, disc, crit, knockback, (35.0 if is_reflected else 6.0), float(st.get("reaction_bonus", 0.0)))
+	if not rx.is_empty():
+		_handle_reaction_effects(rx, body, disc)
+	_try_poussiere_or_proc(body, st)
 	_on_hit_success(1)
 
 
-func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool) -> void:
+func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool, attack_kind: String = "normal") -> void:
 	var c := get_active_char()
 	var disc: String = str(c.get("discipline", "reliure"))
+	var st := get_active_stats()
+	var rx_bonus := float(st.get("reaction_bonus", 0.0))
 	var hits := 0
 	var had_crit := false
 	for body in get_tree().get_nodes_in_group("enemies"):
@@ -465,24 +567,14 @@ func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool) -> void:
 			continue
 		if global_position.distance_to(body.global_position) <= radius:
 			hits += 1
-			var res := _compute_damage(skill_mult, bool(body.get("is_boss")))
+			var res := _compute_damage(skill_mult, bool(body.get("is_boss")), attack_kind)
 			if bool(res["crit"]):
 				had_crit = true
 			if body.has_method("apply_hit"):
-				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0), 18.0 if is_heavy else 6.0)
+				var rx: Dictionary = body.apply_hit(int(res["dmg"]), disc, bool(res["crit"]), (body.global_position - global_position).normalized() * (135.0 if is_heavy else 55.0), 18.0 if is_heavy else 6.0, rx_bonus)
 				if not rx.is_empty():
-					ProgressionManager.record_reaction_discovered(str(rx.get("name", "")))
-					reaction_triggered.emit(rx, body.global_position)
-					AudioManager.play_sfx("reaction_trigger")
-					_spawn_vfx("reaction_burst", body.global_position, Color(rx.get("color", "#FFFFFF")), 0.0, 1.6)
-					if get_active_id() == "aurelia":
-						aurelia_stacks = mini(3, aurelia_stacks + 1)
-					if "orphee" in team_ids and disc == "echo_pur":
-						_add_energy_all(8.0)
-					if rx.get("effect", "") == "heal_pulse":
-						_heal_team(90)
-					elif rx.get("effect", "") == "energy_refund":
-						_add_energy_all(15.0)
+					_handle_reaction_effects(rx, body, disc)
+				_try_poussiere_or_proc(body, st)
 	if hits > 0:
 		if is_heavy or had_crit:
 			AudioManager.play_sfx("hit_impact")
@@ -505,8 +597,9 @@ func _trigger_hitstop(duration: float = 0.04) -> void:
 func _on_hit_success(hits: int) -> void:
 	combo_hit.emit(hits)
 	var cid := get_active_id()
+	var st := get_active_stats()
 	var fuel_cfg: Dictionary = GameData.fuels.get(current_fuel, {})
-	var energy_mult := float(fuel_cfg.get("energy_gain", 1.0))
+	var energy_mult := float(fuel_cfg.get("energy_gain", 1.0)) * float(st.get("energy_recharge", 1.0))
 	if cid == "alba":
 		energy_mult += 0.18
 	for pk in rift_perks:
@@ -535,16 +628,22 @@ func _add_energy_all(amt: float) -> void:
 
 
 func _heal_team(amt: int) -> void:
+	var st := get_active_stats()
+	var mult := 1.0 + float(st.get("heal_bonus", 0.0))
+	var final_heal := maxi(1, int(float(amt) * mult))
 	for cid in team_ids:
 		var cur := int(team_hp.get(cid, 0))
 		if cur > 0:
-			team_hp[cid] = mini(int(team_max_hp[cid]), cur + amt)
+			team_hp[cid] = mini(int(team_max_hp[cid]), cur + final_heal)
+	if int(st.get("active_sets", {}).get("set_lanterne", 0)) >= 4:
+		lanterne_atk_buff = 8.0
 	hp_changed.emit(team_hp)
 
 
 func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 	var cid := get_active_id()
 	var prog := ProgressionManager.get_char_progress(cid)
+	var st := get_active_stats()
 	if parry_window > 0.0:
 		parry_window = 0.0
 		invuln_timer = 0.55
@@ -558,6 +657,11 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 		if int(prog.get("constellation", 0)) >= 2:
 			c2_atk_buff = 8.0
 			_add_energy_all(10.0)
+		if int(st.get("active_sets", {}).get("set_porcelaine", 0)) >= 4:
+			var wave_dmg := int(float(st.get("def", 80)) * 1.8)
+			for body in get_tree().get_nodes_in_group("enemies"):
+				if is_instance_valid(body) and global_position.distance_to(body.global_position) <= 150.0 and body.has_method("_apply_raw_damage"):
+					body._apply_raw_damage(wave_dmg, true, "Onde Kintsugi", Color("#F5EFE8"))
 		if attacker and is_instance_valid(attacker) and attacker.has_method("stagger_from_parry"):
 			attacker.stagger_from_parry()
 		return "parried"
@@ -571,6 +675,8 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 		_add_energy_all(18.0)
 		if cid == "lyra":
 			skill_cooldowns[cid] = maxf(0.0, float(skill_cooldowns.get(cid, 0.0)) - 2.5)
+		if int(st.get("active_sets", {}).get("set_meridien", 0)) >= 4:
+			meridien_haste_timer = 6.0
 		if int(prog.get("constellation", 0)) >= 2:
 			c2_atk_buff = 8.0
 			_add_energy_all(10.0)
@@ -581,7 +687,6 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 	if invuln_timer > 0.0:
 		return "invuln"
 
-	var st := get_active_stats()
 	var def_val := float(st.get("def", 80))
 	if cid == "soren" and ("soren" in team_ids and "maelis" in team_ids):
 		def_val *= 1.20
@@ -590,6 +695,10 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 	var reduced := maxi(8, int(float(raw_dmg) * (100.0 / (100.0 + def_val))))
 	if "cassien" in team_ids and cid != "cassien" and int(team_hp.get("cassien", 0)) > int(team_max_hp.get("cassien", 1)) * 0.4:
 		reduced = int(float(reduced) * 0.85)
+	if shield_hp > 0:
+		var absorbed := mini(shield_hp, reduced)
+		shield_hp -= absorbed
+		reduced -= absorbed
 
 	team_hp[cid] = maxi(0, int(team_hp.get(cid, 0)) - reduced)
 	if "darius" in team_ids and darius_save_cd <= 0.0 and int(team_hp[cid]) > 0 and float(team_hp[cid]) < float(team_max_hp[cid]) * 0.30:

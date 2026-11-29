@@ -33,51 +33,62 @@ DISC_COLORS = {
 
 
 def remove_greenscreen(im: Image.Image) -> Image.Image:
-    """Détoure un fond vert vif (#00FF00) par flood-fill bord + suppression anti-spill."""
+    """Détoure proprement un fond vert (#00FF00) OU un fond uni (blanc/noir/magenta) détecté aux 4 coins."""
     arr = np.array(im.convert("RGBA"), dtype=np.int16)
     h, w, _ = arr.shape
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
 
-    # Critère de vert chroma-key (très permissif sur les bords, n'affecte pas vert sauge/sapin sombre)
-    is_green_cand = (g > 115) & ((g - np.maximum(r, b)) > 36)
+    corners = [arr[0, 0, :3], arr[0, w - 1, :3], arr[h - 1, 0, :3], arr[h - 1, w - 1, :3]]
+    green_corners = sum(1 for c in corners if int(c[1]) > 110 and (int(c[1]) - max(int(c[0]), int(c[2]))) > 30)
+    if green_corners >= 2:
+        is_bg = (g > 115) & ((g - np.maximum(r, b)) > 36)
+        mode = "green"
+    else:
+        bg_ref = np.median(np.array(corners, dtype=np.float32), axis=0)
+        dist = np.sqrt((r - bg_ref[0]) ** 2 + (g - bg_ref[1]) ** 2 + (b - bg_ref[2]) ** 2)
+        is_bg = dist < 38.0
+        mode = "uniform"
 
     visited = np.zeros((h, w), dtype=bool)
     q = deque()
     for x in range(w):
         for y in (0, h - 1):
-            if is_green_cand[y, x]:
+            if is_bg[y, x]:
                 visited[y, x] = True
                 q.append((y, x))
     for y in range(h):
         for x in (0, w - 1):
-            if is_green_cand[y, x] and not visited[y, x]:
+            if is_bg[y, x] and not visited[y, x]:
                 visited[y, x] = True
                 q.append((y, x))
 
     while q:
         cy, cx = q.popleft()
         for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
-            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_green_cand[ny, nx]:
+            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_bg[ny, nx]:
                 visited[ny, nx] = True
                 q.append((ny, nx))
 
-    # Supprime aussi les îlots verts brillants purs internes (ex. entre les jambes / sous le bras)
-    pure_neon = (g > 165) & ((g - np.maximum(r, b)) > 65)
-    bg_mask = visited | pure_neon
+    if mode == "green":
+        pure_neon = (g > 165) & ((g - np.maximum(r, b)) > 65)
+        bg_mask = visited | pure_neon
+    else:
+        bg_mask = visited
     arr[bg_mask, 3] = 0
 
-    # Anti-spill sur les 2 pixels adjacents au fond transparent
     edge_mask = np.zeros((h, w), dtype=bool)
-    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         shifted = np.roll(np.roll(bg_mask, dy, axis=0), dx, axis=1)
         edge_mask |= shifted
     edge_mask &= (~bg_mask)
 
-    spill = edge_mask & ((g - np.maximum(r, b)) > 12)
-    arr[spill, 1] = np.minimum(arr[spill, 1], np.maximum(arr[spill, 0], arr[spill, 2]))
-    # Légère atténuation d'alpha sur frange très verte
-    hard_fringe = edge_mask & ((g - np.maximum(r, b)) > 28)
-    arr[hard_fringe, 3] = (arr[hard_fringe, 3] * 0.45).astype(np.int16)
+    if mode == "green":
+        spill = edge_mask & ((g - np.maximum(r, b)) > 12)
+        arr[spill, 1] = np.minimum(arr[spill, 1], np.maximum(arr[spill, 0], arr[spill, 2]))
+        hard_fringe = edge_mask & ((g - np.maximum(r, b)) > 28)
+        arr[hard_fringe, 3] = (arr[hard_fringe, 3] * 0.45).astype(np.int16)
+    else:
+        arr[edge_mask, 3] = (arr[edge_mask, 3] * 0.72).astype(np.int16)
 
     out = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
     bbox = out.getbbox()
@@ -215,7 +226,7 @@ def process_maps(force: bool = False):
     if not raw_maps.exists():
         return
     rng = np.random.default_rng(359)
-    for p in sorted(raw_maps.glob("*.png")):
+    for p in sorted(list(raw_maps.glob("*.png")) + list(raw_maps.glob("*.jpg")) + list(raw_maps.glob("*.jpeg"))):
         mid = p.stem
         out_day = PX_DIR / "maps" / f"{mid}_day.png"
         out_white = PX_DIR / "maps" / f"{mid}_white.png"
@@ -270,12 +281,25 @@ def process_maps(force: bool = False):
 
 
 def process_ui_bgs(force: bool = False):
-    for src_name, dst_name in [("gacha_stage.png", "gacha_bg.png"), ("title_bg.png", "title_bg.png")]:
-        src = RAW_DIR / "ui" / src_name
+    ui_dir = RAW_DIR / "ui"
+    if not ui_dir.exists():
+        return
+    for src_stem, dst_name in [("gacha_stage", "gacha_bg.png"), ("title_bg", "title_bg.png")]:
+        matches = sorted(list(ui_dir.glob(f"{src_stem}.*")))
+        if not matches:
+            continue
+        src = matches[0]
         dst = PX_DIR / "ui" / dst_name
-        if src.exists() and (not dst.exists() or force):
-            im = Image.open(src).convert("RGBA")
-            im = im.resize((640, 360), Image.Resampling.LANCZOS).resize((1280, 720), Image.Resampling.NEAREST)
+        if not dst.exists() or force:
+            im = Image.open(src).convert("RGBA").resize((1280, 720), Image.Resampling.LANCZOS)
+            im = ImageEnhance.Sharpness(im).enhance(1.12)
+            if dst_name == "title_bg.png":
+                arr = np.array(im, dtype=np.float32) / 255.0
+                yy, xx = np.mgrid[0:720, 0:1280]
+                left_dim = np.clip(1.0 - np.exp(-((xx - 160.0) / 520.0) ** 2) * 0.42, 0.54, 1.0)[:, :, None]
+                arr[:, :, :3] *= left_dim
+                arr[:, :, 3] = 1.0
+                im = Image.fromarray(np.clip(arr * 255.0, 0, 255).astype(np.uint8), "RGBA")
             im.save(dst, optimize=True)
 
 
@@ -283,9 +307,9 @@ def process_props(force: bool = False):
     raw_props = RAW_DIR / "props"
     if not raw_props.exists():
         return
-    sizes = {"ghost_tram": (160, 88), "memory_chest": (44, 44), "diurne_frozen": (44, 56)}
-    for p in sorted(raw_props.glob("*.png")):
-        out = PX_DIR / "props" / p.name
+    sizes = {"ghost_tram": (160, 88), "memory_chest": (44, 44), "diurne_frozen": (44, 56), "quest_portal": (56, 56)}
+    for p in sorted(list(raw_props.glob("*.png")) + list(raw_props.glob("*.jpg")) + list(raw_props.glob("*.jpeg"))):
+        out = PX_DIR / "props" / f"{p.stem}.png"
         if out.exists() and not force:
             continue
         clean = remove_greenscreen(Image.open(p))

@@ -109,24 +109,41 @@ size_flags_vertical = 3
 bbcode_enabled = true
 text = "..."
 
-[node name="Actions" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil"]
+[node name="Actions" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="BtnTeam" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
+[node name="TeamRow" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnTeam" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Équipe"
 
-[node name="BtnLvl" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
+[node name="BtnLeader" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow"]
 layout_mode = 2
+size_flags_horizontal = 3
+text = "♛ Chef d'Équipe"
+
+[node name="UpgradeRow" type="HBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnLvl" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/UpgradeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "+1 Niveau"
 
-[node name="BtnAwaken" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
+[node name="BtnAwaken" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/UpgradeRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Éveil"
 
-[node name="BtnRelic" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions"]
+[node name="BtnRelic" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/UpgradeRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "+Relique"
 
 [node name="Constellations" type="VBoxContainer" parent="Margin/VBox/Body/DetailPanel/HBox/RightTabs"]

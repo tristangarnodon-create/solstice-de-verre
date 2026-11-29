@@ -104,9 +104,61 @@ func _run_tests() -> void:
 		printerr("FAIL: claim_mission('m_win1') invalide -> ok=", claim_ok, " dup=", claim_dup, " delta=", pearls_after - pearls_before)
 		failures += 1
 	pm.record_reaction_discovered("dissonance+horlogerie")
+	pm.record_reaction_discovered("Couture Brisée")
+	pm.record_reaction_discovered("reliure+dissonance")
 	var rx_disc: Array = pm.state.get("stats", {}).get("reactions_discovered", [])
-	if not ("dissonance+horlogerie" in rx_disc):
-		printerr("FAIL: record_reaction_discovered n'a pas enregistré dissonance+horlogerie")
+	var rx_test: Dictionary = gd.call("get_reaction", "reliure", "dissonance")
+	if str(rx_test.get("key", "")) != "dissonance+reliure":
+		printerr("FAIL: get_reaction doit inclure key=dissonance+reliure")
+		failures += 1
+	if not ("dissonance+horlogerie" in rx_disc) or not ("dissonance+reliure" in rx_disc) or rx_disc.count("dissonance+reliure") != 1:
+		printerr("FAIL: normalisation record_reaction_discovered invalide -> ", rx_disc)
+		failures += 1
+
+	# 4c. V6.0 Progression : Chef d'équipe, Amélioration/Retrait Éclats & 8 Sets 2p
+	pm._ensure_char_owned("noemi")
+	if not pm.set_team_leader("noemi") or str(pm.state.get("active_team", [""])[0]) != "noemi":
+		printerr("FAIL: set_team_leader('noemi') échoué")
+		failures += 1
+	pm.equip_memory("seraphine", "mem_init_1")
+	var atk_before: int = int(pm.get_effective_stats("seraphine").get("atk", 0))
+	pm.add_mnemonic_ink(50)
+	var up_res: Dictionary = pm.upgrade_memory("mem_init_1")
+	var atk_after: int = int(pm.get_effective_stats("seraphine").get("atk", 0))
+	if not bool(up_res.get("ok", false)) or int(up_res.get("level", 1)) != 2 or atk_after <= atk_before:
+		printerr("FAIL: upgrade_memory('mem_init_1') invalide -> ", up_res, " atk ", atk_before, "->", atk_after)
+		failures += 1
+	if not pm.unequip_memory("seraphine", "Fragment") or str(pm.get_char_progress("seraphine").get("memories", {}).get("Fragment", "x")) != "":
+		printerr("FAIL: unequip_memory('seraphine', 'Fragment') échoué")
+		failures += 1
+
+	var test_sets := [
+		["set_porcelaine", "def"],
+		["set_valserose", "skill_dmg_bonus"],
+		["set_meridien", "energy_recharge"],
+		["set_quai_13", "ult_dmg_bonus"],
+		["set_lanterne", "heal_bonus"],
+		["set_poussiere_or", "reaction_bonus"],
+	]
+	for ts in test_sets:
+		var sid_t: String = str(ts[0])
+		var stat_k: String = str(ts[1])
+		pm.init_new_game()
+		var base_s: Dictionary = pm.get_effective_stats("seraphine")
+		var m_a := {"uid": "t_%s_1" % sid_t, "set_id": sid_t, "slot": "Fragment", "level": 1, "atk_flat": 0, "hp_flat": 0}
+		var m_b := {"uid": "t_%s_2" % sid_t, "set_id": sid_t, "slot": "Sceau", "level": 1, "atk_flat": 0, "hp_flat": 0}
+		pm.state["memory_inventory"].append(m_a)
+		pm.state["memory_inventory"].append(m_b)
+		pm.equip_memory("seraphine", m_a["uid"])
+		pm.equip_memory("seraphine", m_b["uid"])
+		var mod_s: Dictionary = pm.get_effective_stats("seraphine")
+		if float(mod_s.get(stat_k, 0.0)) <= float(base_s.get(stat_k, 0.0)):
+			printerr("FAIL: bonus 2p manquant pour ", sid_t, " (", stat_k, "): ", base_s.get(stat_k), " -> ", mod_s.get(stat_k))
+			failures += 1
+
+	var bad_pull: Dictionary = gm.pull("permanent_val_dorphee", 0)
+	if bool(bad_pull.get("ok", true)):
+		printerr("FAIL: GachaManager.pull(..., 0) doit échouer")
 		failures += 1
 
 	# 5. DialogueOverlay contextuel sans bouton Skip
@@ -172,9 +224,17 @@ func _run_tests() -> void:
 			if inst.get_node_or_null("HUD/MinimapPanel/MinimapCanvas") == null or inst.get_node_or_null("HUD/LoreModal") == null:
 				printerr("FAIL: DistrictMap doit posséder HUD/MinimapPanel/MinimapCanvas et HUD/LoreModal")
 				failures += 1
+		elif sp == "res://scenes/combat/CombatArena.tscn":
+			if inst.get_node_or_null("HUD/ResultPanel/VBox/BtnRetry") == null:
+				printerr("FAIL: CombatArena doit posséder HUD/ResultPanel/VBox/BtnRetry")
+				failures += 1
+		elif sp == "res://scenes/roster/RosterScreen.tscn":
+			if inst.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow/BtnLeader") == null:
+				printerr("FAIL: RosterScreen doit posséder .../Actions/TeamRow/BtnLeader")
+				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V5.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V6.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -184,8 +244,8 @@ func _run_tests() -> void:
 
 	pm.init_new_game()
 	if failures == 0:
-		print("ALL_V5_QA_TESTS_PASSED")
+		print("ALL_V6_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V5_QA_FAILED: ", failures)
+		printerr("V6_QA_FAILED: ", failures)
 		quit(1)

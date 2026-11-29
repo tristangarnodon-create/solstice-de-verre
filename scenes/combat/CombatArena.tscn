@@ -383,9 +383,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -250.0
-offset_top = -125.0
+offset_top = -140.0
 offset_right = 250.0
-offset_bottom = 125.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -397,6 +397,10 @@ theme_override_constants/separation = 14
 layout_mode = 2
 horizontal_alignment = 1
 text = "VICTOIRE"
+
+[node name="BtnRetry" type="Button" parent="HUD/ResultPanel/VBox"]
+layout_mode = 2
+text = "↻ Rejouer le combat"
 
 [node name="BtnContinue" type="Button" parent="HUD/ResultPanel/VBox"]
 layout_mode = 2

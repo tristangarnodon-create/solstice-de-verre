@@ -14,10 +14,11 @@ signal back_to_hub
 @onready var btn_anim: Button = $Margin/VBox/Body/DetailPanel/HBox/ArtCol/BtnAnim
 @onready var right_tabs: TabContainer = $Margin/VBox/Body/DetailPanel/HBox/RightTabs
 @onready var detail_lbl: RichTextLabel = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/InfoText
-@onready var btn_team: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/BtnTeam
-@onready var btn_lvl: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/BtnLvl
-@onready var btn_awk: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/BtnAwaken
-@onready var btn_relic: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/BtnRelic
+@onready var btn_team: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow/BtnTeam
+@onready var btn_leader: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow/BtnLeader
+@onready var btn_lvl: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/UpgradeRow/BtnLvl
+@onready var btn_awk: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/UpgradeRow/BtnAwaken
+@onready var btn_relic: Button = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/UpgradeRow/BtnRelic
 @onready var const_map: Control = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Constellations/ConstellationMap
 @onready var const_desc: Label = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Constellations/ConstDesc
 @onready var slots_grid: GridContainer = $Margin/VBox/Body/DetailPanel/HBox/RightTabs/Memoires/SlotsGrid
@@ -78,6 +79,16 @@ func _ready() -> void:
 	)
 
 	btn_team.pressed.connect(func(): ProgressionManager.toggle_team_member(selected_id); refresh())
+	btn_leader.pressed.connect(func():
+		if ProgressionManager.set_team_leader(selected_id):
+			AudioManager.play_sfx("ui_confirm")
+		refresh()
+	)
+	btn_lvl.add_theme_font_size_override("font_size", 12)
+	btn_awk.add_theme_font_size_override("font_size", 12)
+	btn_relic.add_theme_font_size_override("font_size", 12)
+	btn_team.add_theme_font_size_override("font_size", 12)
+	btn_leader.add_theme_font_size_override("font_size", 12)
 	btn_lvl.pressed.connect(func():
 		if ProgressionManager.level_up_character(selected_id): AudioManager.play_sfx("ui_confirm")
 		refresh()
@@ -160,7 +171,8 @@ func refresh() -> void:
 		meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top_row.add_child(meta)
 		var rl := Label.new()
-		rl.text = "%s%s" % [("★ " if (cid in team) else ""), rar]
+		var prefix := "♛ " if (not team.is_empty() and str(team[0]) == cid) else ("★ " if (cid in team) else "")
+		rl.text = "%s%s" % [prefix, rar]
 		rl.modulate = rcol
 		rl.add_theme_font_size_override("font_size", 12)
 		meta.add_child(rl)
@@ -235,6 +247,9 @@ func _refresh_detail() -> void:
 	var team: Array = ProgressionManager.state.get("active_team", [])
 	btn_team.disabled = not owned
 	btn_team.text = "Retirer Équipe" if (selected_id in team) else "Dans l'Équipe"
+	var is_leader := (not team.is_empty() and str(team[0]) == selected_id)
+	btn_leader.disabled = (not owned) or is_leader
+	btn_leader.text = "♛ Chef Actuel" if is_leader else "♛ Chef d'Équipe"
 	btn_lvl.disabled = not owned or lvl >= 60
 	btn_lvl.text = "+1 Niv (%d Encre)" % (8 + lvl * 2) if lvl < 60 else "Niv MAX"
 	btn_awk.disabled = not owned or awk >= 5
@@ -243,12 +258,14 @@ func _refresh_detail() -> void:
 	btn_relic.text = "+Relique (%d Éclats)" % (12 + rl * 3) if rl < 40 else "Relique MAX"
 
 	_rebuild_constellation_nodes(ch, c_lvl)
-	_rebuild_memory_slots(prog, eff)
+	_rebuild_memory_slots(prog, eff, owned)
 
 	mem_option.clear()
 	for m in ProgressionManager.state.get("memory_inventory", []):
 		var set_name: String = str(GameData.memory_sets_by_id.get(m["set_id"], {}).get("name", m["set_id"]))
-		mem_option.add_item("[%s] %s (+%d ATQ / +%d PV)" % [m["slot"], set_name, int(m["atk_flat"]), int(m["hp_flat"])])
+		var mlvl := int(m.get("level", 1))
+		var scl := 1.0 + 0.15 * float(mlvl - 1)
+		mem_option.add_item("[%s] Nv.%d %s (+%d ATQ / +%d PV)" % [m["slot"], mlvl, set_name, int(float(m["atk_flat"]) * scl), int(float(m["hp_flat"]) * scl)])
 		mem_option.set_item_metadata(mem_option.item_count - 1, m["uid"])
 	btn_equip_mem.disabled = not owned or mem_option.item_count == 0
 
@@ -302,7 +319,7 @@ func _draw_constellation_map() -> void:
 		const_map.draw_line(p0, p1, Color("#FFE27A", 0.9) if lit else Color(0.45, 0.56, 0.78, 0.45), 2.5 if lit else 1.5, true)
 
 
-func _rebuild_memory_slots(prog: Dictionary, eff: Dictionary) -> void:
+func _rebuild_memory_slots(prog: Dictionary, eff: Dictionary, owned: bool = true) -> void:
 	for c in slots_grid.get_children():
 		c.queue_free()
 	var equipped: Dictionary = prog.get("memories", {})
@@ -310,8 +327,11 @@ func _rebuild_memory_slots(prog: Dictionary, eff: Dictionary) -> void:
 	for slot in ["Fragment", "Sceau", "Pendule", "Écho"]:
 		var pc := PanelContainer.new()
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 4)
 		var lbl := Label.new()
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		lbl.add_theme_font_size_override("font_size", 12)
 		var uid: String = str(equipped.get(slot, ""))
 		var found := {}
 		for m in inv:
@@ -321,11 +341,45 @@ func _rebuild_memory_slots(prog: Dictionary, eff: Dictionary) -> void:
 		if found.is_empty():
 			lbl.text = "[%s]\n(Emplacement vide)" % slot
 			lbl.modulate = Color(0.6, 0.65, 0.75)
+			vb.add_child(lbl)
 		else:
+			var mlvl := int(found.get("level", 1))
+			var scl := 1.0 + 0.15 * float(mlvl - 1)
 			var sname: String = str(GameData.memory_sets_by_id.get(found["set_id"], {}).get("name", found["set_id"]))
-			lbl.text = "[%s] Nv.%d\n%s\n+%d ATQ | +%d PV" % [slot, int(found["level"]), sname, int(found["atk_flat"]), int(found["hp_flat"])]
+			lbl.text = "[%s] Nv.%d\n%s\n+%d ATQ | +%d PV" % [slot, mlvl, sname, int(float(found["atk_flat"]) * scl), int(float(found["hp_flat"]) * scl)]
 			lbl.modulate = Color("#FFE27A")
-		pc.add_child(lbl)
+			vb.add_child(lbl)
+			if owned:
+				var btn_row := HBoxContainer.new()
+				btn_row.add_theme_constant_override("separation", 4)
+				var b_up := Button.new()
+				b_up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				b_up.add_theme_font_size_override("font_size", 11)
+				var up_cost := 6 + mlvl * 4
+				b_up.text = "MAX" if mlvl >= 10 else "Amél. (%d)" % up_cost
+				b_up.disabled = mlvl >= 10 or int(ProgressionManager.state.get("mnemonic_ink", 0)) < up_cost
+				var m_uid: String = uid
+				b_up.pressed.connect(func():
+					var res := ProgressionManager.upgrade_memory(m_uid)
+					if res.get("ok", false):
+						AudioManager.play_sfx("ui_confirm")
+					refresh()
+				)
+				btn_row.add_child(b_up)
+
+				var b_un := Button.new()
+				b_un.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				b_un.add_theme_font_size_override("font_size", 11)
+				b_un.text = "Retirer"
+				var slot_key: String = slot
+				b_un.pressed.connect(func():
+					if ProgressionManager.unequip_memory(selected_id, slot_key):
+						AudioManager.play_sfx("ui_click")
+					refresh()
+				)
+				btn_row.add_child(b_un)
+				vb.add_child(btn_row)
+		pc.add_child(vb)
 		slots_grid.add_child(pc)
 
 	var active_sets: Dictionary = eff.get("active_sets", {})
@@ -334,5 +388,8 @@ func _rebuild_memory_slots(prog: Dictionary, eff: Dictionary) -> void:
 		var cnt: int = int(active_sets[sid])
 		var sdata: Dictionary = GameData.memory_sets_by_id.get(sid, {})
 		if cnt >= 2:
-			parts.append("%s (%dp): %s" % [sdata.get("name", sid), cnt, sdata.get("bonus_2p", "")])
+			var txt := "%s (%dp): %s" % [sdata.get("name", sid), cnt, sdata.get("bonus_2p", "")]
+			if cnt >= 4:
+				txt += " | 4p: %s" % sdata.get("bonus_4p", "")
+			parts.append(txt)
 	set_bonus_lbl.text = "Sets actifs : " + (" | ".join(parts) if not parts.is_empty() else "Équipez 2 pièces identiques pour un bonus.")

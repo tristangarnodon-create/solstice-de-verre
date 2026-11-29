@@ -45,6 +45,7 @@ signal combat_finished(victory: bool, stats: Dictionary)
 @onready var cutin_lbl: Label = $HUD/CutInOverlay/Title
 @onready var result_panel: PanelContainer = $HUD/ResultPanel
 @onready var result_lbl: Label = $HUD/ResultPanel/VBox/ResultText
+@onready var btn_retry: Button = $HUD/ResultPanel/VBox/BtnRetry
 @onready var btn_continue: Button = $HUD/ResultPanel/VBox/BtnContinue
 
 var config: Dictionary = {}
@@ -102,6 +103,7 @@ func _ready() -> void:
 	btn_ult.pressed.connect(player.perform_ultimate)
 	btn_parry.pressed.connect(player.perform_parry)
 	btn_dodge.pressed.connect(player.perform_dodge)
+	btn_retry.pressed.connect(_on_retry_pressed)
 	btn_continue.pressed.connect(_on_continue_pressed)
 	btn_pause.pressed.connect(_toggle_pause)
 	$HUD/PausePanel/VBox/BtnResume.pressed.connect(_toggle_pause)
@@ -131,6 +133,8 @@ func _toggle_pause() -> void:
 
 
 func start_encounter(cfg: Dictionary) -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
 	config = cfg
 	_finished = false
 	elapsed_time = 0.0
@@ -140,6 +144,19 @@ func start_encounter(cfg: Dictionary) -> void:
 	_combo_decay = 0.0
 	style_panel.visible = false
 	result_panel.visible = false
+	pause_panel.visible = false
+	cutin_panel.visible = false
+	if phase_banner:
+		phase_banner.visible = false
+	_fx_rings.clear()
+	_fx_sparks.clear()
+	_ult_fx_timer = 0.0
+	for child in get_children():
+		if child is CombatProjectile or child is SlashVFX:
+			child.queue_free()
+	for child in enemies_root.get_children():
+		if child is CombatProjectile or child is SlashVFX:
+			child.queue_free()
 
 	_tut_active = str(cfg.get("chapter_id", "")) == "act1_ch1"
 	_tut_step = 0
@@ -619,11 +636,18 @@ func _finish_combat(victory: bool) -> void:
 	if victory:
 		AudioManager.play_sfx("ui_confirm")
 		ProgressionManager.record_stat("combats_won", 1)
+		btn_retry.text = "↻ Rejouer (améliorer le Rang)"
 		result_lbl.text = "VICTOIRE — RANG %s\nTemps : %02d:%02d\nCombo max / Parades & Esquives : %d hits · %d parades\nLoi du Diurne respectée : %s" % [
 			rank, int(elapsed_time) / 60, int(elapsed_time) % 60, _combo_hits, perfect_count, ("Oui (+Bonus)" if diurne_broken == 0 else "Non")
 		]
 	else:
+		btn_retry.text = "↻ Réessayer le combat"
 		result_lbl.text = "DÉFAITE — Vos souvenirs vacillent…\nAméliorez votre équipe ou maîtrisez la Parade [K] et l'Esquive [Espace]."
+
+
+func _on_retry_pressed() -> void:
+	AudioManager.play_sfx("ui_click")
+	start_encounter(config)
 
 
 func _compute_rank() -> String:

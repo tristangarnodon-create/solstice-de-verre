@@ -1,7 +1,7 @@
 extends SceneTree
-## Capture de 15 vrais screenshots GPU pour l'audit visuel complet V5.0.
+## Capture de 16 vrais screenshots GPU pour l'audit visuel complet V6.0.
 
-const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v5"
+const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v6"
 
 
 func _init() -> void:
@@ -33,7 +33,10 @@ func _run_captures() -> void:
 	gm.pull("permanent_val_dorphee", 10)
 	pm.record_stat("combats_won", 3)
 	pm.record_stat("parries_total", 5)
-	pm.record_reaction_discovered("reliure+dissonance")
+	pm.record_reaction_discovered("dissonance+reliure")
+	pm.record_reaction_discovered("dissonance+horlogerie")
+	pm.equip_memory("seraphine", "mem_init_1")
+	pm.equip_memory("seraphine", "mem_init_2")
 	pm.complete_chapter("act1_ch1")
 
 	# 1. TitleScreen
@@ -89,36 +92,31 @@ func _run_captures() -> void:
 	gacha_rev.queue_free()
 	await process_frame
 
-	# 10. RosterScreen — Cartes 60x60 & Onglet Carte Stellaire Constellations
+	# 10. RosterScreen — Onglet Profil V6.0 (Chef d'Équipe & grille 2 rangées)
 	var roster: Node = _inst("res://scenes/roster/RosterScreen.tscn")
 	root.add_child(roster)
-	for _i in range(4):
-		await process_frame
-	var rtabs := roster.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs") as TabContainer
-	if rtabs:
-		rtabs.current_tab = 1
 	for _i in range(6):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("10_roster_constellations.png"))
-	print("CAPTURED: 10_roster_constellations.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("10_roster_profil.png"))
+	print("CAPTURED: 10_roster_profil.png")
 	roster.queue_free()
 	await process_frame
 
 	# 11. MissionsScreen — Carnet de Veille (20 Hauts Faits)
 	await _snap(_inst("res://scenes/ui/MissionsScreen.tscn"), "11_missions_carnet.png", 8)
 
-	# 12. ArchivesScreen — Onglet Chronologie 1924-2026
+	# 12. ArchivesScreen — Onglet Lore & Réactions Mnésiques (2/10 [✓])
 	var arch: Node = _inst("res://scenes/ui/ArchivesScreen.tscn")
 	root.add_child(arch)
 	for _i in range(4):
 		await process_frame
 	var atabs := arch.get_node_or_null("Margin/VBox/Tabs") as TabContainer
 	if atabs:
-		atabs.current_tab = 3
+		atabs.current_tab = 2
 	for _i in range(6):
 		await process_frame
-	root.get_texture().get_image().save_png(OUT_DIR.path_join("12_archives_chronologie.png"))
-	print("CAPTURED: 12_archives_chronologie.png")
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("12_archives_lore_reactions.png"))
+	print("CAPTURED: 12_archives_lore_reactions.png")
 	arch.queue_free()
 	await process_frame
 
@@ -131,6 +129,21 @@ func _run_captures() -> void:
 	# 15. SettingsScreen — Contrôles, Tactile & FPS
 	await _snap(_inst("res://scenes/ui/SettingsScreen.tscn"), "15_settings_controls.png", 8)
 
+	# 16. RosterScreen — Onglet Mémoires V6.0 (Éclats Amél./Retirer + Bonus de Set)
+	var roster_mem: Node = _inst("res://scenes/roster/RosterScreen.tscn")
+	root.add_child(roster_mem)
+	for _i in range(4):
+		await process_frame
+	var mtabs := roster_mem.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs") as TabContainer
+	if mtabs:
+		mtabs.current_tab = 2
+	for _i in range(6):
+		await process_frame
+	root.get_texture().get_image().save_png(OUT_DIR.path_join("16_roster_memoires.png"))
+	print("CAPTURED: 16_roster_memoires.png")
+	roster_mem.queue_free()
+	await process_frame
+
 	pm.init_new_game()
-	print("ALL_V5_SCREENSHOTS_CAPTURED")
+	print("ALL_V6_SCREENSHOTS_CAPTURED")
 	quit(0)

@@ -26,6 +26,8 @@ func get_banner(banner_id: String) -> Dictionary:
 
 
 func pull(banner_id: String, count: int) -> Dictionary:
+	if count <= 0:
+		return {"ok": false, "error": "Nombre de tirages invalide"}
 	var banner := get_banner(banner_id)
 	if banner.is_empty():
 		return {"ok": false, "error": "Bannière introuvable"}
@@ -67,10 +69,10 @@ func _roll_one(banner: Dictionary) -> Dictionary:
 		rate_ssr += float(ssr_pity - soft_pity + 1) * 0.06
 
 	var chosen_rarity := "R"
+	var r := _rng.randf()
 	if ssr_pity >= hard_pity:
-		chosen_rarity = "SSR"
+		chosen_rarity = "UR" if r < rate_ur else "SSR"
 	else:
-		var r := _rng.randf()
 		if r < rate_ur:
 			chosen_rarity = "UR"
 		elif r < rate_ur + rate_ssr:

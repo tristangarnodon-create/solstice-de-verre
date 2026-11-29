@@ -14,12 +14,14 @@ var discipline: String = "echo_pur"
 var is_crit: bool = false
 var life: float = 2.2
 var pierce: int = 1
+var skill_mult: float = 1.0
+var attack_kind: String = "normal"
 var hit_targets: Array = []
 
 var sprite: Sprite2D
 
 
-func setup(pos: Vector2, dir: Vector2, spd: float, dmg: int, player_owned: bool, disc: String, crit: bool = false, p_pierce: int = 1) -> void:
+func setup(pos: Vector2, dir: Vector2, spd: float, dmg: int, player_owned: bool, disc: String, crit: bool = false, p_pierce: int = 1, p_skill_mult: float = 1.0, p_attack_kind: String = "normal") -> void:
 	global_position = pos
 	direction = dir.normalized()
 	speed = spd
@@ -28,6 +30,8 @@ func setup(pos: Vector2, dir: Vector2, spd: float, dmg: int, player_owned: bool,
 	discipline = disc
 	is_crit = crit
 	pierce = p_pierce
+	skill_mult = p_skill_mult
+	attack_kind = p_attack_kind
 	rotation = direction.angle()
 
 
@@ -63,11 +67,13 @@ func _physics_process(delta: float) -> void:
 				continue
 			if global_position.distance_to(body.global_position) <= 26.0:
 				hit_targets.append(body)
-				if body.has_method("apply_hit"):
+				var players := get_tree().get_nodes_in_group("player")
+				if not players.is_empty() and players[0].has_method("handle_projectile_hit"):
+					players[0].handle_projectile_hit(body, skill_mult, discipline, is_reflected, damage, attack_kind, direction * 45.0)
+				elif body.has_method("apply_hit"):
 					var rx: Dictionary = body.apply_hit(damage, discipline, is_crit or is_reflected, direction * 45.0, (35.0 if is_reflected else 6.0))
 					if not rx.is_empty():
-						ProgressionManager.record_reaction_discovered(str(rx.get("name", "")))
-						var players := get_tree().get_nodes_in_group("player")
+						ProgressionManager.record_reaction_discovered(str(rx.get("key", rx.get("name", ""))))
 						if not players.is_empty():
 							players[0].reaction_triggered.emit(rx, body.global_position)
 							AudioManager.play_sfx("reaction_trigger")
