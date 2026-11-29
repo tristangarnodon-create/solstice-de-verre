@@ -18,6 +18,7 @@ shader_parameter/mist_strength = 0.22
 shader_parameter/eco_mode = 0.0
 
 [node name="CombatArena" type="Node2D"]
+process_mode = 3
 script = ExtResource("1")
 
 [node name="ArenaFloor" type="Sprite2D" parent="."]
@@ -39,10 +40,13 @@ polygon = PackedVector2Array(-580, -230, -560, -230, -560, 300, -580, 300)
 polygon = PackedVector2Array(560, -230, 580, -230, 580, 300, 560, 300)
 
 [node name="Diurnes" type="Node2D" parent="."]
+process_mode = 1
 
 [node name="Enemies" type="Node2D" parent="."]
+process_mode = 1
 
 [node name="PlayerController" parent="." instance=ExtResource("2")]
+process_mode = 1
 
 [node name="Camera2D" type="Camera2D" parent="PlayerController"]
 zoom = Vector2(1.25, 1.25)

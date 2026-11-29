@@ -36,6 +36,7 @@ func setup(pos: Vector2, dir: Vector2, spd: float, dmg: int, player_owned: bool,
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	sprite = Sprite2D.new()
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var tex_path := "res://assets/pixel/vfx/proj_%s.png" % discipline

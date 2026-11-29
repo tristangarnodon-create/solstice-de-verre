@@ -145,12 +145,12 @@
         {
           "level": 5,
           "name": "Éclat V — Sceau Souverain",
-          "desc": "Niveau de Oratorio du Fil d'Orphée +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+          "desc": "Niveau d'Oratorio du Fil d'Orphée +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
         },
         {
           "level": 6,
           "name": "Éclat VI — Éveil Absolu de Séraphine",
-          "desc": "Lors de l'activation de Oratorio du Fil d'Orphée, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+          "desc": "Lors de l'activation d'Oratorio du Fil d'Orphée, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
     },
@@ -729,7 +729,7 @@
         {
           "level": 1,
           "name": "Éclat I — Entaille de Minuit",
-          "desc": "Augmente les dégâts de Entaille de Minuit de 20% et réduit son temps de recharge de 15%."
+          "desc": "Augmente les dégâts d'Entaille de Minuit de 20% et réduit son temps de recharge de 15%."
         },
         {
           "level": 2,
@@ -739,7 +739,7 @@
         {
           "level": 3,
           "name": "Éclat III — Maîtrise de Relique",
-          "desc": "Niveau de Entaille de Minuit +3. Les attaques normales gagnent +12% de portée et d'impact."
+          "desc": "Niveau d'Entaille de Minuit +3. Les attaques normales gagnent +12% de portée et d'impact."
         },
         {
           "level": 4,
@@ -749,12 +749,12 @@
         {
           "level": 5,
           "name": "Éclat V — Sceau Souverain",
-          "desc": "Niveau de Embrasement du Déserteur +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+          "desc": "Niveau d'Embrasement du Déserteur +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
         },
         {
           "level": 6,
           "name": "Éclat VI — Éveil Absolu de Kaelen",
-          "desc": "Lors de l'activation de Embrasement du Déserteur, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+          "desc": "Lors de l'activation d'Embrasement du Déserteur, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
     },
@@ -1112,12 +1112,12 @@
         {
           "level": 5,
           "name": "Éclat V — Sceau Souverain",
-          "desc": "Niveau de Égide des Jumeaux +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+          "desc": "Niveau d'Égide des Jumeaux +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
         },
         {
           "level": 6,
           "name": "Éclat VI — Éveil Absolu de Soren",
-          "desc": "Lors de l'activation de Égide des Jumeaux, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+          "desc": "Lors de l'activation d'Égide des Jumeaux, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
     },
@@ -1233,12 +1233,12 @@
         {
           "level": 5,
           "name": "Éclat V — Sceau Souverain",
-          "desc": "Niveau de Aria de Rupture +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+          "desc": "Niveau d'Aria de Rupture +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
         },
         {
           "level": 6,
           "name": "Éclat VI — Éveil Absolu de Maelis",
-          "desc": "Lors de l'activation de Aria de Rupture, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+          "desc": "Lors de l'activation d'Aria de Rupture, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
     },
@@ -1455,7 +1455,7 @@
         {
           "level": 1,
           "name": "Éclat I — Enchère Truquée",
-          "desc": "Augmente les dégâts de Enchère Truquée de 20% et réduit son temps de recharge de 15%."
+          "desc": "Augmente les dégâts d'Enchère Truquée de 20% et réduit son temps de recharge de 15%."
         },
         {
           "level": 2,
@@ -1465,7 +1465,7 @@
         {
           "level": 3,
           "name": "Éclat III — Maîtrise de Relique",
-          "desc": "Niveau de Enchère Truquée +3. Les attaques normales gagnent +12% de portée et d'impact."
+          "desc": "Niveau d'Enchère Truquée +3. Les attaques normales gagnent +12% de portée et d'impact."
         },
         {
           "level": 4,
@@ -1475,12 +1475,12 @@
         {
           "level": 5,
           "name": "Éclat V — Sceau Souverain",
-          "desc": "Niveau de Adjugé au Néant +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+          "desc": "Niveau d'Adjugé au Néant +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
         },
         {
           "level": 6,
           "name": "Éclat VI — Éveil Absolu de Julien",
-          "desc": "Lors de l'activation de Adjugé au Néant, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+          "desc": "Lors de l'activation d'Adjugé au Néant, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
     },
@@ -1697,7 +1697,7 @@
         {
           "level": 1,
           "name": "Éclat I — Entrave de Vitrine",
-          "desc": "Augmente les dégâts de Entrave de Vitrine de 20% et réduit son temps de recharge de 15%."
+          "desc": "Augmente les dégâts d'Entrave de Vitrine de 20% et réduit son temps de recharge de 15%."
         },
         {
           "level": 2,
@@ -1707,7 +1707,7 @@
         {
           "level": 3,
           "name": "Éclat III — Maîtrise de Relique",
-          "desc": "Niveau de Entrave de Vitrine +3. Les attaques normales gagnent +12% de portée et d'impact."
+          "desc": "Niveau d'Entrave de Vitrine +3. Les attaques normales gagnent +12% de portée et d'impact."
         },
         {
           "level": 4,
@@ -1818,7 +1818,7 @@
         {
           "level": 1,
           "name": "Éclat I — Absolution Amère",
-          "desc": "Augmente les dégâts de Absolution Amère de 20% et réduit son temps de recharge de 15%."
+          "desc": "Augmente les dégâts d'Absolution Amère de 20% et réduit son temps de recharge de 15%."
         },
         {
           "level": 2,
@@ -1828,7 +1828,7 @@
         {
           "level": 3,
           "name": "Éclat III — Maîtrise de Relique",
-          "desc": "Niveau de Absolution Amère +3. Les attaques normales gagnent +12% de portée et d'impact."
+          "desc": "Niveau d'Absolution Amère +3. Les attaques normales gagnent +12% de portée et d'impact."
         },
         {
           "level": 4,
@@ -2301,7 +2301,7 @@
         {
           "level": 1,
           "name": "Éclat I — Accélération Forcée",
-          "desc": "Augmente les dégâts de Accélération Forcée de 20% et réduit son temps de recharge de 15%."
+          "desc": "Augmente les dégâts d'Accélération Forcée de 20% et réduit son temps de recharge de 15%."
         },
         {
           "level": 2,
@@ -2311,7 +2311,7 @@
         {
           "level": 3,
           "name": "Éclat III — Maîtrise de Relique",
-          "desc": "Niveau de Accélération Forcée +3. Les attaques normales gagnent +12% de portée et d'impact."
+          "desc": "Niveau d'Accélération Forcée +3. Les attaques normales gagnent +12% de portée et d'impact."
         },
         {
           "level": 4,
@@ -2543,7 +2543,7 @@
         {
           "level": 1,
           "name": "Éclat I — Écho des 312 Noms",
-          "desc": "Augmente les dégâts de Écho des 312 Noms de 20% et réduit son temps de recharge de 15%."
+          "desc": "Augmente les dégâts d'Écho des 312 Noms de 20% et réduit son temps de recharge de 15%."
         },
         {
           "level": 2,
@@ -2553,7 +2553,7 @@
         {
           "level": 3,
           "name": "Éclat III — Maîtrise de Relique",
-          "desc": "Niveau de Écho des 312 Noms +3. Les attaques normales gagnent +12% de portée et d'impact."
+          "desc": "Niveau d'Écho des 312 Noms +3. Les attaques normales gagnent +12% de portée et d'impact."
         },
         {
           "level": 4,
@@ -2563,12 +2563,12 @@
         {
           "level": 5,
           "name": "Éclat V — Sceau Souverain",
-          "desc": "Niveau de Aube de 1924 +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
+          "desc": "Niveau d'Aube de 1924 +3. L'Ultime brise 30% de posture supplémentaire sur les Boss."
         },
         {
           "level": 6,
           "name": "Éclat VI — Éveil Absolu d'Orphée-Zéro",
-          "desc": "Lors de l'activation de Aube de 1924, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
+          "desc": "Lors de l'activation d'Aube de 1924, déclenche instantanément une Réaction Mnésique majeure et augmente les Dégâts Critiques de 40% pendant 12s."
         }
       ]
     },

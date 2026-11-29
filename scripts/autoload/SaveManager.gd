@@ -49,12 +49,20 @@ func save_settings() -> void:
 		f.close()
 
 
+func _parse_json_dict(raw: String) -> Dictionary:
+	if raw.strip_edges() == "":
+		return {}
+	var j := JSON.new()
+	if j.parse(raw) != OK:
+		return {}
+	return j.data if typeof(j.data) == TYPE_DICTIONARY else {}
+
+
 func load_settings() -> void:
 	if FileAccess.file_exists(SETTINGS_PATH):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if typeof(parsed) == TYPE_DICTIONARY:
-			for k in parsed.keys():
-				settings[k] = parsed[k]
+		var parsed := _parse_json_dict(FileAccess.get_file_as_string(SETTINGS_PATH))
+		for k in parsed.keys():
+			settings[k] = parsed[k]
 
 
 func _compute_signature(payload_json: String) -> String:
@@ -65,15 +73,15 @@ func _compute_signature(payload_json: String) -> String:
 
 
 func _is_valid_save_raw(raw: String) -> bool:
-	var env: Variant = JSON.parse_string(raw)
-	if typeof(env) != TYPE_DICTIONARY:
+	var env := _parse_json_dict(raw)
+	if env.is_empty():
 		return false
 	var payload: String = str(env.get("payload", ""))
 	var sig: String = str(env.get("sig", ""))
 	if payload == "" or sig != _compute_signature(payload):
 		return false
-	var wrapper: Variant = JSON.parse_string(payload)
-	return typeof(wrapper) == TYPE_DICTIONARY and wrapper.has("data")
+	var wrapper := _parse_json_dict(payload)
+	return wrapper.has("data")
 
 
 func save_game(state: Dictionary) -> bool:
@@ -119,14 +127,14 @@ func load_game() -> Dictionary:
 		if not FileAccess.file_exists(path):
 			continue
 		var raw := FileAccess.get_file_as_string(path)
-		var env: Variant = JSON.parse_string(raw)
-		if typeof(env) != TYPE_DICTIONARY:
+		var env := _parse_json_dict(raw)
+		if env.is_empty():
 			continue
-		var payload: String = env.get("payload", "")
-		var sig: String = env.get("sig", "")
+		var payload: String = str(env.get("payload", ""))
+		var sig: String = str(env.get("sig", ""))
 		if payload != "" and sig == _compute_signature(payload):
-			var wrapper: Variant = JSON.parse_string(payload)
-			if typeof(wrapper) == TYPE_DICTIONARY and wrapper.has("data"):
+			var wrapper := _parse_json_dict(payload)
+			if wrapper.has("data") and typeof(wrapper["data"]) == TYPE_DICTIONARY:
 				return wrapper["data"]
 	return {}
 
@@ -153,15 +161,15 @@ func import_save_string(b64: String) -> Dictionary:
 	if cleaned == "":
 		return {}
 	var raw := Marshalls.base64_to_utf8(cleaned)
-	var env: Variant = JSON.parse_string(raw)
-	if typeof(env) != TYPE_DICTIONARY:
+	var env := _parse_json_dict(raw)
+	if env.is_empty():
 		return {}
-	var payload: String = env.get("payload", "")
-	var sig: String = env.get("sig", "")
+	var payload: String = str(env.get("payload", ""))
+	var sig: String = str(env.get("sig", ""))
 	if payload == "" or sig != _compute_signature(payload):
 		return {}
-	var wrapper: Variant = JSON.parse_string(payload)
-	if typeof(wrapper) == TYPE_DICTIONARY and wrapper.has("data"):
+	var wrapper := _parse_json_dict(payload)
+	if wrapper.has("data") and typeof(wrapper["data"]) == TYPE_DICTIONARY:
 		var data: Dictionary = wrapper["data"]
 		save_game(data)
 		return data

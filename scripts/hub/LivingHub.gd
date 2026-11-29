@@ -143,7 +143,7 @@ func refresh() -> void:
 			continue
 		if cid != lead_id:
 			var agent := Node2D.new()
-			agent.position = Vector2(145 + (idx % 6) * 192, 330 + ((idx / 6) % 2) * 112)
+			agent.position = Vector2(145 + (idx % 6) * 192, 330 + (int(float(idx) / 6.0) % 2) * 112)
 			var sp := Sprite2D.new()
 			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			sp.scale = Vector2(1.5, 1.5)

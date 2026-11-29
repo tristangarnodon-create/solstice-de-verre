@@ -632,6 +632,11 @@ func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool, attack_ki
 		_on_hit_success(hits)
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	_hitstop_active = false
+
+
 func _trigger_hitstop(duration: float = 0.04) -> void:
 	if _hitstop_active or Engine.time_scale < 0.9:
 		return
@@ -639,7 +644,8 @@ func _trigger_hitstop(duration: float = 0.04) -> void:
 	Engine.time_scale = 0.08
 	get_tree().create_timer(duration, true, false, true).timeout.connect(func():
 		Engine.time_scale = 1.0
-		_hitstop_active = false
+		if is_instance_valid(self):
+			_hitstop_active = false
 	)
 
 

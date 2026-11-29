@@ -67,6 +67,21 @@ func _ready() -> void:
 	btn_options.pressed.connect(_open_options)
 	btn_quit.visible = not OS.has_feature("mobile")
 	btn_quit.pressed.connect(func(): get_tree().quit())
+	(btn_continue if btn_continue.visible else btn_new).grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		if settings_modal.visible:
+			get_viewport().set_input_as_handled()
+			AudioManager.play_sfx("ui_click")
+			settings_modal.visible = false
+			for c in settings_modal.get_children():
+				c.queue_free()
+		elif confirm_modal.visible:
+			get_viewport().set_input_as_handled()
+			AudioManager.play_sfx("ui_click")
+			confirm_modal.visible = false
 
 
 func _open_options() -> void:

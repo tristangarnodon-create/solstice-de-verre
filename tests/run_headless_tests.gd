@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V10.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V11.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -377,6 +377,41 @@ func _run_tests() -> void:
 		printerr("FAIL: theme_solstice.tres incomplet pour V10.0")
 		failures += 1
 
+	# 11. Audits V11.0 : Élisions C1-C6, Pause/Isolation CombatArena, TouchControls reset
+	var bad_fr_tokens := ["de A", "de E", "de É", "de I", "de O"]
+	for ch_el in gd.characters:
+		for con_el in ch_el.get("constellations", []):
+			var con_str: String = "%s %s" % [str(con_el.get("name", "")), str(con_el.get("desc", ""))]
+			for bt in bad_fr_tokens:
+				if bt in con_str:
+					printerr("FAIL: élision FR invalide dans ", ch_el["id"], " -> ", con_str)
+					failures += 1
+
+	pm.active_rift_run["perks"] = ["+15% ATQ (Test V11)"]
+	var arena := (load("res://scenes/combat/CombatArena.tscn") as PackedScene).instantiate()
+	arena.set("config", {"district": "pont_brise", "type": "boss", "boss_id": "dissonance_quai", "boss_rush_id": "dissonance_quai"})
+	root.add_child(arena)
+	var ap_node := arena.get_node_or_null("PlayerController")
+	if arena.process_mode != Node.PROCESS_MODE_ALWAYS or arena.get_node("Enemies").process_mode != Node.PROCESS_MODE_PAUSABLE or ap_node.process_mode != Node.PROCESS_MODE_PAUSABLE or arena.get_node("Diurnes").process_mode != Node.PROCESS_MODE_PAUSABLE:
+		printerr("FAIL: process_mode Pause invalide sur CombatArena")
+		failures += 1
+	var leaked_perks: Array = ap_node.get("rift_perks")
+	if not leaked_perks.is_empty():
+		printerr("FAIL: rift_perks ont fuité hors Faille -> ", leaked_perks)
+		failures += 1
+	root.remove_child(arena)
+	arena.free()
+
+	var tc := (load("res://scenes/ui/TouchControls.tscn") as PackedScene).instantiate()
+	root.add_child(tc)
+	Input.action_press("attack")
+	tc.call("_reset_stick")
+	if Input.is_action_pressed("attack"):
+		printerr("FAIL: TouchControls._reset_stick n'a pas relâché l'action tactile")
+		failures += 1
+	root.remove_child(tc)
+	tc.free()
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -384,8 +419,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V10_QA_TESTS_PASSED")
+		print("ALL_V11_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V10_QA_FAILED: ", failures)
+		printerr("V11_QA_FAILED: ", failures)
 		quit(1)

@@ -11,6 +11,7 @@ var _fade_tween: Tween = null
 var _active_screen: Node = null
 var _pending_chapter: Dictionary = {}
 var _combat_context: String = "" # "chapter" | "rift" | "boss_rush" | "patrol"
+var _current_screen_key: String = ""
 
 var _scenes := {
 	"hub": preload("res://scenes/hub/LivingHub.tscn"),
@@ -47,6 +48,7 @@ func _process(_delta: float) -> void:
 
 
 func _swap_screen(key: String, before_add: Callable = Callable()) -> Node:
+	_current_screen_key = key
 	if _active_screen and is_instance_valid(_active_screen):
 		_active_screen.queue_free()
 	var inst: Node = _scenes[key].instantiate()
@@ -61,6 +63,16 @@ func _swap_screen(key: String, before_add: Callable = Callable()) -> Node:
 		_fade_tween = create_tween()
 		_fade_tween.tween_property(transition_fade, "color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
 	return inst
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if dialogue.visible:
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		if _current_screen_key != "" and _current_screen_key != "hub" and _current_screen_key != "combat":
+			get_viewport().set_input_as_handled()
+			AudioManager.play_sfx("ui_click")
+			_show_hub()
 
 
 func _show_hub() -> void:

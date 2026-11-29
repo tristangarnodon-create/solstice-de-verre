@@ -56,9 +56,11 @@ var perfect_count: int = 0
 var diurne_broken: int = 0
 var active_boss: EnemyUnit = null
 var _finished: bool = false
+var _wave_advancing: bool = false
 var _shake_amount: float = 0.0
 
 var _combo_hits: int = 0
+var _max_combo: int = 0
 var _combo_decay: float = 0.0
 var _tut_active: bool = false
 var _tut_step: int = 0
@@ -111,12 +113,25 @@ func _ready() -> void:
 		get_tree().paused = false
 		_finish_combat(false)
 	)
-	InputManager.input_mode_changed.connect(func(_m): _refresh_action_bar_visibility())
+	InputManager.input_mode_changed.connect(_on_input_mode_changed)
 	_refresh_action_bar_visibility()
 
 	if config.is_empty():
 		config = {"district": "pont_brise", "type": "wave", "enemies": ["echo_errant", "dissonance_mineure"], "diurnes": 2}
 	start_encounter(config)
+
+
+func _on_input_mode_changed(_m: String) -> void:
+	_refresh_action_bar_visibility()
+
+
+func _exit_tree() -> void:
+	if InputManager.input_mode_changed.is_connected(_on_input_mode_changed):
+		InputManager.input_mode_changed.disconnect(_on_input_mode_changed)
+	Engine.time_scale = 1.0
+	if get_tree():
+		get_tree().paused = false
+	AudioManager.set_backlash_muffle(false)
 
 
 func _refresh_action_bar_visibility() -> void:
@@ -137,10 +152,12 @@ func start_encounter(cfg: Dictionary) -> void:
 	get_tree().paused = false
 	config = cfg
 	_finished = false
+	_wave_advancing = false
 	elapsed_time = 0.0
 	perfect_count = 0
 	diurne_broken = 0
 	_combo_hits = 0
+	_max_combo = 0
 	_combo_decay = 0.0
 	style_panel.visible = false
 	result_panel.visible = false
@@ -190,7 +207,7 @@ func start_encounter(cfg: Dictionary) -> void:
 		d_node.integrity_broken.connect(func(): diurne_broken += 1)
 
 	player.position = Vector2(0, 135)
-	player.rift_perks = ProgressionManager.active_rift_run.get("perks", [])
+	player.rift_perks = ProgressionManager.active_rift_run.get("perks", []) if cfg.has("rift_floor") else []
 	player.init_team(ProgressionManager.state.get("active_team", ["seraphine"]))
 	_build_team_hud()
 
@@ -200,6 +217,7 @@ func start_encounter(cfg: Dictionary) -> void:
 
 
 func _spawn_current_encounter() -> void:
+	_wave_advancing = false
 	for child in enemies_root.get_children():
 		child.queue_free()
 	active_boss = null
@@ -303,7 +321,7 @@ func _process(delta: float) -> void:
 		buffs.append("Crit+")
 	var buff_str := ("  |  " + " ".join(buffs)) if not buffs.is_empty() else ""
 	info_lbl.text = "Temps: %02d:%02d  |  Parades/Esq: %d  |  Diurnes: %s%s" % [
-		int(elapsed_time) / 60, int(elapsed_time) % 60, perfect_count, ("Intacts" if diurne_broken == 0 else "Touchés"), buff_str
+		int(float(elapsed_time) / 60.0), int(elapsed_time) % 60, perfect_count, ("Intacts" if diurne_broken == 0 else "Touchés"), buff_str
 	]
 
 
@@ -424,6 +442,7 @@ func _on_fuel_changed(fuel_id: String, heat: float, backlash_left: float) -> voi
 
 func _on_combo_hit(hits: int) -> void:
 	_combo_hits += hits
+	_max_combo = maxi(_max_combo, _combo_hits)
 	_combo_decay = 4.5
 	var rank := "D"
 	var col := Color("#C8D4E6")
@@ -579,13 +598,20 @@ func _tick_fx(delta: float) -> void:
 
 
 func _on_enemy_died(_unit: EnemyUnit) -> void:
+	if _finished or _wave_advancing:
+		return
+	_wave_advancing = true
 	await get_tree().process_frame
-	if get_tree().get_nodes_in_group("enemies").is_empty() and not _finished:
+	if not is_inside_tree() or _finished:
+		return
+	if get_tree().get_nodes_in_group("enemies").is_empty():
 		current_wave += 1
 		if current_wave < total_waves:
 			_spawn_current_encounter()
 		else:
 			_finish_combat(true)
+	else:
+		_wave_advancing = false
 
 
 func _on_player_defeated() -> void:
@@ -653,7 +679,7 @@ func _finish_combat(victory: bool) -> void:
 		ProgressionManager.record_stat("combats_won", 1)
 		btn_retry.text = "↻ Rejouer (améliorer le Rang)"
 		result_lbl.text = "VICTOIRE — RANG %s\nTemps : %02d:%02d\nCombo max / Parades & Esquives : %d hits · %d parades\nLoi du Diurne respectée : %s" % [
-			rank, int(elapsed_time) / 60, int(elapsed_time) % 60, _combo_hits, perfect_count, ("Oui (+Bonus)" if diurne_broken == 0 else "Non")
+			rank, int(float(elapsed_time) / 60.0), int(elapsed_time) % 60, _max_combo, perfect_count, ("Oui (+Bonus)" if diurne_broken == 0 else "Non")
 		]
 	else:
 		btn_retry.text = "↻ Réessayer le combat"
