@@ -214,14 +214,19 @@ func refresh() -> void:
 func _on_world_gui_input(event: InputEvent) -> void:
 	if shop_panel.visible:
 		return
+	var click_pos := Vector2(-9999, -9999)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var click_pos: Vector2 = event.position
-		for ag in _npc_agents:
-			var n: Node2D = ag["node"]
-			if n.position.distance_to(click_pos) <= 44.0:
-				AudioManager.play_sfx("ui_confirm")
-				start_affinity_dialogue.emit(str(ag["char_id"]))
-				return
+		click_pos = event.position
+	elif event is InputEventScreenTouch and event.pressed:
+		click_pos = event.position
+	else:
+		return
+	for ag in _npc_agents:
+		var n: Node2D = ag["node"]
+		if n.position.distance_to(click_pos) <= 44.0:
+			AudioManager.play_sfx("ui_confirm")
+			start_affinity_dialogue.emit(str(ag["char_id"]))
+			return
 
 
 func _update_currencies() -> void:

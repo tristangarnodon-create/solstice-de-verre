@@ -45,6 +45,8 @@ var quai13_next_ally_ready: bool = false
 var quai13_atk_buff: float = 0.0
 var lanterne_atk_buff: float = 0.0
 var poussiere_or_cd: float = 0.0
+var seraphine_atk_buff: float = 0.0
+var viktorien_atk_buff: float = 0.0
 
 var facing: Vector2 = Vector2.RIGHT
 var state: String = "idle"
@@ -96,6 +98,8 @@ func init_team(ids: Array) -> void:
 	quai13_atk_buff = 0.0
 	lanterne_atk_buff = 0.0
 	poussiere_or_cd = 0.0
+	seraphine_atk_buff = 0.0
+	viktorien_atk_buff = 0.0
 	state = "idle"
 	action_lock_timer = 0.0
 	invuln_timer = 0.0
@@ -177,7 +181,7 @@ func _physics_process(delta: float) -> void:
 		combo_reset_timer -= delta
 		if combo_reset_timer <= 0.0:
 			combo_step = 0
-	for t_ref in ["dodge_cooldown", "parry_cooldown", "perfect_dodge_window", "parry_window", "invuln_timer", "darius_save_cd", "c6_crit_buff", "c2_atk_buff", "reaction_atk_buff", "meridien_haste_timer", "quai13_atk_buff", "lanterne_atk_buff", "poussiere_or_cd"]:
+	for t_ref in ["dodge_cooldown", "parry_cooldown", "perfect_dodge_window", "parry_window", "invuln_timer", "darius_save_cd", "c6_crit_buff", "c2_atk_buff", "reaction_atk_buff", "meridien_haste_timer", "quai13_atk_buff", "lanterne_atk_buff", "poussiere_or_cd", "seraphine_atk_buff", "viktorien_atk_buff"]:
 		if get(t_ref) > 0.0:
 			set(t_ref, maxf(0.0, float(get(t_ref)) - delta))
 
@@ -440,7 +444,7 @@ func perform_ultimate() -> void:
 	action_performed.emit("ultimate")
 
 
-func _compute_damage(skill_mult: float, target_is_boss: bool, attack_kind: String = "normal") -> Dictionary:
+func _compute_damage(skill_mult: float, target_is_boss: bool, attack_kind: String = "normal", target_primed: bool = false) -> Dictionary:
 	var cid := get_active_id()
 	var st := get_active_stats()
 	var active_sets: Dictionary = st.get("active_sets", {})
@@ -462,6 +466,12 @@ func _compute_damage(skill_mult: float, target_is_boss: bool, attack_kind: Strin
 		atk_val *= 1.30
 	if lanterne_atk_buff > 0.0:
 		atk_val *= 1.16
+	if seraphine_atk_buff > 0.0:
+		atk_val *= 1.18
+	if viktorien_atk_buff > 0.0:
+		atk_val *= 1.30
+	if cid == "maelis" and shield_hp > 0:
+		atk_val *= 1.18
 	if cid == "celeste" and int(team_hp.get(cid, 0)) < int(team_max_hp.get(cid, 1)) * 0.5:
 		atk_val *= 1.28
 	if cid == "hadrien" and current_fuel == "extraction":
@@ -472,8 +482,10 @@ func _compute_damage(skill_mult: float, target_is_boss: bool, attack_kind: Strin
 		atk_val *= 1.15
 	if (cid == "seraphine" or cid == "iris") and ("seraphine" in team_ids and "iris" in team_ids):
 		atk_val *= 1.20
-	if target_is_boss and cid in ["veronica", "eleonore"]:
-		atk_val *= 1.25
+	if target_is_boss and cid == "veronica":
+		atk_val *= 1.30
+	elif target_is_boss and cid == "eleonore":
+		atk_val *= 1.20
 	for pk in rift_perks:
 		if "ATQ" in str(pk):
 			atk_val *= 1.15
@@ -483,14 +495,28 @@ func _compute_damage(skill_mult: float, target_is_boss: bool, attack_kind: Strin
 		crit_rate += 0.15
 	if cid == "kaelen" and current_fuel == "combustion":
 		crit_rate += 0.15
+	for pk in rift_perks:
+		if "Crit" in str(pk):
+			crit_rate += 0.15
 	var is_crit := randf() < crit_rate
 	var crit_bonus := 0.40 if c6_crit_buff > 0.0 else 0.0
+	if cid == "isolde" and target_primed:
+		crit_bonus += 0.25
 	if current_fuel == "combustion" and int(active_sets.get("set_cendre_aube", 0)) >= 4:
 		crit_bonus += 0.35
 	var crit_m := (float(st.get("crit_dmg", 1.5)) + crit_bonus) if is_crit else 1.0
 
 	var dmg := int(atk_val * final_mult * fuel_dmg * crit_m)
 	return {"dmg": dmg, "crit": is_crit}
+
+
+func _grant_shield(base_amt: int) -> void:
+	var st := get_active_stats()
+	var mult := 1.0 + float(st.get("heal_bonus", 0.0))
+	if "yuna" in team_ids:
+		mult *= 1.20
+	var final_amt := maxi(1, int(float(base_amt) * mult))
+	shield_hp = maxi(shield_hp, final_amt)
 
 
 func _fire_projectile(dir: Vector2, skill_mult: float, spd: float, pierce: int, attack_kind: String = "normal") -> void:
@@ -512,6 +538,8 @@ func _handle_reaction_effects(rx: Dictionary, body: Node2D, disc: String) -> voi
 	var active_sets: Dictionary = st.get("active_sets", {})
 	if cid == "aurelia":
 		aurelia_stacks = mini(3, aurelia_stacks + 1)
+	if "seraphine" in team_ids and ("reliure" in rx_key):
+		seraphine_atk_buff = 8.0
 	if "orphee" in team_ids and disc == "echo_pur":
 		_add_energy_all(8.0)
 	var eff_name: String = str(rx.get("effect", ""))
@@ -522,11 +550,13 @@ func _handle_reaction_effects(rx: Dictionary, body: Node2D, disc: String) -> voi
 		for k in skill_cooldowns.keys():
 			skill_cooldowns[k] = maxf(0.0, float(skill_cooldowns[k]) - 1.5)
 	elif eff_name == "shield_team":
-		var cap := int(float(team_max_hp.get(cid, 1000)) * 0.14 * (1.0 + float(st.get("heal_bonus", 0.0))))
-		shield_hp = maxi(shield_hp, cap)
+		_grant_shield(int(float(team_max_hp.get(cid, 1000)) * 0.14))
 		reaction_atk_buff = 8.0
+	var debuff_dur := 7.2 if ("malachie" in team_ids) else 6.0
 	if int(active_sets.get("set_fil_argent", 0)) >= 4 and ("reliure" in rx_key) and body.has_method("apply_def_debuff"):
-		body.apply_def_debuff(6.0)
+		body.apply_def_debuff(debuff_dur)
+	if "malachie" in team_ids and body.has_method("extend_debuffs"):
+		body.extend_debuffs(1.20)
 	if int(active_sets.get("set_valserose", 0)) >= 4 and ("transmutation" in rx_key):
 		team_energy[cid] = minf(100.0, float(team_energy.get(cid, 0.0)) + 6.0)
 
@@ -544,8 +574,9 @@ func handle_projectile_hit(body: Node2D, skill_mult: float, disc: String, is_ref
 	var st := get_active_stats()
 	var dmg := base_damage_override
 	var crit := true
+	var is_primed := str(body.get("primed_discipline")) != ""
 	if not is_reflected:
-		var res := _compute_damage(skill_mult, bool(body.get("is_boss")), attack_kind)
+		var res := _compute_damage(skill_mult, bool(body.get("is_boss")), attack_kind, is_primed)
 		dmg = int(res["dmg"])
 		crit = bool(res["crit"])
 	var rx: Dictionary = body.apply_hit(dmg, disc, crit, knockback, (35.0 if is_reflected else 6.0), float(st.get("reaction_bonus", 0.0)))
@@ -567,7 +598,8 @@ func _strike_enemies(skill_mult: float, radius: float, is_heavy: bool, attack_ki
 			continue
 		if global_position.distance_to(body.global_position) <= radius:
 			hits += 1
-			var res := _compute_damage(skill_mult, bool(body.get("is_boss")), attack_kind)
+			var is_primed := str(body.get("primed_discipline")) != ""
+			var res := _compute_damage(skill_mult, bool(body.get("is_boss")), attack_kind, is_primed)
 			if bool(res["crit"]):
 				had_crit = true
 			if body.has_method("apply_hit"):
@@ -657,6 +689,10 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 		if int(prog.get("constellation", 0)) >= 2:
 			c2_atk_buff = 8.0
 			_add_energy_all(10.0)
+		if "eliott" in team_ids:
+			_grant_shield(int(float(team_max_hp.get(cid, 1000)) * 0.14))
+		if cid == "viktorien":
+			viktorien_atk_buff = 8.0
 		if int(st.get("active_sets", {}).get("set_porcelaine", 0)) >= 4:
 			var wave_dmg := int(float(st.get("def", 80)) * 1.8)
 			for body in get_tree().get_nodes_in_group("enemies"):
@@ -695,6 +731,12 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 	var reduced := maxi(8, int(float(raw_dmg) * (100.0 / (100.0 + def_val))))
 	if "cassien" in team_ids and cid != "cassien" and int(team_hp.get("cassien", 0)) > int(team_max_hp.get("cassien", 1)) * 0.4:
 		reduced = int(float(reduced) * 0.85)
+	if cid == "dante" and velocity.length() < 15.0:
+		reduced = int(float(reduced) * 0.75)
+	for pk in rift_perks:
+		if "Souffle" in str(pk):
+			reduced = int(float(reduced) * 0.88)
+			break
 	if shield_hp > 0:
 		var absorbed := mini(shield_hp, reduced)
 		shield_hp -= absorbed
@@ -707,8 +749,11 @@ func take_damage(raw_dmg: int, attacker: Node2D = null) -> String:
 		perfect_action.emit("SERMENT DE DARIUS (+PV)", global_position)
 
 	invuln_timer = 0.42
-	state = "hurt"
-	action_lock_timer = 0.16
+	if cid == "viktorien":
+		viktorien_atk_buff = 8.0
+	else:
+		state = "hurt"
+		action_lock_timer = 0.16
 	AudioManager.play_sfx("player_hurt")
 	camera_shake.emit(4.0)
 	_flash_hit()

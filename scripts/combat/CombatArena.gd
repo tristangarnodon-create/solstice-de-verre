@@ -295,7 +295,7 @@ func _process(delta: float) -> void:
 	var buffs: Array[String] = []
 	if player.shield_hp > 0:
 		buffs.append("Bouclier:%d" % player.shield_hp)
-	if player.c2_atk_buff > 0.0 or player.reaction_atk_buff > 0.0 or player.quai13_atk_buff > 0.0 or player.lanterne_atk_buff > 0.0:
+	if player.c2_atk_buff > 0.0 or player.reaction_atk_buff > 0.0 or player.quai13_atk_buff > 0.0 or player.lanterne_atk_buff > 0.0 or player.seraphine_atk_buff > 0.0 or player.viktorien_atk_buff > 0.0:
 		buffs.append("ATQ+")
 	if player.meridien_haste_timer > 0.0:
 		buffs.append("Hâte")

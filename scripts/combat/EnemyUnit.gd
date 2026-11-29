@@ -257,6 +257,15 @@ func apply_def_debuff(duration: float = 6.0) -> void:
 	def_debuff_timer = maxf(def_debuff_timer, duration)
 
 
+func extend_debuffs(mult: float = 1.20) -> void:
+	if dot_timer > 0.0:
+		dot_timer *= mult
+	if stagger_timer > 0.0:
+		stagger_timer *= mult
+	if def_debuff_timer > 0.0:
+		def_debuff_timer *= mult
+
+
 func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, posture_dmg: float = 8.0, rx_dmg_bonus: float = 0.0) -> Dictionary:
 	if hp <= 0:
 		return {}

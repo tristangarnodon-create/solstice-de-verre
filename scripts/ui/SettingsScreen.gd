@@ -9,6 +9,7 @@ signal back_to_hub
 @onready var s_voice: HSlider = $Margin/VBox/List/VoiceRow/Slider
 @onready var btn_quality: Button = $Margin/VBox/List/PerfRow/BtnQuality
 @onready var btn_fps: Button = $Margin/VBox/List/PerfRow/BtnFps
+@onready var btn_fullscreen: Button = $Margin/VBox/List/PerfRow/BtnFullscreen
 @onready var btn_touch: Button = $Margin/VBox/List/TouchRow/BtnTouch
 @onready var s_touch_opacity: HSlider = $Margin/VBox/List/TouchOpacityRow/Slider
 @onready var s_touch_scale: HSlider = $Margin/VBox/List/TouchScaleRow/Slider
@@ -52,6 +53,13 @@ func _ready() -> void:
 		SaveManager.save_settings()
 		_refresh_labels()
 	)
+	btn_fullscreen.visible = not OS.has_feature("mobile")
+	btn_fullscreen.pressed.connect(func():
+		SaveManager.settings["fullscreen"] = not bool(SaveManager.settings.get("fullscreen", false))
+		SaveManager.save_settings()
+		SaveManager.apply_display_mode()
+		_refresh_labels()
+	)
 	btn_touch.pressed.connect(func():
 		InputManager.force_touch_overlay = not InputManager.force_touch_overlay
 		InputManager.input_mode_changed.emit(InputManager.current_mode)
@@ -67,8 +75,7 @@ func _ready() -> void:
 		if data.is_empty():
 			status_lbl.text = "⚠ Code de sauvegarde invalide ou corrompu."
 		else:
-			ProgressionManager.state = data
-			ProgressionManager.state_changed.emit()
+			ProgressionManager.import_state(data)
 			status_lbl.text = "✓ Sauvegarde importée avec succès !"
 	)
 	_refresh_labels()
@@ -84,6 +91,7 @@ func _refresh_labels() -> void:
 	var q: String = SaveManager.settings.get("quality_mode", "high")
 	btn_quality.text = "Qualité Graphique : %s" % ("Haute (Particules)" if q == "high" else "Éco (30+ FPS Mobile)")
 	btn_fps.text = "Compteur FPS : %s" % ("ON" if bool(SaveManager.settings.get("show_fps", false)) else "OFF")
+	btn_fullscreen.text = "Plein Écran : %s" % ("ON" if bool(SaveManager.settings.get("fullscreen", false)) else "OFF")
 	btn_touch.text = "Overlay Tactile : %s" % ("Forcé ON" if InputManager.force_touch_overlay else "Auto (Détection)")
 	var packs := GameData.loaded_dlc_packs
 	dlc_lbl.text = "Extensions (.pck dans user://dlc/) chargées : %s" % (", ".join(packs) if not packs.is_empty() else "Aucune (jeu de base v1.0)")

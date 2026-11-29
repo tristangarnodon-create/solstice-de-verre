@@ -33,11 +33,36 @@ func refresh() -> void:
 	for c in choices_box.get_children():
 		c.queue_free()
 
+	var last_heal := int(run.get("last_heal_floor", 0))
+	var allow_heal := (cur_floor >= 3 and cur_floor % 3 == 0 and last_heal < cur_floor)
+	var boss_list: Array = GameData.bosses
+	var boss_idx: int = ((cur_floor / 3) - 1) % maxi(1, boss_list.size()) if cur_floor >= 3 else 0
+	var rift_boss: Dictionary = boss_list[boss_idx] if not boss_list.is_empty() else {"id": "dissonance_quai", "name": "Dissonance du Quai"}
+	var is_boss_floor := (cur_floor % 3 == 0)
+
+	var room_3 := {
+		"title": "Sanctuaire de Soin",
+		"perk": "+25% Souffle & Protection Diurne",
+		"type": "heal",
+		"enemies": [],
+	} if allow_heal else {
+		"title": "Patrouille d'Horlogerie",
+		"perk": "+15% Taux Critique (Cadran Blanc)",
+		"type": "wave",
+		"enemies": ["automate_sentinelle", "censeur_renegat", "dissonance_mineure"],
+	}
+
 	var rooms := [
 		{"title": "Brèche Hostile", "perk": "+15% ATQ (Écho de Braise)", "type": "wave", "enemies": ["dissonance_mineure", "mercenaire_cour", "censeur_renegat"]},
 		{"title": "Bibliothèque Suspendue", "perk": "+20% Recharge Ultime", "type": "wave", "enemies": ["echo_errant", "automate_sentinelle", "dissonance_noble"]},
-		{"title": "Sanctuaire de Soin", "perk": "+25% Souffle & Protection Diurne", "type": "heal", "enemies": []},
-		{"title": "Anomalie du Quai 13 (Élite)", "perk": "+15% ATQ & Éclat Bonus", "type": ("boss" if cur_floor % 3 == 0 else "wave"), "boss_id": "dissonance_quai", "enemies": ["dissonance_noble", "censeur_renegat"]},
+		room_3,
+		{
+			"title": ("Boss : %s" % rift_boss.get("name", "Anomalie")) if is_boss_floor else "Anomalie du Quai 13 (Élite)",
+			"perk": "+15% ATQ & Éclat Bonus",
+			"type": ("boss" if is_boss_floor else "wave"),
+			"boss_id": str(rift_boss.get("id", "dissonance_quai")),
+			"enemies": ["dissonance_noble", "censeur_renegat"],
+		},
 	]
 	for r in rooms:
 		var btn := Button.new()
@@ -45,13 +70,17 @@ func refresh() -> void:
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD
 		if r["type"] == "heal":
-			btn.text = "%s\n\nRécupération sûre !\nBénédiction : %s\nRécompense : +40 Perles & Étage +1" % [r["title"], r["perk"]]
+			btn.text = "%s\n\nRécupération sûre (palier 3) !\nBénédiction : %s\nRécompense : +40 Perles & Étage +1" % [r["title"], r["perk"]]
 			btn.modulate = Color("#8CE8A8")
 			btn.pressed.connect(func():
 				AudioManager.play_sfx("ui_confirm")
 				ProgressionManager.add_rift_perk(r["perk"])
 				ProgressionManager.add_pearls(40)
+				ProgressionManager.active_rift_run["last_heal_floor"] = cur_floor
 				ProgressionManager.active_rift_run["floor"] = cur_floor + 1
+				var endgame: Dictionary = ProgressionManager.state.get("endgame", {})
+				if cur_floor > int(endgame.get("rift_best_floor", 0)):
+					endgame["rift_best_floor"] = cur_floor
 				ProgressionManager.save_now()
 				refresh()
 			)

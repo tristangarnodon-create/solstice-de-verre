@@ -111,6 +111,11 @@ func _ready() -> void:
 			AudioManager.play_sfx("ui_click")
 			refresh()
 	)
+	mem_option.clip_text = true
+	mem_option.fit_to_longest_item = false
+	mem_option.custom_minimum_size = Vector2(180, 0)
+	team_lbl.clip_text = true
+	team_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	refresh()
 
 

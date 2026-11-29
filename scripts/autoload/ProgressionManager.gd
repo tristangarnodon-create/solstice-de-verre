@@ -6,7 +6,7 @@ signal state_changed
 signal currency_changed
 
 var state: Dictionary = {}
-var active_rift_run: Dictionary = {"floor": 1, "perks": []}
+var active_rift_run: Dictionary = {"floor": 1, "perks": [], "last_heal_floor": 0}
 var current_act: int:
 	get:
 		return int(state.get("current_act", 1))
@@ -134,6 +134,14 @@ func save_now() -> void:
 	SaveManager.save_game(state)
 
 
+func import_state(data: Dictionary) -> void:
+	state = data
+	_migrate_state_defaults()
+	save_now()
+	state_changed.emit()
+	currency_changed.emit()
+
+
 func _ensure_char_owned(char_id: String) -> Dictionary:
 	var owned: Dictionary = state["owned_chars"]
 	if not owned.has(char_id):
@@ -200,6 +208,8 @@ func get_effective_stats(char_id: String) -> Dictionary:
 
 	var relic: Dictionary = GameData.relics_by_owner.get(char_id, {})
 	var relic_atk: float = float(relic.get("base_atk", 30)) + float(rel_lvl - 1) * float(relic.get("atk_per_level", 6))
+	var rel_refine: int = int(prog.get("relic_refine", 0))
+	var relic_sig_bonus: float = 0.15 + 0.03 * float(rel_refine)
 
 	var mem_atk := 0.0
 	var mem_hp := 0.0
@@ -220,9 +230,9 @@ func get_effective_stats(char_id: String) -> Dictionary:
 	var set_crit_pct := 0.12 if int(mem_sets.get("set_cendre_aube", 0)) >= 2 else 0.0
 	var set_hp_pct := 0.15 if int(mem_sets.get("set_porcelaine", 0)) >= 2 else 0.0
 	var set_def_pct := 0.24 if int(mem_sets.get("set_porcelaine", 0)) >= 2 else 0.0
-	var skill_dmg_bonus := 0.20 if int(mem_sets.get("set_valserose", 0)) >= 2 else 0.0
+	var skill_dmg_bonus := relic_sig_bonus + (0.20 if int(mem_sets.get("set_valserose", 0)) >= 2 else 0.0)
 	var energy_recharge := 1.20 if int(mem_sets.get("set_meridien", 0)) >= 2 else 1.0
-	var ult_dmg_bonus := 0.25 if int(mem_sets.get("set_quai_13", 0)) >= 2 else 0.0
+	var ult_dmg_bonus := relic_sig_bonus + (0.25 if int(mem_sets.get("set_quai_13", 0)) >= 2 else 0.0)
 	var heal_bonus := 0.22 if int(mem_sets.get("set_lanterne", 0)) >= 2 else 0.0
 	var reaction_bonus := 0.15 if int(mem_sets.get("set_poussiere_or", 0)) >= 2 else 0.0
 
@@ -577,7 +587,9 @@ func record_boss_rank(boss_id: String, rank: String) -> void:
 	var prev: String = ranks.get(boss_id, "")
 	if int(order.get(rank, 0)) > int(order.get(prev, 0)):
 		ranks[boss_id] = rank
-		add_pearls(200)
+		var boss: Dictionary = GameData.bosses_by_id.get(boss_id, {})
+		var reward := int(boss.get("reward_pearls", 200)) if prev == "" else 150
+		add_pearls(reward)
 		save_now()
 		state_changed.emit()
 
@@ -605,7 +617,7 @@ func advance_rift_run() -> void:
 
 
 func reset_rift_run() -> void:
-	active_rift_run = {"floor": 1, "perks": []}
+	active_rift_run = {"floor": 1, "perks": [], "last_heal_floor": 0}
 
 
 # --- Carnet de Veille (20 Hauts Faits permanents) ---

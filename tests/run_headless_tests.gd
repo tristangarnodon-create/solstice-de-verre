@@ -162,6 +162,25 @@ func _run_tests() -> void:
 		printerr("FAIL: GachaManager.pull(..., 0) doit échouer")
 		failures += 1
 
+	# 4d. V8.0 Reliques signatures, Boss Rush échelonné & import sécurisé
+	pm.init_new_game()
+	var sig_s: Dictionary = pm.get_effective_stats("seraphine")
+	if float(sig_s.get("skill_dmg_bonus", 0.0)) < 0.149 or float(sig_s.get("ult_dmg_bonus", 0.0)) < 0.149:
+		printerr("FAIL: Passif Relique Signature +15% non appliqué -> ", sig_s)
+		failures += 1
+	var p_b0: int = int(pm.state.get("pearls", 0))
+	pm.record_boss_rank("eclipse_de_verre", "S")
+	var p_b1: int = int(pm.state.get("pearls", 0))
+	pm.record_boss_rank("eclipse_de_verre", "SSS")
+	var p_b2: int = int(pm.state.get("pearls", 0))
+	if (p_b1 - p_b0) != 1200 or (p_b2 - p_b1) != 150:
+		printerr("FAIL: record_boss_rank échelonné invalide -> +", p_b1 - p_b0, " puis +", p_b2 - p_b1)
+		failures += 1
+	pm.import_state({"owned_chars": {"seraphine": {"level": 2}}})
+	if not pm.state.has("stats") or not pm.state.has("claimed_missions") or not pm.state.has("gacha"):
+		printerr("FAIL: import_state n'a pas migré les champs manquants")
+		failures += 1
+
 	# 5. DialogueOverlay contextuel sans bouton Skip
 	var dlg_packed := load("res://scenes/story/DialogueOverlay.tscn") as PackedScene
 	var dlg := dlg_packed.instantiate()
@@ -245,9 +264,13 @@ func _run_tests() -> void:
 			if inst.get_node_or_null("HUD/ResultPanel/VBox/BtnRetry") == null:
 				printerr("FAIL: CombatArena doit posséder HUD/ResultPanel/VBox/BtnRetry")
 				failures += 1
+		elif sp == "res://scenes/ui/SettingsScreen.tscn":
+			if inst.get_node_or_null("Margin/VBox/List/PerfRow/BtnFullscreen") == null:
+				printerr("FAIL: SettingsScreen doit posséder PerfRow/BtnFullscreen")
+				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V7.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V8.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -257,8 +280,8 @@ func _run_tests() -> void:
 
 	pm.init_new_game()
 	if failures == 0:
-		print("ALL_V7_QA_TESTS_PASSED")
+		print("ALL_V8_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V7_QA_FAILED: ", failures)
+		printerr("V8_QA_FAILED: ", failures)
 		quit(1)

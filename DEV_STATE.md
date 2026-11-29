@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V7.0 Masterpiece Visual & Playability Polish — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V8.0 Ultimate Gameplay Fidelity — TERMINÉ)
 
-> Édition **Solstice de Verre V7.0 Masterpiece Visual & Playability Polish** terminée, testée (`19/19` scènes, `ALL_V7_QA_TESTS_PASSED`), auditée sur GPU (`16/16` captures) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V8.0 Ultimate Gameplay Fidelity** terminée, testée (`19/19` scènes, `ALL_V8_QA_TESTS_PASSED`), auditée sur GPU (`16/16` captures) et exportée sur Windows, Android et iOS.
 
-## Avancement V7.0 (Rendu 32-Bit, Boss Uniques & Ergonomie)
+## Avancement V8.0 (Fidélité 100 % Mécanique & Polish Multiplateforme)
+- [x] **V8-1 24/24 Passifs Personnages & Reliques Signatures** — Câblage complet des 9 derniers passifs (`seraphine`, `eliott`, `isolde`, `noemi`, `maelis`, `viktorien`, `malachie`, `yuna`, `dante`) + ajustements exacts (`veronica` +30 %, `eleonore` +20 %), passif d'Affinité Relique Signature (`+15 %` + `3 %/raffinement` en Compétence/Ultime), protection des Diurnes par Noémi (`FrozenDiurne.gd`), et récompenses échelonnées par Boss Rush (`reward_pearls` 320→1200 + 150 bonus amélioration de rang).
+- [x] **V8-2 Équilibrage Faille, Plein Écran, Import Sécurisé & Tactile** — Limitation du Sanctuaire de Soin dans `RiftRoguelite` aux paliers multiples de 3 + rotation des 8 Boss, mode Plein Écran PC (`SaveManager.apply_display_mode` + `BtnFullscreen`), `ProgressionManager.import_state()` avec migration, support tactile direct sur les alliés du Refuge (`LivingHub`), et réinitialisation anti-blocage du joystick (`TouchControls`) + `fit_to_longest_item = false` dans `RosterScreen`.
+- [x] **V8-3 / V8-4 QA V8.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` (`Scènes vérifiées V8.0: 19/19`, `ALL_V8_QA_TESTS_PASSED`), audit visuel **16 captures GPU** (`ALL_V8_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V7.0 (Base Complétée)
 - [x] **V7-1 Rendu 32-Bit Relief & 8 Boss Uniques** — Passe d'éclairage normal-map 2D (`apply_relief_lighting`, spéculaire Blinn-Phong + micro-tramage Bayer) sur les 6 cartes (`_day`/`_white`), correction du quai/bancs/verrières de `quai_13` (`grande_verriere_*.png` intacts), et refonte des 3 boss souverains (`dissonance_quai`, `pere_malachie`, `cassien_vane`) offrant désormais 8 silhouettes 112×112 distinctes.
 - [x] **V7-2 Sécurité Sauvegarde, Interaction Tactile, Audio & UI** — Modale de confirmation avant écrasement de sauvegarde (`TitleScreen`), bouton tactile/souris contextuel `BtnInteract` dans `DistrictMap`, nettoyage propre des tweens & effets bus dans `AudioManager._exit_tree()`, titres d'onglets français accentués (`Val-d'Orphée`, `Factions & Lois`, `Mémoires`) et indicateurs de buffs/débuffs (`DÉF -20%`, `Bouclier`, `ATQ+`, `Hâte`, `Crit+`) en combat.
 - [x] **V7-3 / V7-4 QA V7.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` (`Scènes vérifiées V7.0: 19/19`, `ALL_V7_QA_TESTS_PASSED`), audit visuel **16 captures GPU** (`ALL_V7_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -26,7 +31,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V7.0 Masterpiece Visual & Playability Polish)
+## Livrables Compilés Locaux (V8.0 Ultimate Gameplay Fidelity)
 - **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,54 Mo — `WIN_SMOKE_EXIT=0`)
 - **Android** : `builds/android/SolsticeDeVerre.apk` (106,89 Mo — `arm64-v8a`, manifeste et assets vérifiés)
 - **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + pipeline GitHub Actions `.github/workflows/build_ios.yml`

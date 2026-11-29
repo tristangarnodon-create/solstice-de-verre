@@ -36,6 +36,20 @@ func _refresh_visibility() -> void:
 	visible = InputManager.is_touch_visible()
 	if visible:
 		pad_bg.queue_redraw()
+	else:
+		_reset_stick()
+
+
+func _reset_stick() -> void:
+	_stick_touch_idx = -1
+	_stick_offset = Vector2.ZERO
+	InputManager.virtual_move = Vector2.ZERO
+	if is_instance_valid(pad_bg):
+		pad_bg.queue_redraw()
+
+
+func _exit_tree() -> void:
+	_reset_stick()
 
 
 func _apply_settings() -> void:

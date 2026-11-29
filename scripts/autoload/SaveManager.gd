@@ -21,6 +21,15 @@ var settings: Dictionary = {
 
 func _ready() -> void:
 	load_settings()
+	apply_display_mode()
+
+
+func apply_display_mode() -> void:
+	if DisplayServer.get_name() == "headless" or OS.has_feature("mobile"):
+		return
+	var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if bool(settings.get("fullscreen", false)) else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != target_mode:
+		DisplayServer.window_set_mode(target_mode)
 
 
 func save_settings() -> void:
