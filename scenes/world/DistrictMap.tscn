@@ -98,6 +98,21 @@ text = ">"
 layout_mode = 2
 text = "Cycle Heure"
 
+[node name="BtnInteract" type="Button" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -98.0
+offset_right = 210.0
+offset_bottom = -54.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "✦ Interagir [F]"
+
 [node name="BottomPrompt" type="Label" parent="HUD"]
 anchors_preset = 7
 anchor_left = 0.5

@@ -46,6 +46,10 @@ const RARITY_COLORS := {
 
 func _ready() -> void:
 	btn_back.pressed.connect(func(): back_to_hub.emit())
+	if right_tabs and right_tabs.get_tab_count() >= 3:
+		right_tabs.set_tab_title(0, "Profil")
+		right_tabs.set_tab_title(1, "Constellations")
+		right_tabs.set_tab_title(2, "Mémoires")
 	const_map.draw.connect(_draw_constellation_map)
 	const_map.resized.connect(func():
 		var ch := GameData.get_character(selected_id)

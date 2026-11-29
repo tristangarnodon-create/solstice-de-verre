@@ -279,16 +279,31 @@ func _process(delta: float) -> void:
 			boss_posture_bar.modulate = Color("#FFE26A")
 		else:
 			boss_posture_bar.modulate = Color("#D9B66C")
+		var has_debuff := active_boss.def_debuff_timer > 0.0
 		if active_boss.primed_discipline != "":
 			var dinfo: Dictionary = GameData.disciplines.get(active_boss.primed_discipline, {})
-			boss_disc_lbl.text = "✦ %s" % str(dinfo.get("name", active_boss.primed_discipline)).split("(")[0].strip_edges()
+			var d_txt := "✦ %s" % str(dinfo.get("name", active_boss.primed_discipline)).split("(")[0].strip_edges()
+			boss_disc_lbl.text = (d_txt + " · DÉF -20%") if has_debuff else d_txt
 			boss_disc_lbl.modulate = Color(dinfo.get("color", "#FFFFFF"))
+		elif has_debuff:
+			boss_disc_lbl.text = "✦ DÉF -20%"
+			boss_disc_lbl.modulate = Color("#FFD966")
 		else:
 			boss_disc_lbl.text = ""
 
 	_refresh_action_cooldowns()
-	info_lbl.text = "Temps: %02d:%02d  |  Parades/Esq: %d  |  Diurnes: %s" % [
-		int(elapsed_time) / 60, int(elapsed_time) % 60, perfect_count, ("Intacts" if diurne_broken == 0 else "Touchés")
+	var buffs: Array[String] = []
+	if player.shield_hp > 0:
+		buffs.append("Bouclier:%d" % player.shield_hp)
+	if player.c2_atk_buff > 0.0 or player.reaction_atk_buff > 0.0 or player.quai13_atk_buff > 0.0 or player.lanterne_atk_buff > 0.0:
+		buffs.append("ATQ+")
+	if player.meridien_haste_timer > 0.0:
+		buffs.append("Hâte")
+	if player.c6_crit_buff > 0.0:
+		buffs.append("Crit+")
+	var buff_str := ("  |  " + " ".join(buffs)) if not buffs.is_empty() else ""
+	info_lbl.text = "Temps: %02d:%02d  |  Parades/Esq: %d  |  Diurnes: %s%s" % [
+		int(elapsed_time) / 60, int(elapsed_time) % 60, perfect_count, ("Intacts" if diurne_broken == 0 else "Touchés"), buff_str
 	]
 
 

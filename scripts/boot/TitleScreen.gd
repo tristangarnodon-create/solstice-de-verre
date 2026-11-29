@@ -11,12 +11,16 @@ extends Control
 @onready var btn_options: Button = $HBox/Menu/BtnOptions
 @onready var btn_quit: Button = $HBox/Menu/BtnQuit
 @onready var settings_modal: Control = $SettingsModal
+@onready var confirm_modal: PanelContainer = $ConfirmNewModal
+@onready var btn_cancel_new: Button = $ConfirmNewModal/Margin/VBox/Buttons/BtnCancelNew
+@onready var btn_confirm_new: Button = $ConfirmNewModal/Margin/VBox/Buttons/BtnConfirmNew
 
 var _settings_scene := preload("res://scenes/ui/SettingsScreen.tscn")
 
 
 func _ready() -> void:
 	settings_modal.visible = false
+	confirm_modal.visible = false
 	AudioManager.play_music("theme_title")
 	if ResourceLoader.exists("res://assets/pixel/ui/title_bg.png"):
 		bg_art.texture = load("res://assets/pixel/ui/title_bg.png")
@@ -42,7 +46,21 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://scenes/boot/GameRoot.tscn")
 	)
 	btn_new.pressed.connect(func():
+		if SaveManager.has_save():
+			AudioManager.play_sfx("ui_click")
+			confirm_modal.visible = true
+		else:
+			AudioManager.play_sfx("ui_confirm")
+			ProgressionManager.init_new_game()
+			get_tree().change_scene_to_file("res://scenes/boot/GameRoot.tscn")
+	)
+	btn_cancel_new.pressed.connect(func():
+		AudioManager.play_sfx("ui_click")
+		confirm_modal.visible = false
+	)
+	btn_confirm_new.pressed.connect(func():
 		AudioManager.play_sfx("ui_confirm")
+		confirm_modal.visible = false
 		ProgressionManager.init_new_game()
 		get_tree().change_scene_to_file("res://scenes/boot/GameRoot.tscn")
 	)

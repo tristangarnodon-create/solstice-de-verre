@@ -52,6 +52,7 @@ func _run_tests() -> void:
 			failures += _check_png_size("res://assets/pixel/maps/%s_%s.png" % [d["id"], mode], Vector2i(640, 360))
 	for mode in ["day", "white"]:
 		failures += _check_png_size("res://assets/pixel/maps/hub_refuge_%s.png" % mode, Vector2i(640, 360))
+		failures += _check_png_size("res://assets/pixel/maps/grande_verriere_%s.png" % mode, Vector2i(640, 360))
 	for b in gd.bosses:
 		failures += _check_png_size("res://assets/pixel/bosses/%s_sheet.png" % b["id"], Vector2i(448, 448))
 	failures += _check_png_size("res://assets/pixel/ui/title_bg.png", Vector2i(1280, 720))
@@ -215,26 +216,38 @@ func _run_tests() -> void:
 		if inst == null or inst.get_script() == null:
 			printerr("FAIL: instantiate/script null ", sp)
 			failures += 1
-		elif sp == "res://scenes/ui/ArchivesScreen.tscn":
-			var tabs := inst.get_node_or_null("Margin/VBox/Tabs") as TabContainer
-			if tabs == null or tabs.get_tab_count() != 5 or tabs.get_node_or_null("Chronologie") == null or tabs.get_node_or_null("Factions_et_Lois") == null:
-				printerr("FAIL: ArchivesScreen doit posséder 5 onglets dont Chronologie et Factions_et_Lois")
+		elif sp == "res://scenes/boot/TitleScreen.tscn":
+			if inst.get_node_or_null("ConfirmNewModal") == null:
+				printerr("FAIL: TitleScreen doit posséder ConfirmNewModal")
 				failures += 1
+		elif sp == "res://scenes/ui/ArchivesScreen.tscn":
+			root.add_child(inst)
+			var tabs := inst.get_node_or_null("Margin/VBox/Tabs") as TabContainer
+			if tabs == null or tabs.get_tab_count() != 5 or tabs.get_tab_title(2) != "Val-d'Orphée" or tabs.get_tab_title(4) != "Factions & Lois":
+				printerr("FAIL: ArchivesScreen doit posséder 5 onglets français (Val-d'Orphée, Factions & Lois)")
+				failures += 1
+			root.remove_child(inst)
+		elif sp == "res://scenes/roster/RosterScreen.tscn":
+			root.add_child(inst)
+			var rtabs := inst.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs") as TabContainer
+			if inst.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow/BtnLeader") == null:
+				printerr("FAIL: RosterScreen doit posséder .../Actions/TeamRow/BtnLeader")
+				failures += 1
+			if rtabs == null or rtabs.get_tab_title(2) != "Mémoires":
+				printerr("FAIL: RosterScreen onglet 2 doit s'intituler Mémoires")
+				failures += 1
+			root.remove_child(inst)
 		elif sp == "res://scenes/world/DistrictMap.tscn":
-			if inst.get_node_or_null("HUD/MinimapPanel/MinimapCanvas") == null or inst.get_node_or_null("HUD/LoreModal") == null:
-				printerr("FAIL: DistrictMap doit posséder HUD/MinimapPanel/MinimapCanvas et HUD/LoreModal")
+			if inst.get_node_or_null("HUD/MinimapPanel/MinimapCanvas") == null or inst.get_node_or_null("HUD/LoreModal") == null or inst.get_node_or_null("HUD/BtnInteract") == null:
+				printerr("FAIL: DistrictMap doit posséder MinimapCanvas, LoreModal et BtnInteract")
 				failures += 1
 		elif sp == "res://scenes/combat/CombatArena.tscn":
 			if inst.get_node_or_null("HUD/ResultPanel/VBox/BtnRetry") == null:
 				printerr("FAIL: CombatArena doit posséder HUD/ResultPanel/VBox/BtnRetry")
 				failures += 1
-		elif sp == "res://scenes/roster/RosterScreen.tscn":
-			if inst.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/Actions/TeamRow/BtnLeader") == null:
-				printerr("FAIL: RosterScreen doit posséder .../Actions/TeamRow/BtnLeader")
-				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V6.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V7.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -244,8 +257,8 @@ func _run_tests() -> void:
 
 	pm.init_new_game()
 	if failures == 0:
-		print("ALL_V6_QA_TESTS_PASSED")
+		print("ALL_V7_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V6_QA_FAILED: ", failures)
+		printerr("V7_QA_FAILED: ", failures)
 		quit(1)

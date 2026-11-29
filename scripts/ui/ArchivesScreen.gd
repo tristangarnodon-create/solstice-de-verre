@@ -7,6 +7,7 @@ extends Control
 signal back_to_hub
 
 @onready var btn_back: Button = $Margin/VBox/Header/BtnBack
+@onready var tabs: TabContainer = $Margin/VBox/Tabs
 @onready var chars_list: VBoxContainer = $Margin/VBox/Tabs/Personnages/Scroll/List
 @onready var graph_canvas: Control = $Margin/VBox/Tabs/Relations/Split/GraphPanel/GraphCanvas
 @onready var rel_detail: Label = $Margin/VBox/Tabs/Relations/Split/DetailLabel
@@ -20,6 +21,12 @@ var _selected_char_id: String = "seraphine"
 
 func _ready() -> void:
 	btn_back.pressed.connect(func(): back_to_hub.emit())
+	if tabs and tabs.get_tab_count() >= 5:
+		tabs.set_tab_title(0, "Personnages")
+		tabs.set_tab_title(1, "Relations")
+		tabs.set_tab_title(2, "Val-d'Orphée")
+		tabs.set_tab_title(3, "Chronologie")
+		tabs.set_tab_title(4, "Factions & Lois")
 	graph_canvas.draw.connect(_draw_relations_graph)
 	refresh()
 

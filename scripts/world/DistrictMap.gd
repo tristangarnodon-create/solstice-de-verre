@@ -13,6 +13,7 @@ signal start_patrol_combat(cfg: Dictionary)
 @onready var interactables_root: Node2D = $Interactables
 @onready var rain_particles: CPUParticles2D = $WhiteHourRain
 @onready var dist_lbl: Label = $HUD/TopBar/DistrictLabel
+@onready var btn_interact: Button = $HUD/BtnInteract
 @onready var prompt_lbl: Label = $HUD/BottomPrompt
 @onready var btn_cycle: Button = $HUD/TopBar/BtnToggleTime
 @onready var btn_hub: Button = $HUD/TopBar/BtnHub
@@ -37,6 +38,12 @@ func _ready() -> void:
 	btn_district_next.pressed.connect(func(): _switch_district(1))
 	minimap_canvas.draw.connect(_draw_minimap)
 	btn_lore_close.pressed.connect(func(): lore_modal.visible = false)
+	btn_interact.visible = false
+	btn_interact.modulate = Color("#FFE27A")
+	btn_interact.pressed.connect(func():
+		if _nearby_action.is_valid():
+			_nearby_action.call()
+	)
 
 	var sel_id: String = ProgressionManager.state.get("selected_district", "grande_verriere")
 	for i in range(GameData.districts.size()):
@@ -213,6 +220,7 @@ func _process(delta: float) -> void:
 	world_fx.queue_redraw()
 	minimap_canvas.queue_redraw()
 	if lore_modal.visible:
+		btn_interact.visible = false
 		if Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("interact"):
 			lore_modal.visible = false
 		return
@@ -253,6 +261,12 @@ func _process(delta: float) -> void:
 				break
 			elif kind == "diurne":
 				prompt_lbl.text = "Un Diurne figé à 03h59. Ses lèvres murmurent un prénom oublié…"
+
+	if _nearby_action.is_valid():
+		btn_interact.visible = true
+		btn_interact.text = prompt_lbl.text
+	else:
+		btn_interact.visible = false
 
 	if Input.is_action_just_pressed("interact") and _nearby_action.is_valid():
 		_nearby_action.call()

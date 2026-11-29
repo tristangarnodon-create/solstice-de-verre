@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V6.0 Gameplay, Systems & Polish — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V7.0 Masterpiece Visual & Playability Polish — TERMINÉ)
 
-> Édition **Solstice de Verre V6.0 Gameplay, Systems & Polish** terminée, testée (`19/19` scènes, `ALL_V6_QA_TESTS_PASSED`), auditée sur GPU (`16/16` captures) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V7.0 Masterpiece Visual & Playability Polish** terminée, testée (`19/19` scènes, `ALL_V7_QA_TESTS_PASSED`), auditée sur GPU (`16/16` captures) et exportée sur Windows, Android et iOS.
 
-## Avancement V6.0 (Gameplay, Systèmes & Ergonomie)
+## Avancement V7.0 (Rendu 32-Bit, Boss Uniques & Ergonomie)
+- [x] **V7-1 Rendu 32-Bit Relief & 8 Boss Uniques** — Passe d'éclairage normal-map 2D (`apply_relief_lighting`, spéculaire Blinn-Phong + micro-tramage Bayer) sur les 6 cartes (`_day`/`_white`), correction du quai/bancs/verrières de `quai_13` (`grande_verriere_*.png` intacts), et refonte des 3 boss souverains (`dissonance_quai`, `pere_malachie`, `cassien_vane`) offrant désormais 8 silhouettes 112×112 distinctes.
+- [x] **V7-2 Sécurité Sauvegarde, Interaction Tactile, Audio & UI** — Modale de confirmation avant écrasement de sauvegarde (`TitleScreen`), bouton tactile/souris contextuel `BtnInteract` dans `DistrictMap`, nettoyage propre des tweens & effets bus dans `AudioManager._exit_tree()`, titres d'onglets français accentués (`Val-d'Orphée`, `Factions & Lois`, `Mémoires`) et indicateurs de buffs/débuffs (`DÉF -20%`, `Bouclier`, `ATQ+`, `Hâte`, `Crit+`) en combat.
+- [x] **V7-3 / V7-4 QA V7.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` (`Scènes vérifiées V7.0: 19/19`, `ALL_V7_QA_TESTS_PASSED`), audit visuel **16 captures GPU** (`ALL_V7_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V6.0 (Base Complétée)
 - [x] **V6-1 Combat, Réactions & Retry** — Clés canoniques des 10 Réactions Mnésiques normalisées (`GameData.get_reaction` / `ProgressionManager` / `ArchivesScreen` `[✓]`), projectiles équipés du vrai calcul d'impact sur cible (`is_boss` pour Véronica & Éléonore, gain d'énergie sur impact réel uniquement, `burst_shatter` sur posture), et bouton **↻ Rejouer le combat** dans `CombatArena`.
 - [x] **V6-2 Progression Complète & Correctifs** — Câblage intégral des **8 Sets d'Éclats de Mémoire (2p & 4p)** dans `ProgressionManager.get_effective_stats()` et `PlayerController.gd`, boutons **♛ Chef d'Équipe**, **Amél.** et **Retirer** par emplacement d'éclat dans `RosterScreen`, respect du drapeau `white_hour` par chapitre dans `GameRoot.gd`, préservation de la chance UR sur la 80e pity & garde `count > 0` dans `GachaManager.gd`.
 - [x] **V6-3 / V6-4 QA V6.0, Audit GPU & Livraison** — Suite `tests/run_headless_tests.gd` (`Scènes vérifiées V6.0: 19/19`, `ALL_V6_QA_TESTS_PASSED`), audit visuel **16 captures GPU** (`ALL_V6_SCREENSHOTS_CAPTURED`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -21,7 +26,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V6.0 Gameplay, Systems & Polish)
-- **Windows** : `builds/windows/SolsticeDeVerre.exe` (160,64 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (105,99 Mo — `arm64-v8a`, manifeste et assets vérifiés)
+## Livrables Compilés Locaux (V7.0 Masterpiece Visual & Playability Polish)
+- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,54 Mo — `WIN_SMOKE_EXIT=0`)
+- **Android** : `builds/android/SolsticeDeVerre.apk` (106,89 Mo — `arm64-v8a`, manifeste et assets vérifiés)
 - **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + pipeline GitHub Actions `.github/workflows/build_ios.yml`

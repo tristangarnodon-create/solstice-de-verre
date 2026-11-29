@@ -15,6 +15,7 @@ var sfx_bus_idx: int = -1
 var voice_bus_idx: int = -1
 var _lowpass_effect: AudioEffectLowPassFilter = null
 var _backlash_active: bool = false
+var _music_tween: Tween = null
 
 
 func _ready() -> void:
@@ -96,12 +97,14 @@ func play_music(track_id: String, fade_sec: float = 0.8) -> void:
 	incoming.volume_db = -40.0
 	incoming.play()
 
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(incoming, "volume_db", 0.0, fade_sec)
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	_music_tween = create_tween()
+	_music_tween.set_parallel(true)
+	_music_tween.tween_property(incoming, "volume_db", 0.0, fade_sec)
 	if outgoing.playing:
-		tw.tween_property(outgoing, "volume_db", -40.0, fade_sec)
-		tw.chain().tween_callback(outgoing.stop)
+		_music_tween.tween_property(outgoing, "volume_db", -40.0, fade_sec)
+		_music_tween.chain().tween_callback(outgoing.stop)
 
 
 func play_sfx(sfx_id: String, pitch_jitter: float = 0.05) -> void:
@@ -154,6 +157,9 @@ func set_backlash_muffle(enabled: bool) -> void:
 
 
 func _exit_tree() -> void:
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	_music_tween = null
 	for p in [music_player_a, music_player_b, voice_player]:
 		if is_instance_valid(p):
 			p.stop()
@@ -162,4 +168,7 @@ func _exit_tree() -> void:
 		if is_instance_valid(sp):
 			sp.stop()
 			sp.stream = null
+	if music_bus_idx >= 0 and AudioServer.get_bus_effect_count(music_bus_idx) > 0:
+		AudioServer.remove_bus_effect(music_bus_idx, 0)
+	_lowpass_effect = null
 	_stream_cache.clear()

@@ -178,6 +178,57 @@ def add_vignette(arr: np.ndarray, strength: float = 0.28):
     arr[:, :, :3] *= vig
 
 
+def apply_relief_lighting(arr: np.ndarray, light_points: list, ambient_rgb=(0.82, 0.86, 0.96), bump_strength: float = 2.6, spec_strength: float = 0.24):
+    """Passe d'éclairage normal-map 2D + spéculaire Blinn-Phong + micro-tramage Bayer 4x4."""
+    h, w, _ = arr.shape
+    rgb = arr[:, :, :3]
+    luma = rgb[:, :, 0] * 0.299 + rgb[:, :, 1] * 0.587 + rgb[:, :, 2] * 0.114
+    micro = fbm_noise(h, w, 731, (4, 10, 22)) * 0.08
+    height_map = np.clip(luma + micro, 0.0, 1.0)
+    dy, dx = np.gradient(height_map)
+    nx = -dx * bump_strength
+    ny = -dy * bump_strength
+    nz = np.ones_like(nx)
+    inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-6)
+    nx *= inv_len
+    ny *= inv_len
+    nz *= inv_len
+
+    # Lumière directionnelle douce haut-gauche
+    ldx, ldy, ldz = -0.42, -0.58, 0.695
+    ndotl_dir = np.clip(nx * ldx + ny * ldy + nz * ldz, 0.0, 1.0)
+    amb = np.array(ambient_rgb, dtype=np.float32)[None, None, :]
+    lit = rgb * (amb * (0.76 + 0.34 * ndotl_dir[:, :, None]))
+    spec_acc = np.zeros((h, w, 3), dtype=np.float32)
+
+    yy, xx = np.mgrid[0:h, 0:w]
+    hx_dir, hy_dir, hz_dir = ldx * 0.5, ldy * 0.5, (ldz + 1.0) * 0.5
+    hn = math.sqrt(hx_dir * hx_dir + hy_dir * hy_dir + hz_dir * hz_dir)
+    spec_dir = np.clip((nx * hx_dir + ny * hy_dir + nz * hz_dir) / max(1e-5, hn), 0.0, 1.0) ** 14
+    spec_acc += spec_dir[:, :, None] * (spec_strength * 0.35) * np.array([0.85, 0.92, 1.0], dtype=np.float32)[None, None, :]
+
+    for lp in light_points:
+        lx, ly, rad, lcol, strength = lp
+        vx = float(lx) - xx
+        vy = float(ly) - yy
+        dist2 = vx * vx + vy * vy
+        rad_f = max(8.0, float(rad))
+        atten = np.exp(-dist2 / (2.0 * rad_f * rad_f))
+        vz = rad_f * 0.48
+        vlen = np.sqrt(dist2 + vz * vz + 1e-6)
+        ux, uy, uz = vx / vlen, vy / vlen, vz / vlen
+        ndotl = np.clip(nx * ux + ny * uy + nz * uz, 0.0, 1.0)
+        lc = np.array(lcol, dtype=np.float32)[None, None, :]
+        lit += rgb * lc * (atten * (0.28 + 0.72 * ndotl) * float(strength))[:, :, None]
+        # Reflet spéculaire local sur arêtes (pavés, métaux, moulures)
+        sp_n = np.clip((nx * ux + ny * uy + nz * (uz + 1.0)) * 0.55, 0.0, 1.0) ** 16
+        spec_acc += lc * (atten * sp_n * float(strength) * spec_strength)[:, :, None]
+
+    # Micro-tramage Bayer 4x4 pour garder un grain pixel art 32-bit net
+    dither = tile_bayer(h, w)[:, :, None] * 0.015
+    arr[:, :, :3] = np.clip(lit + spec_acc * (0.35 + 0.65 * luma[:, :, None]) + dither, 0.0, 1.0)
+
+
 def fbm_noise(h: int, w: int, seed: int, octaves=(12, 28, 64)) -> np.ndarray:
     """Bruit organique multi-octaves en NumPy/PIL retournant des valeurs dans [-0.5, 0.5]."""
     rng = np.random.default_rng(seed)
@@ -560,6 +611,18 @@ def generate_studio_maps(force: bool = False):
                     add_glow(arr, lx, 84, 52, 40, (1.0, 0.74, 0.36), 0.42)
                 if white:
                     add_crystal_rain(arr, 101, 56)
+                apply_relief_lighting(
+                    arr,
+                    [
+                        (224, 84, 95, (1.0, 0.76, 0.42), 0.36),
+                        (444, 84, 95, (1.0, 0.76, 0.42), 0.36),
+                        (330, 74, 130, (0.58, 0.80, 1.0) if white else (1.0, 0.88, 0.60), 0.34),
+                        (535, 68, 95, (0.55, 0.85, 1.0), 0.28 if white else 0.14),
+                    ],
+                    ambient_rgb=(0.80, 0.84, 0.94) if white else (0.94, 0.92, 0.88),
+                    bump_strength=2.5,
+                    spec_strength=0.22,
+                )
                 add_vignette(arr, 0.26)
 
             elif mid == "pont_brise":
@@ -622,6 +685,19 @@ def generate_studio_maps(force: bool = False):
                     add_glow(arr, lx, 44, 58, 46, (1.0, 0.74, 0.36), 0.46)
                 add_glow(arr, 314, 168, 84, 72, (0.48, 0.88, 1.0), 0.38 if white else 0.22)
                 add_crystal_rain(arr, 303, 98 if white else 30)
+                apply_relief_lighting(
+                    arr,
+                    [
+                        (90, 44, 90, (1.0, 0.76, 0.40), 0.36),
+                        (210, 44, 90, (1.0, 0.76, 0.40), 0.36),
+                        (430, 44, 90, (1.0, 0.76, 0.40), 0.36),
+                        (550, 44, 90, (1.0, 0.76, 0.40), 0.36),
+                        (314, 168, 125, (0.48, 0.90, 1.0), 0.40 if white else 0.20),
+                    ],
+                    ambient_rgb=(0.76, 0.82, 0.96) if white else (0.92, 0.92, 0.90),
+                    bump_strength=2.8,
+                    spec_strength=0.26,
+                )
                 add_vignette(arr, 0.28)
 
             elif mid == "quartier_ivoire":
@@ -677,6 +753,17 @@ def generate_studio_maps(force: bool = False):
                     add_glow(arr, cbx, 118, 36, 28, (1.0, 0.82, 0.45), 0.42)
                 if white:
                     add_crystal_rain(arr, 404, 56)
+                apply_relief_lighting(
+                    arr,
+                    [
+                        (212, 118, 95, (1.0, 0.82, 0.46), 0.38),
+                        (428, 118, 95, (1.0, 0.82, 0.46), 0.38),
+                        (322, 68, 120, (0.86, 0.72, 1.0) if white else (1.0, 0.90, 0.72), 0.28),
+                    ],
+                    ambient_rgb=(0.80, 0.80, 0.94) if white else (0.95, 0.92, 0.90),
+                    bump_strength=2.5,
+                    spec_strength=0.28,
+                )
                 add_vignette(arr, 0.25)
 
             elif mid == "quais_brume":
@@ -741,6 +828,18 @@ def generate_studio_maps(force: bool = False):
                     add_glow(arr, lx, 48, 56, 44, (1.0, 0.68, 0.28), 0.46)
                 add_glow(arr, 538, 68, 84, 58, (0.38, 0.90, 1.0), 0.45)
                 add_crystal_rain(arr, 606, 95 if white else 30)
+                apply_relief_lighting(
+                    arr,
+                    [
+                        (96, 48, 90, (1.0, 0.70, 0.32), 0.36),
+                        (250, 48, 90, (1.0, 0.70, 0.32), 0.36),
+                        (410, 48, 90, (1.0, 0.70, 0.32), 0.36),
+                        (538, 68, 115, (0.42, 0.90, 1.0), 0.38),
+                    ],
+                    ambient_rgb=(0.78, 0.83, 0.94) if white else (0.92, 0.92, 0.90),
+                    bump_strength=2.7,
+                    spec_strength=0.22,
+                )
                 add_vignette(arr, 0.30)
 
             elif mid == "basse_horloge":
@@ -793,6 +892,17 @@ def generate_studio_maps(force: bool = False):
                     add_glow(arr, ax, 48, 44, 34, (0.40, 0.88, 0.96), 0.30)
                 if white:
                     add_crystal_rain(arr, 707, 52, tint=(0.55, 0.95, 1.0))
+                apply_relief_lighting(
+                    arr,
+                    [
+                        (320, 215, 165, (0.40, 0.90, 0.96), 0.42),
+                        (138, 215, 100, (1.0, 0.84, 0.44), 0.28),
+                        (502, 215, 100, (1.0, 0.84, 0.44), 0.28),
+                    ],
+                    ambient_rgb=(0.78, 0.84, 0.95) if white else (0.90, 0.90, 0.94),
+                    bump_strength=3.0,
+                    spec_strength=0.32,
+                )
                 add_vignette(arr, 0.28)
 
             elif mid == "quai_13":
@@ -806,13 +916,17 @@ def generate_studio_maps(force: bool = False):
                 stone = (34, 42, 62, 255) if white else (52, 60, 80, 255)
                 draw_stone_tiles(d, 0, 84, w, 246, stone, rng, step_y=16, step_x=32)
 
-                # Verrière ferroviaire cintrée & piliers de fonte (y: 0..84)
+                # Verrière ferroviaire cintrée & piliers cannelés de fonte (y: 0..84)
                 gold = (212, 178, 114, 255)
+                iron = (34, 42, 60, 255)
                 d.rectangle([0, 76, w, 86], fill=(20, 22, 34, 255), outline=gold)
                 for ax in range(20, w - 20, 120):
                     d.chord([ax, 8, ax + 96, 68], 180, 360, fill=(14, 22, 42, 255), outline=(124, 152, 204, 255), width=2)
                     d.line([(ax + 48, 8), (ax + 48, 42)], fill=gold)
-                    d.line([(ax, 38), (ax, 82)], fill=(40, 48, 66, 255), width=4)
+                    d.line([(ax + 16, 20), (ax + 80, 40)], fill=(78, 102, 144, 255))
+                    d.line([(ax + 80, 20), (ax + 16, 40)], fill=(78, 102, 144, 255))
+                    d.rectangle([ax - 3, 38, ax + 3, 84], fill=iron, outline=(90, 108, 140, 255))
+                    d.rectangle([ax - 5, 76, ax + 5, 85], fill=(56, 66, 92, 255), outline=gold)
 
                 # Double voie ferrée 1924 sur traverses en chêne et éclisses boulonnées
                 for rx in range(8, w, 20):
@@ -821,11 +935,18 @@ def generate_studio_maps(force: bool = False):
                     d.rectangle([0, ry, w, ry + 4], fill=(142, 156, 178, 255), outline=(28, 34, 46, 255))
                     d.line([(0, ry + 1), (w, ry + 1)], fill=(226, 236, 250, 255))
 
-                # Pendule suspendue de gare 1924 figée à 03h59 + banc en fonte
+                # Pendule suspendue de gare 1924 figée à 03h59 + banc de gare ouvragé en fer forgé
                 d.ellipse([306, 14, 334, 42], fill=(238, 234, 218, 255), outline=gold, width=2)
                 d.line([(320, 28), (329, 30)], fill=(20, 24, 36, 255), width=2)
                 d.line([(320, 28), (319, 18)], fill=(20, 24, 36, 255), width=2)
-                d.rectangle([420, 86, 476, 102], fill=(56, 42, 34, 255), outline=gold)
+                # Bancs 1924 ancrés au quai (gauche et droite, avec ombres portées et barreaux fer forgé)
+                for bx in (176, 422):
+                    d.ellipse([bx - 2, 102, bx + 54, 110], fill=(8, 10, 18, 145))
+                    d.rectangle([bx, 88, bx + 52, 95], fill=(52, 36, 30, 255), outline=gold)
+                    d.line([(bx + 2, 91), (bx + 50, 91)], fill=(96, 68, 50, 255))
+                    d.rectangle([bx, 96, bx + 52, 101], fill=(38, 26, 24, 255), outline=(20, 18, 22, 255))
+                    d.line([(bx + 4, 95), (bx + 4, 106)], fill=iron, width=2)
+                    d.line([(bx + 48, 95), (bx + 48, 106)], fill=iron, width=2)
 
                 for lx in (120, 320, 520):
                     draw_lantern_post(d, lx, 84, 44, (255, 220, 148, 255))
@@ -850,6 +971,18 @@ def generate_studio_maps(force: bool = False):
                 for lx in (120, 320, 520):
                     add_glow(arr, lx, 46, 58, 44, (1.0, 0.80, 0.44), 0.44)
                 add_crystal_rain(arr, 1313, 105 if white else 35, tint=(0.72, 0.88, 1.0))
+                apply_relief_lighting(
+                    arr,
+                    [
+                        (120, 46, 105, (1.0, 0.82, 0.48), 0.38),
+                        (320, 46, 115, (1.0, 0.82, 0.48), 0.40),
+                        (520, 46, 105, (1.0, 0.82, 0.48), 0.38),
+                        (430, 302, 85, (0.72, 0.88, 1.0), 0.32),
+                    ],
+                    ambient_rgb=(0.78, 0.82, 0.96) if white else (0.90, 0.90, 0.94),
+                    bump_strength=2.9,
+                    spec_strength=0.28,
+                )
                 add_vignette(arr, 0.30)
 
             arr_to_im(arr).save(out, optimize=True)
@@ -1437,20 +1570,63 @@ def generate_studio_enemies_and_bosses(force: bool = False):
                     d.rectangle([60, 21 + bob, 64, 25 + bob], fill=hex_rgba("#7AB3A8"))
                     d.line([(70, 68 + bob), (103, 15 + bob)], fill=hex_rgba("#E4ECF4"), width=4)
                     d.line([(68, 52 + bob), (98, 34 + bob)], fill=hex_rgba("#7C1E3E"), width=4)
+                elif bid == "dissonance_quai":
+                    # L'Écho Écorché du Viaduc : spectre flottant de cendre & câbles rompus + cœur incandescent + masque fendu
+                    hover = -4 + (f % 2) * 3
+                    for dx_c, x_end in [(-24, 12), (24, 100)]:
+                        d.line([(56 + dx_c // 2, 56 + bob + hover), (x_end, 26 + bob + (f * 3) % 8)], fill=(96, 108, 128, 255), width=2)
+                        d.polygon([(x_end - 4, 26 + bob), (x_end, 20 + bob), (x_end + 4, 26 + bob), (x_end, 32 + bob)], fill=hi, outline=gold)
+                    d.polygon([(56, 20 + bob + hover), (84, 52 + bob + hover), (70, 88 + hover), (56, 76 + hover), (42, 88 + hover), (28, 52 + bob + hover)], fill=(28, 14, 18, 255), outline=col, width=2)
+                    d.polygon([(56, 30 + bob + hover), (72, 54 + bob + hover), (56, 78 + hover), (40, 54 + bob + hover)], fill=dark, outline=hi)
+                    # Cœur de braise fissuré visible dans le torse
+                    d.ellipse([48, 44 + bob + hover, 64, 60 + bob + hover], fill=(255, 84, 62, 255), outline=(255, 224, 140, 255), width=2)
+                    # Masque de porcelaine brisé à œil dissymétrique
+                    d.ellipse([43, 10 + bob + hover, 69, 34 + bob + hover], fill=(232, 226, 220, 255), outline=col, width=2)
+                    d.line([(56, 11 + bob + hover), (53, 22 + bob + hover), (60, 32 + bob + hover)], fill=col, width=2)
+                    d.ellipse([47, 19 + bob + hover, 53, 25 + bob + hover], fill=(255, 72, 52, 255))
+                    d.ellipse([59, 19 + bob + hover, 65, 25 + bob + hover], fill=(255, 215, 130, 255))
+                elif bid == "pere_malachie":
+                    # Père Malachie Vernet : soutane austère noir/améthyste, étole d'or & encensoir-fléau oscillant sur chaîne
+                    d.rectangle([42, 86, 51, 98], fill=outline)
+                    d.rectangle([61, 86, 70, 98], fill=outline)
+                    d.polygon([(56, 24 + bob), (82, 46 + bob), (79, 94), (33, 94), (30, 46 + bob)], fill=(18, 15, 26, 255), outline=(126, 74, 168, 255), width=2)
+                    # Étole sacerdotale pourpre & croix dorées
+                    d.polygon([(47, 26 + bob), (65, 26 + bob), (69, 92), (43, 92)], fill=(78, 32, 104, 255), outline=gold)
+                    d.line([(56, 32 + bob), (56, 86)], fill=gold, width=2)
+                    d.line([(49, 44 + bob), (63, 44 + bob)], fill=gold, width=2)
+                    # Tête, col haut blanc & cheveux cendrés
+                    d.rectangle([47, 24 + bob, 65, 31 + bob], fill=(238, 234, 226, 255), outline=outline)
+                    d.ellipse([45, 11 + bob, 67, 31 + bob], fill=hex_rgba("#E2CCBE"), outline=outline)
+                    d.arc([44, 8 + bob, 68, 24 + bob], 180, 360, fill=hex_rgba("#6E7484"), width=6)
+                    d.rectangle([49, 18 + bob, 53, 22 + bob], fill=(212, 168, 255, 255))
+                    d.rectangle([59, 18 + bob, 63, 22 + bob], fill=(212, 168, 255, 255))
+                    # Encensoir-fléau sur chaîne animée + fumerolles violettes
+                    swing = [-5, 0, 5, 0][f]
+                    d.line([(74, 48 + bob), (96 + swing, 74 + bob)], fill=(186, 194, 212, 255), width=2)
+                    d.ellipse([86 + swing, 68 + bob, 106 + swing, 88 + bob], fill=(42, 34, 54, 255), outline=gold, width=2)
+                    d.ellipse([91 + swing, 73 + bob, 101 + swing, 83 + bob], fill=(208, 128, 255, 255))
+                    d.arc([84 + swing, 46 + bob, 108 + swing, 70 + bob], 200, 350, fill=(218, 180, 255, 190), width=2)
                 else:
-                    # Boss souverains (cassien_vane, pere_malachie, dissonance_quai) à manteau bicouche, auréole & sceptre
-                    d.rectangle([42, 86, 51, 97], fill=outline)
-                    d.rectangle([61, 86, 70, 97], fill=outline)
-                    d.ellipse([26, 8 + bob, 86, 68 + bob], outline=gold, width=1)
-                    d.polygon([(56, 24 + bob), (83, 48 + bob), (77, 93), (35, 93), (29, 48 + bob)], fill=dark, outline=hi, width=2)
-                    d.polygon([(49, 30 + bob), (63, 30 + bob), (56, 66 + bob)], fill=mid)
-                    d.line([(36, 66 + bob), (76, 66 + bob)], fill=gold, width=2)
-                    d.ellipse([44, 14 + bob, 68, 36 + bob], fill=hue_shift_tone(mid, 1.35, 0.2), outline=outline)
-                    d.arc([43, 11 + bob, 69, 27 + bob], 180, 360, fill=hue_shift_tone(dark, 0.75), width=6)
-                    d.rectangle([48, 21 + bob, 52, 25 + bob], fill=(255, 245, 210, 255))
-                    d.rectangle([60, 21 + bob, 64, 25 + bob], fill=(255, 245, 210, 255))
-                    d.line([(76, 62 + bob), (98, 18 + bob)], fill=gold, width=4)
-                    d.ellipse([89, 9 + bob, 105, 25 + bob], fill=col, outline=(255, 255, 255, 235), width=2)
+                    # Maître Cassien Vane : manteau cathédrale noir/cramoisi, grimoire ouvert en auréole & Sceptre-Sablier d'or
+                    d.rectangle([41, 86, 51, 98], fill=outline)
+                    d.rectangle([61, 86, 71, 98], fill=outline)
+                    # Grimoire ouvert flottant en halo derrière sa tête
+                    d.polygon([(28, 14 + bob), (56, 22 + bob), (56, 46 + bob), (24, 38 + bob)], fill=(238, 228, 206, 255), outline=gold, width=2)
+                    d.polygon([(84, 14 + bob), (56, 22 + bob), (56, 46 + bob), (88, 38 + bob)], fill=(224, 212, 188, 255), outline=gold, width=2)
+                    d.polygon([(56, 25 + bob), (85, 48 + bob), (79, 94), (33, 94), (27, 48 + bob)], fill=(18, 18, 26, 255), outline=gold, width=2)
+                    d.polygon([(47, 29 + bob), (65, 29 + bob), (56, 68 + bob)], fill=(86, 22, 38, 255), outline=gold)
+                    d.line([(35, 67 + bob), (77, 67 + bob)], fill=gold, width=2)
+                    d.ellipse([44, 12 + bob, 68, 34 + bob], fill=hex_rgba("#E6CBB8"), outline=outline)
+                    d.arc([43, 9 + bob, 69, 25 + bob], 180, 360, fill=(26, 28, 38, 255), width=6)
+                    # Mèches blanches aux tempes (Effacement Blanc)
+                    d.line([(44, 16 + bob), (43, 24 + bob)], fill=(242, 246, 252, 255), width=2)
+                    d.line([(68, 16 + bob), (69, 24 + bob)], fill=(242, 246, 252, 255), width=2)
+                    d.rectangle([48, 20 + bob, 52, 24 + bob], fill=gold)
+                    d.rectangle([60, 20 + bob, 64, 24 + bob], fill=gold)
+                    # Sceptre-Sablier d'ébène et sable d'or lumineux
+                    d.line([(82, 88), (94, 16 + bob)], fill=gold, width=4)
+                    d.polygon([(84, 10 + bob), (104, 10 + bob), (94, 22 + bob)], fill=(255, 224, 120, 255), outline=gold, width=2)
+                    d.polygon([(94, 22 + bob), (104, 34 + bob), (84, 34 + bob)], fill=(230, 184, 88, 255), outline=gold, width=2)
 
                 if st == "attack" and f in (1, 2):
                     d.arc([8, 8, 104, 100], -75, 75, fill=(255, 246, 205, 240), width=5)
@@ -1561,14 +1737,23 @@ def generate_studio_props(force: bool = False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--only", type=str, default="all", help="Comma-separated: maps,ui,chars,bosses,props or all")
     args = ap.parse_args()
 
+    targets = {t.strip().lower() for t in args.only.split(",") if t.strip()}
+    run_all = ("all" in targets)
+
     chars = json.loads((DATA_DIR / "characters.json").read_text(encoding="utf-8"))["characters"]
-    generate_studio_maps(force=args.force)
-    generate_studio_ui_bgs(force=args.force)
-    generate_studio_characters(chars, force=args.force)
-    generate_studio_enemies_and_bosses(force=args.force)
-    generate_studio_props(force=args.force)
+    if run_all or "maps" in targets:
+        generate_studio_maps(force=args.force)
+    if run_all or "ui" in targets:
+        generate_studio_ui_bgs(force=args.force)
+    if run_all or "chars" in targets:
+        generate_studio_characters(chars, force=args.force)
+    if run_all or "bosses" in targets:
+        generate_studio_enemies_and_bosses(force=args.force)
+    if run_all or "props" in targets:
+        generate_studio_props(force=args.force)
 
 
 if __name__ == "__main__":
