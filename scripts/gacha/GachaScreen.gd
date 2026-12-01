@@ -84,7 +84,10 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://assets/pixel/ui/clock_dial.png"):
 		cine_dial.texture = load("res://assets/pixel/ui/clock_dial.png")
 
-	btn_back.pressed.connect(func(): back_to_hub.emit())
+	btn_back.pressed.connect(func():
+		if not _is_pulling:
+			back_to_hub.emit()
+	)
 	btn_pull_1.pressed.connect(func(): _do_pull(1))
 	btn_pull_10.pressed.connect(func(): _do_pull(10))
 	btn_spark.pressed.connect(_do_spark)
@@ -224,11 +227,15 @@ func _do_pull(count: int) -> void:
 		banner_desc.text = "⚠ " + str(res.get("error", "Erreur"))
 		return
 	_is_pulling = true
+	btn_back.disabled = true
 	btn_pull_1.disabled = true
 	btn_pull_10.disabled = true
 	btn_spark.disabled = true
 	await _play_gacha_cinematic(res["results"])
+	if not is_inside_tree():
+		return
 	present_results(res["results"])
+	btn_back.disabled = false
 	btn_pull_1.disabled = false
 	btn_pull_10.disabled = false
 	_is_pulling = false
@@ -242,11 +249,15 @@ func _do_spark() -> void:
 	var res := GachaManager.redeem_spark(current_banner_id, target_id)
 	if res.get("ok", false):
 		_is_pulling = true
+		btn_back.disabled = true
 		btn_pull_1.disabled = true
 		btn_pull_10.disabled = true
 		btn_spark.disabled = true
 		await _play_gacha_cinematic(res["results"])
+		if not is_inside_tree():
+			return
 		present_results(res["results"])
+		btn_back.disabled = false
 		btn_pull_1.disabled = false
 		btn_pull_10.disabled = false
 		_is_pulling = false
@@ -276,10 +287,14 @@ func _play_gacha_cinematic(results: Array) -> void:
 	tw.tween_property(cine_dial, "rotation", TAU * 1.5, 0.90).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(cine_dial, "modulate", col, 0.90)
 	await tw.finished
+	if not is_inside_tree():
+		return
 
 	AudioManager.play_sfx("gacha_shatter")
 	cine_lbl.text = "✦ ÉCLAT %s RÉVÉLÉ ! ✦" % best_rar
 	await get_tree().create_timer(0.42).timeout
+	if not is_inside_tree():
+		return
 	cine_overlay.visible = false
 
 

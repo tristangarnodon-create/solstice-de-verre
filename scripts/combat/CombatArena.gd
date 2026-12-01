@@ -56,6 +56,7 @@ var perfect_count: int = 0
 var diurne_broken: int = 0
 var active_boss: EnemyUnit = null
 var _finished: bool = false
+var _last_victory: bool = false
 var _wave_advancing: bool = false
 var _shake_amount: float = 0.0
 
@@ -673,14 +674,17 @@ func _draw_ultimate_fx() -> void:
 
 func _finish_combat(victory: bool) -> void:
 	_finished = true
+	_last_victory = victory
+	pause_panel.visible = false
 	AudioManager.set_backlash_muffle(false)
 	var rank := _compute_rank() if victory else "E"
 	result_panel.visible = true
+	btn_retry.visible = not config.has("rift_floor")
 	if victory:
 		AudioManager.play_sfx("ui_confirm")
 		ProgressionManager.record_stat("combats_won", 1)
 		btn_retry.text = "↻ Rejouer (améliorer le Rang)"
-		result_lbl.text = "VICTOIRE — RANG %s\nTemps : %02d:%02d\nCombo max / Parades & Esquives : %d hits · %d parades\nLoi du Diurne respectée : %s" % [
+		result_lbl.text = "VICTOIRE — RANG %s\nTemps : %02d:%02d\nCombo max / Parades & Esquives : %d coups · %d parades\nLoi du Diurne respectée : %s" % [
 			rank, int(float(elapsed_time) / 60.0), int(elapsed_time) % 60, _max_combo, perfect_count, ("Oui (+Bonus)" if diurne_broken == 0 else "Non")
 		]
 	else:
@@ -708,7 +712,7 @@ func _compute_rank() -> String:
 
 
 func _on_continue_pressed() -> void:
-	var victory := result_lbl.text.begins_with("VICTOIRE")
+	var victory := _last_victory
 	combat_finished.emit(victory, {
 		"rank": _compute_rank() if victory else "E",
 		"time": elapsed_time,

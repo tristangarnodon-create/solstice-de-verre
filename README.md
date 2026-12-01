@@ -6,17 +6,17 @@
 
 ## Contenu & Systèmes de Jeu
 
-- **24 Personnages Jouables** répartis sur **5 Factions** (*Archivistes*, *Éphémères*, *Cour Solaire*, *Horlogers*, *Égarés*), avec illustrations HD, portraits évolutifs, spritesheets animés (6×7) et doublage/timbre vocal synthétisé.
+- **24 Personnages Jouables** répartis sur **5 Factions** (*Ordre des Archivistes du Silence*, *Les Éphémères (Résistance de l'Aube)*, *La Cour de l'Éclipse*, *Le Conclave des Horlogers*, *Les Égarés & Rémanences Éveillées*), avec illustrations HD, portraits évolutifs, spritesheets animés (6×7) et doublage/timbre vocal synthétisé.
 - **5 Disciplines & 10 Réactions Mnésiques** :
-  - *Reliure*, *Optique*, *Horlogerie*, *Dissonance*, *Écho Pur*.
-  - Combiner deux Disciplines déclenche l'une des **10 Réactions Mnésiques** (*Scellement*, *Sursaut*, *Vitrail Brisé*, etc.) avec effets tactiques et multiplicateurs dédiés.
+  - *La Reliure*, *La Dissonance*, *La Transmutation*, *L'Horlogerie*, *L'Écho Pur*.
+  - Combiner deux Disciplines déclenche l'une des **10 Réactions Mnésiques** (*Couture Brisée*, *Reliure d'Or*, *Page Figée*, *Suture d'Âme*, *Verre Noir en Fusion*, *Décalage Brutal*, *Hurlement du Quai 13*, *Alchimie Chronique*, *Larmes de Kintsugi*, *63e Minute*) avec effets tactiques et multiplicateurs dédiés.
 - **Progression & Construction d'Équipe** :
   - Équipe de 4 personnages en relais temps réel, gestion de 3 **Carburants Mnésiques** (*Éclats*, *Combustion*, *Extraction*) avec jauge de Surchauffe / Contrecoup.
-  - **Constellations C0–C6**, **Reliques signatures** raffinables de **R0 à R5** et **6 Sets de Mémoires** (bonus 2 pièces / 4 pièces).
+  - **Constellations C0–C6**, **Reliques signatures** raffinables de **R0 à R5** et **8 Sets de Mémoires** (bonus 2 pièces / 4 pièces).
 - **Campagne & Endgame** :
-  - **4 Actes narratifs (16 chapitres)** à choix de dialogues, exploration libre dans **6 quartiers** (cycle Jour / *Heure Blanche*), **8 Boss uniques**, **20 Missions**, **Faille Infini (Roguelite)** et **Boutique d'Éclats**.
-  - **Refuge Vivant & Affinité** : déambulation, mini-jeu d'harmonisation, dialogues d'affinité, graphe relationnel complet dans les **Archives**.
-  - **Invocation Gacha transparente** : pitié garantie et système **Spark (180 tirages)** avec historique consultable.
+  - **4 Actes narratifs (16 chapitres)** à choix de dialogues, exploration libre dans **6 quartiers** (cycle Jour / *Heure Blanche*), **8 Boss uniques**, **20 Missions**, **Faille de la 63e Minute (Roguelite infini)** et **Boutique d'Éclats**.
+  - **Refuge Vivant & Affinité** : déambulation, mini-jeu d'harmonisation, dialogues d'affinité, graphe relationnel biparti dans les **Archives**.
+  - **Invocation Gacha transparente** : UR Mythique `0,2 %` (**Spark à 250 points**), SSR `1,8 %` (Soft Pity `65` / Hard Pity `80`), SR `10 %` (garanti tous les `10` tirages), R `88 %`, avec historique consultable.
 
 ---
 

@@ -1,7 +1,7 @@
 extends SceneTree
-## Suite de tests QA V14.0 :
+## Suite de tests QA V15.0 :
 ## - Dimensions studio (cartes 640x360, 24 persos 384x448, 8 boss 448x448, title/gacha 1280x720)
-## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, 10 Réactions, Stress-test combat 24 héros, Localisation FR, README et 19 scènes.
+## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, 10 Réactions, Stress-test combat 24 héros, Graphe Relations biparti, Localisation FR, README et 19 scènes.
 
 func _init() -> void:
 	call_deferred("_run_tests")
@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V14.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V15.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -578,6 +578,85 @@ func _run_tests() -> void:
 		printerr("FAIL: _migrate_state_defaults n'a pas restauré owned_chars.seraphine")
 		failures += 1
 
+	# 15. Audits V15.0 : Graphe Relations biparti, Réactions FR lisibles, CombatArena retraite/Roguelite, TouchControls ATQ/déconnexion, GachaScreen opacité & README factuel
+	var arch_v15: Node = (load("res://scenes/ui/ArchivesScreen.tscn") as PackedScene).instantiate()
+	root.add_child(arch_v15)
+	var gn15: Dictionary = arch_v15.get("_graph_nodes")
+	for r15 in gd.relations:
+		var ra15: String = str(r15["a"])
+		var rb15: String = str(r15["b"])
+		var left_a: bool = (gn15[ra15] as Vector2).x < 500.0
+		var left_b: bool = (gn15[rb15] as Vector2).x < 500.0
+		if left_a == left_b:
+			printerr("FAIL: relation intra-colonne dans ArchivesScreen -> ", ra15, " <-> ", rb15)
+			failures += 1
+	var lore_list15: Node = arch_v15.get_node_or_null("Margin/VBox/Tabs/Val_dOrphee/Scroll/List")
+	var found_pretty_rx := false
+	if lore_list15:
+		for ch_lbl in lore_list15.get_children():
+			if ch_lbl is Label:
+				var lt: String = (ch_lbl as Label).text
+				if ("echo_pur+" in lt) or ("dissonance+" in lt):
+					printerr("FAIL: clé brute dans Archives Réactions -> ", lt)
+					failures += 1
+				if "La Dissonance + La Reliure" in lt:
+					found_pretty_rx = true
+	if not found_pretty_rx:
+		printerr("FAIL: libellé français 'La Dissonance + La Reliure' absent de ArchivesScreen")
+		failures += 1
+	root.remove_child(arch_v15)
+	arch_v15.free()
+
+	var arena_r: Node = (load("res://scenes/combat/CombatArena.tscn") as PackedScene).instantiate()
+	root.add_child(arena_r)
+	arena_r.call("start_encounter", {"district": "pont_brise", "enemies": ["echo_errant"], "rift_floor": 2})
+	arena_r.call("_toggle_pause")
+	arena_r.call("_finish_combat", false)
+	var p_pan: Control = arena_r.get_node_or_null("HUD/PausePanel") as Control
+	var r_pan: Control = arena_r.get_node_or_null("HUD/ResultPanel") as Control
+	var r_btn: Control = arena_r.get_node_or_null("HUD/ResultPanel/VBox/BtnRetry") as Control
+	var r_txt: Label = arena_r.get_node_or_null("HUD/ResultPanel/VBox/ResultText") as Label
+	if p_pan == null or p_pan.visible or r_pan == null or not r_pan.visible or r_btn == null or r_btn.visible or bool(arena_r.get("_last_victory")):
+		printerr("FAIL: CombatArena retraite/Roguelite PausePanel ou BtnRetry invalide")
+		failures += 1
+	arena_r.call("_finish_combat", true)
+	if r_txt == null or not ("coups" in r_txt.text) or ("hits" in r_txt.text):
+		printerr("FAIL: CombatArena victoire n'affiche pas 'coups' en FR")
+		failures += 1
+	root.remove_child(arena_r)
+	arena_r.free()
+	paused = false
+	Engine.time_scale = 1.0
+
+	var im: Node = root.get_node("InputManager")
+	var conns_before: int = im.input_mode_changed.get_connections().size()
+	var tc15: Node = (load("res://scenes/ui/TouchControls.tscn") as PackedScene).instantiate()
+	root.add_child(tc15)
+	var btn_atk15: Button = tc15.get_node_or_null("RightCluster/BtnAtk") as Button
+	if btn_atk15 == null or btn_atk15.text != "ATQ":
+		printerr("FAIL: TouchControls BtnAtk doit afficher ATQ")
+		failures += 1
+	root.remove_child(tc15)
+	tc15.free()
+	if im.input_mode_changed.get_connections().size() != conns_before:
+		printerr("FAIL: TouchControls n'a pas déconnecté InputManager.input_mode_changed")
+		failures += 1
+
+	var g15: Node = (load("res://scenes/gacha/GachaScreen.tscn") as PackedScene).instantiate()
+	root.add_child(g15)
+	for ov_name in ["SoloRevealOverlay", "RevealOverlay", "CinematicOverlay"]:
+		var ov: ColorRect = g15.get_node_or_null(ov_name) as ColorRect
+		if ov == null or ov.color.a < 0.99:
+			printerr("FAIL: GachaScreen overlay non opaque -> ", ov_name)
+			failures += 1
+	root.remove_child(g15)
+	g15.free()
+
+	var readme_txt: String = FileAccess.get_file_as_string("res://README.md")
+	if not ("Transmutation" in readme_txt) or not ("8 Sets de Mémoires" in readme_txt) or not ("250" in readme_txt) or ("Optique" in readme_txt) or ("6 Sets de Mémoires" in readme_txt) or ("Spark (180" in readme_txt):
+		printerr("FAIL: README.md contient des données factuelles périmées")
+		failures += 1
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -585,8 +664,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V14_QA_TESTS_PASSED")
+		print("ALL_V15_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V14_QA_FAILED: ", failures)
+		printerr("V15_QA_FAILED: ", failures)
 		quit(1)

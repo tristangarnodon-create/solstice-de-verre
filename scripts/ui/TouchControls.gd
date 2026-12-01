@@ -53,6 +53,8 @@ func _reset_stick() -> void:
 
 
 func _exit_tree() -> void:
+	if InputManager.input_mode_changed.is_connected(_on_mode_changed):
+		InputManager.input_mode_changed.disconnect(_on_mode_changed)
 	_reset_stick()
 
 

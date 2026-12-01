@@ -72,22 +72,31 @@ func refresh() -> void:
 		chars_list.add_child(row)
 		chars_list.add_child(HSeparator.new())
 
-	# Graphe interactif des 14 Relations en 2 colonnes équilibrées (12 / 12) sans chevauchement
+	# Graphe interactif biparti des 14 Relations (11 gauche / 13 droite) — 100 % des liens croisent gauche <-> droite sans chevauchement
 	var left_col: Array[String] = []
 	var right_col: Array[String] = []
 	for rel in GameData.relations:
-		if not (rel["a"] in left_col) and not (rel["a"] in right_col):
-			left_col.append(rel["a"])
-		if not (rel["b"] in right_col) and not (rel["b"] in left_col):
-			right_col.append(rel["b"])
-	while right_col.size() > left_col.size() + 1:
-		left_col.append(right_col.pop_back())
+		var ra: String = str(rel["a"])
+		var rb: String = str(rel["b"])
+		if ra in left_col:
+			if not (rb in right_col) and not (rb in left_col):
+				right_col.append(rb)
+		elif ra in right_col:
+			if not (rb in left_col) and not (rb in right_col):
+				left_col.append(rb)
+		elif rb in left_col:
+			right_col.append(ra)
+		elif rb in right_col:
+			left_col.append(ra)
+		else:
+			left_col.append(ra)
+			right_col.append(rb)
 	for idx_l in range(left_col.size()):
-		var cid := left_col[idx_l]
+		var cid: String = left_col[idx_l]
 		var pos := Vector2(110.0, 18.0 + float(idx_l) * (360.0 / maxf(1.0, float(left_col.size() - 1))))
 		_add_graph_node(cid, pos)
 	for idx_r in range(right_col.size()):
-		var cid := right_col[idx_r]
+		var cid: String = right_col[idx_r]
 		var pos := Vector2(1040.0, 18.0 + float(idx_r) * (360.0 / maxf(1.0, float(right_col.size() - 1))))
 		_add_graph_node(cid, pos)
 
@@ -132,9 +141,15 @@ func refresh() -> void:
 	for k in GameData.reactions.keys():
 		var rx: Dictionary = GameData.reactions[k]
 		var found: bool = (k in discovered_rx) or (str(rx.get("name", "")) in discovered_rx)
+		var d_parts: PackedStringArray = str(k).split("+")
+		var pretty_parts: Array[String] = []
+		for dp in d_parts:
+			var d_full: String = str(GameData.disciplines.get(dp, {}).get("name", dp))
+			pretty_parts.append(d_full.split("(")[0].strip_edges())
+		var pair_fr: String = " + ".join(pretty_parts)
 		var rl := Label.new()
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		rl.text = "%s %s (%s) : %s" % [("[✓]" if found else "[ ]"), rx["name"], k, rx["desc"]]
+		rl.text = "%s %s (%s) : %s" % [("[✓]" if found else "[ ]"), rx["name"], pair_fr, rx["desc"]]
 		rl.add_theme_color_override("font_color", Color(0.78, 0.96, 0.82) if found else Color(0.75, 0.78, 0.86))
 		lore_list.add_child(rl)
 

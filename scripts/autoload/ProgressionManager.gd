@@ -101,7 +101,7 @@ func _normalize_reaction_key(raw_key: String) -> String:
 		if parts.size() == 2:
 			var pair: Array[String] = [parts[0], parts[1]]
 			pair.sort()
-			var sorted_key := pair[0] + "+" + pair[1]
+			var sorted_key: String = pair[0] + "+" + pair[1]
 			if GameData.reactions.has(sorted_key):
 				return sorted_key
 	for k in GameData.reactions.keys():

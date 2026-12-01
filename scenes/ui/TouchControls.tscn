@@ -52,7 +52,7 @@ offset_left = 170.0
 offset_top = 115.0
 offset_right = 250.0
 offset_bottom = 195.0
-text = "ATK"
+text = "ATQ"
 
 [node name="BtnDodge" type="Button" parent="RightCluster"]
 layout_mode = 0

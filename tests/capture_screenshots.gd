@@ -1,7 +1,7 @@
 extends SceneTree
-## Capture de 18 vrais screenshots GPU pour l'audit visuel complet V14.0.
+## Capture de 18 vrais screenshots GPU pour l'audit visuel complet V15.0.
 
-const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v14"
+const OUT_DIR := "C:/Users/trist/.gemini/antigravity/brain/53e9e594-4265-4325-8102-6afda7c815ea/scratch/screens_v15"
 
 
 func _init() -> void:
@@ -180,5 +180,5 @@ func _run_captures() -> void:
 		am.call("stop_all")
 	await process_frame
 	await process_frame
-	print("ALL_V14_SCREENSHOTS_CAPTURED")
+	print("ALL_V15_SCREENSHOTS_CAPTURED")
 	quit(0)
