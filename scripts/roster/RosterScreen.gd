@@ -5,6 +5,19 @@ extends Control
 
 signal back_to_hub
 
+const ROLE_FR := {
+	"Duelist": "Duelliste",
+	"Striker": "Assaillant",
+	"Vanguard": "Avant-Garde",
+	"Controller": "Stratège",
+	"Support": "Soutien",
+}
+const RANGE_FR := {
+	"melee": "Mêlée",
+	"mid": "Mi-distance",
+	"ranged": "Distance",
+}
+
 @onready var btn_back: Button = $Margin/VBox/Header/BtnBack
 @onready var team_lbl: Label = $Margin/VBox/Header/TeamLbl
 @onready var filter_opt: OptionButton = $Margin/VBox/Header/FilterOption
@@ -78,7 +91,7 @@ func _ready() -> void:
 	btn_anim.pressed.connect(func():
 		var rows := [0, 3, 4, 5]
 		_anim_row = rows[(rows.find(_anim_row) + 1) % rows.size()]
-		var names := {0: "Idle", 3: "Attaque", 4: "Compétence", 5: "Ultime"}
+		var names := {0: "Repos", 3: "Attaque", 4: "Compétence", 5: "Ultime"}
 		btn_anim.text = "Anim Chibi : %s" % names[_anim_row]
 	)
 
@@ -238,8 +251,10 @@ func _refresh_detail() -> void:
 	var rel_pct := int(roundf(float(eff.get("relic_sig_bonus", 0.15 + 0.03 * float(rel_ref))) * 100.0))
 	var c_lvl := int(prog.get("constellation", 0))
 
+	var role_fr: String = str(ROLE_FR.get(str(ch["role"]), ch["role"]))
+	var range_fr: String = str(RANGE_FR.get(str(ch["range"]), ch["range"]))
 	detail_lbl.text = "[b]%s[/b] — %s (%s | %s)\nDiscipline : %s | Rôle : %s (%s)\n\n" % [
-		ch["name"], ch["title"], ch["rarity"], ch["faction_name"], disc_name, ch["role"], ch["range"]
+		ch["name"], ch["title"], ch["rarity"], ch["faction_name"], disc_name, role_fr, range_fr
 	]
 	if owned:
 		detail_lbl.text += "Niveau %d/60 | Éveil %d/5 | Constellation C%d/6 | Relique Nv.%d (R%d · +%d%% Comp/Ult)\nPV: %d | ATQ: %d | DÉF: %d | Crit: %d%%\n\n" % [

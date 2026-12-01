@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V13.0 Final Polish — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V14.0 Final Release — TERMINÉ)
 
-> Édition **Solstice de Verre V13.0 Final Polish** terminée, auditée sur GPU (**18/18** captures `screens_v13/`), testée (`19/19` scènes, `ALL_V13_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V14.0 Final Release** terminée, auditée sur GPU (**18/18** captures `screens_v14/`), testée (`19/19` scènes, stress-test combat live **24/24 héros** & **10/10 Réactions**, `ALL_V14_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
 
-## Avancement V13.0 (Modales, Ergonomie Résonance, Fiabilité VFX/CI)
+## Avancement V14.0 (Localisation FR 100%, Documentation Studio & Stress-Test Combat 24 Héros)
+- [x] **V14-1 Localisation FR Intégrale & `README.md` Studio** — Traduction à l'affichage des rôles et portées dans `RosterScreen.gd` via `ROLE_FR` / `RANGE_FR` (*Duelliste*, *Assaillant*, *Avant-Garde*, *Stratège*, *Soutien* / *Mêlée*, *Mi-distance*, *Distance*) et remplacement de `"Idle"` par `"Repos"` (`RosterScreen.gd` / `RosterScreen.tscn`), sans altérer les clés JSON internes utilisées par `PlayerController.gd`. Localisation complète de `SettingsScreen.gd` / `SettingsScreen.tscn` (`Activé` / `Désactivé` / `Forcé (Activé)` + version dynamique `ProjectSettings` `v1.0.0`). Rédaction complète de `README.md` en français (systèmes, contrôles PC/Manette/Tactile, commandes QA/GPU, exports natifs Windows/Android/iOS et architecture DLC `.pck`).
+- [x] **V14-2 Garde-fou Sauvegarde, Stress-Test Live 24 Héros & 10 Réactions** — Durcissement de `ProgressionManager._migrate_state_defaults()` et `_ensure_char_owned()` contre toute sauvegarde partielle dépourvue de `owned_chars`. Extension de `tests/run_headless_tests.gd` (couverture exhaustive des **10/10 Réactions Mnésiques**, stress-test combat live en `CombatArena` sur l'ensemble des **24 personnages** : `init_team`, attaque, compétence, ultime, esquive, parade, carburant ; audit FR `RosterScreen` & `SettingsScreen`, test de migration `import_state`, vérification `README.md`).
+- [x] **V14-3 / V14-4 QA V14.0, Audit GPU 18 Captures & Livraison** — Import `--headless --import` (`IMP_EXIT=0`), suite QA `--headless --verbose` (`Scènes vérifiées V14.0: 19/19`, `ALL_V14_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur**, **0 warning**, **0 fuite**), audit visuel **18 captures GPU** (`screens_v14/`, dont `10_roster_profil.png`, `15_settings_controls.png`, `05_combat_boss.png`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V13.0 (Base Complétée)
 - [x] **V13-1 Modales `[Échap]`/`ui_cancel`, Anti-Double-Tirage Gacha & Refuge** — Consommation propre de `ui_cancel`/`pause` avant retour Refuge sur les modales de `DistrictMap` (`LoreModal`), `GachaScreen` (`info_modal`, `reveal_overlay`, `solo_overlay`, garde `_is_pulling` et déconnexion `_exit_tree`), `LivingHub` (`shop_panel` et signaux `_exit_tree`), et `DialogueOverlay` (`log_panel`, strictement non-passable). Suppression de la troncature `.substr(0, 28) + "…"` des pilules du Refuge au profit d'un accent doré + réplique complète dans `HubNotice`, et affichage des noms français de bannières dans l'historique Gacha.
 - [x] **V13-2 Gardes Combat, Parseur `GameData` & CI iOS** — Ajout des gardes `is_queued_for_deletion()` dans `CombatProjectile` (collision & renvoi sur parade), `process_mode = PROCESS_MODE_PAUSABLE` dans `SlashVFX.setup_vfx()`, remplacement de `JSON.parse_string()` par `JSON.new()` dans `GameData._read_json()`, et ajout de `assets/**` + `shaders/**` dans `.github/workflows/build_ios.yml`.
 - [x] **V13-3 / V13-4 QA V13.0, Audit GPU 18 Captures & Livraison** — Tests V13.0 (`SlashVFX PAUSABLE`, historique Gacha lisible & `_is_pulling`, bulles `LivingHub` sans troncature ; `Scènes vérifiées V13.0: 19/19`, `ALL_V13_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur/fuite**), audit visuel **18 captures GPU** (`screens_v13/`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -57,7 +62,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V13.0 Final Polish)
+## Livrables Compilés Locaux (V14.0 Final Release)
 - **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,57 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (106,92 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
-- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,28 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`
+- **Android** : `builds/android/SolsticeDeVerre.apk` (111,88 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
+- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,48 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml` (`IOS_CI=True`)

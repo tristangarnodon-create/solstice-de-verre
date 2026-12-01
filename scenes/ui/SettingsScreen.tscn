@@ -102,12 +102,12 @@ text = "Qualité Graphique"
 [node name="BtnFps" type="Button" parent="Margin/VBox/List/PerfRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Compteur FPS : OFF"
+text = "Compteur FPS : Désactivé"
 
 [node name="BtnFullscreen" type="Button" parent="Margin/VBox/List/PerfRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Plein Écran : OFF"
+text = "Plein Écran : Désactivé"
 
 [node name="TouchRow" type="HBoxContainer" parent="Margin/VBox/List"]
 layout_mode = 2

@@ -90,8 +90,9 @@ func _set_vol(key: String, val: float) -> void:
 func _refresh_labels() -> void:
 	var q: String = SaveManager.settings.get("quality_mode", "high")
 	btn_quality.text = "Qualité Graphique : %s" % ("Haute (Particules)" if q == "high" else "Éco (30+ FPS Mobile)")
-	btn_fps.text = "Compteur FPS : %s" % ("ON" if bool(SaveManager.settings.get("show_fps", false)) else "OFF")
-	btn_fullscreen.text = "Plein Écran : %s" % ("ON" if bool(SaveManager.settings.get("fullscreen", false)) else "OFF")
-	btn_touch.text = "Overlay Tactile : %s" % ("Forcé ON" if InputManager.force_touch_overlay else "Auto (Détection)")
+	btn_fps.text = "Compteur FPS : %s" % ("Activé" if bool(SaveManager.settings.get("show_fps", false)) else "Désactivé")
+	btn_fullscreen.text = "Plein Écran : %s" % ("Activé" if bool(SaveManager.settings.get("fullscreen", false)) else "Désactivé")
+	btn_touch.text = "Overlay Tactile : %s" % ("Forcé (Activé)" if InputManager.force_touch_overlay else "Auto (Détection)")
 	var packs := GameData.loaded_dlc_packs
-	dlc_lbl.text = "Extensions (.pck dans user://dlc/) chargées : %s" % (", ".join(packs) if not packs.is_empty() else "Aucune (jeu de base v1.0)")
+	var app_ver: String = str(ProjectSettings.get_setting("application/config/version", "1.0.0"))
+	dlc_lbl.text = "Extensions (.pck dans user://dlc/) chargées : %s" % (", ".join(packs) if not packs.is_empty() else "Aucune (jeu de base v%s)" % app_ver)

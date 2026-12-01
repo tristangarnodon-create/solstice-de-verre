@@ -94,7 +94,7 @@ scale = Vector2(1.65, 1.65)
 
 [node name="BtnAnim" type="Button" parent="Margin/VBox/Body/DetailPanel/HBox/ArtCol"]
 layout_mode = 2
-text = "Anim Chibi : Idle"
+text = "Anim Chibi : Repos"
 
 [node name="RightTabs" type="TabContainer" parent="Margin/VBox/Body/DetailPanel/HBox"]
 layout_mode = 2

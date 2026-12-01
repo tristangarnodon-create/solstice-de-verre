@@ -68,7 +68,9 @@ func init_new_game() -> void:
 
 
 func _migrate_state_defaults() -> void:
-	if not state.has("owned_chars") or not state["owned_chars"].has("seraphine"):
+	if not state.has("owned_chars") or typeof(state["owned_chars"]) != TYPE_DICTIONARY:
+		state["owned_chars"] = {}
+	if not (state["owned_chars"] as Dictionary).has("seraphine"):
 		_ensure_char_owned("seraphine")
 	if not state.has("active_team") or state["active_team"].is_empty():
 		state["active_team"] = ["seraphine"]
@@ -143,6 +145,8 @@ func import_state(data: Dictionary) -> void:
 
 
 func _ensure_char_owned(char_id: String) -> Dictionary:
+	if not state.has("owned_chars") or typeof(state["owned_chars"]) != TYPE_DICTIONARY:
+		state["owned_chars"] = {}
 	var owned: Dictionary = state["owned_chars"]
 	if not owned.has(char_id):
 		owned[char_id] = {

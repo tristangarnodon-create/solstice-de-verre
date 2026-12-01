@@ -1,7 +1,7 @@
 extends SceneTree
-## Suite de tests QA V5.0 :
+## Suite de tests QA V14.0 :
 ## - Dimensions studio (cartes 640x360, 24 persos 384x448, 8 boss 448x448, title/gacha 1280x720)
-## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, Réactions, DialogueOverlay, Gacha, et 19 scènes.
+## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, 10 Réactions, Stress-test combat 24 héros, Localisation FR, README et 19 scènes.
 
 func _init() -> void:
 	call_deferred("_run_tests")
@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V13.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V14.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -504,6 +504,80 @@ func _run_tests() -> void:
 	root.remove_child(hub_ui)
 	hub_ui.free()
 
+	# 14. Audits V14.0 : 10 Réactions, Stress-test combat 24 héros, Localisation FR UI, README.md
+	var disc_keys: Array = gd.disciplines.keys()
+	var rx_keys: Dictionary = {}
+	for i in range(disc_keys.size()):
+		for j in range(i + 1, disc_keys.size()):
+			var d_a: String = str(disc_keys[i])
+			var d_b: String = str(disc_keys[j])
+			var rx_d: Dictionary = gd.get_reaction(d_a, d_b)
+			if rx_d.is_empty() or str(rx_d.get("name", "")) == "" or str(rx_d.get("key", "")) == "":
+				printerr("FAIL: réaction manquante pour ", d_a, " + ", d_b)
+				failures += 1
+			else:
+				rx_keys[str(rx_d["key"])] = true
+	if rx_keys.size() != 10:
+		printerr("FAIL: attendu 10 réactions uniques, obtenu ", rx_keys.size())
+		failures += 1
+
+	var arena24: Node = (load("res://scenes/combat/CombatArena.tscn") as PackedScene).instantiate()
+	root.add_child(arena24)
+	arena24.call("start_encounter", {"district": "grande_verriere", "boss": "soleil_froid", "waves": 1})
+	var pl24: Node = arena24.get_node("PlayerController")
+	for ch_d in gd.characters:
+		var cid: String = str(ch_d["id"])
+		pl24.call("init_team", [cid])
+		var sp24: Sprite2D = pl24.get("sprite") as Sprite2D
+		if str(pl24.call("get_active_id")) != cid or sp24 == null or sp24.texture == null:
+			printerr("FAIL: init combat héros invalide -> ", cid)
+			failures += 1
+		pl24.call("perform_attack")
+		pl24.call("perform_skill")
+		var te24: Dictionary = pl24.get("team_energy")
+		te24[cid] = 100.0
+		pl24.call("perform_ultimate")
+		pl24.set("dodge_cooldown", 0.0)
+		pl24.call("perform_dodge")
+		pl24.set("parry_cooldown", 0.0)
+		pl24.call("perform_parry")
+		pl24.call("cycle_fuel")
+	await create_timer(0.08, true, false, true).timeout
+	root.remove_child(arena24)
+	arena24.free()
+	Engine.time_scale = 1.0
+	paused = false
+
+	var roster_fr: Node = (load("res://scenes/roster/RosterScreen.tscn") as PackedScene).instantiate()
+	root.add_child(roster_fr)
+	var btn_anim_fr: Button = roster_fr.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/ArtCol/BtnAnim") as Button
+	var info_fr: RichTextLabel = roster_fr.get_node_or_null("Margin/VBox/Body/DetailPanel/HBox/RightTabs/Profil/InfoText") as RichTextLabel
+	if btn_anim_fr == null or btn_anim_fr.text != "Anim Chibi : Repos" or info_fr == null or not ("Duelliste" in info_fr.text) or not ("Mêlée" in info_fr.text) or ("Duelist" in info_fr.text) or ("melee" in info_fr.text) or ("Idle" in info_fr.text):
+		printerr("FAIL: localisation FR RosterScreen incomplète")
+		failures += 1
+	root.remove_child(roster_fr)
+	roster_fr.free()
+
+	var set_fr: Node = (load("res://scenes/ui/SettingsScreen.tscn") as PackedScene).instantiate()
+	root.add_child(set_fr)
+	var btn_fps_fr: Button = set_fr.get_node_or_null("Margin/VBox/List/PerfRow/BtnFps") as Button
+	var btn_fs_fr: Button = set_fr.get_node_or_null("Margin/VBox/List/PerfRow/BtnFullscreen") as Button
+	var dlc_lbl_fr: Label = set_fr.get_node_or_null("Margin/VBox/List/DlcLbl") as Label
+	if btn_fps_fr == null or not ("Désactivé" in btn_fps_fr.text) or ("OFF" in btn_fps_fr.text) or btn_fs_fr == null or not ("Désactivé" in btn_fs_fr.text) or ("OFF" in btn_fs_fr.text) or dlc_lbl_fr == null or not ("v1.0.0" in dlc_lbl_fr.text):
+		printerr("FAIL: localisation FR SettingsScreen incomplète")
+		failures += 1
+	root.remove_child(set_fr)
+	set_fr.free()
+
+	if not FileAccess.file_exists("res://README.md") or FileAccess.get_file_as_string("res://README.md").length() <= 2000:
+		printerr("FAIL: README.md absent ou incomplet (<= 2000 caractères)")
+		failures += 1
+
+	pm.import_state({"pearls": 500})
+	if not pm.is_char_owned("seraphine"):
+		printerr("FAIL: _migrate_state_defaults n'a pas restauré owned_chars.seraphine")
+		failures += 1
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -511,8 +585,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V13_QA_TESTS_PASSED")
+		print("ALL_V14_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V13_QA_FAILED: ", failures)
+		printerr("V14_QA_FAILED: ", failures)
 		quit(1)
