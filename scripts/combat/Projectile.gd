@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 
 	if from_player:
 		for body in get_tree().get_nodes_in_group("enemies"):
-			if not is_instance_valid(body) or body in hit_targets:
+			if not is_instance_valid(body) or body.is_queued_for_deletion() or body in hit_targets:
 				continue
 			if global_position.distance_to(body.global_position) <= 26.0:
 				hit_targets.append(body)
@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 					var best_dir := -direction
 					var best_dist := 9999.0
 					for body in get_tree().get_nodes_in_group("enemies"):
-						if is_instance_valid(body):
+						if is_instance_valid(body) and not body.is_queued_for_deletion():
 							var d := global_position.distance_to(body.global_position)
 							if d < best_dist:
 								best_dist = d

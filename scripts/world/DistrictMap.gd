@@ -215,14 +215,21 @@ func _draw_world_fx() -> void:
 			world_fx.draw_arc(child.position, 30.0 + pulse * 6.0, 0.0, TAU, 32, Color(0.95, 0.35, 0.42, 0.45), 1.5, true)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not lore_modal.visible:
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or event.is_action_pressed("interact"):
+		lore_modal.visible = false
+		AudioManager.play_sfx("ui_click")
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
 	_fx_t += delta
 	world_fx.queue_redraw()
 	minimap_canvas.queue_redraw()
 	if lore_modal.visible:
 		btn_interact.visible = false
-		if Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("interact"):
-			lore_modal.visible = false
 		return
 	_nearby_action = Callable()
 	prompt_lbl.text = "Explorez le quartier avec [ZQSD/Flèches] ou le joystick."

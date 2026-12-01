@@ -63,6 +63,7 @@ var _solo_idx: int = 0
 var _reveal_fx: Control = null
 var _reveal_fx_t: float = 0.0
 var _reveal_col: Color = Color("#FFD966")
+var _is_pulling: bool = false
 
 const RARITY_COLORS := {
 	"UR": Color("#FFD966"),
@@ -105,6 +106,33 @@ func _ready() -> void:
 	solo_overlay.add_child(_reveal_fx)
 	solo_overlay.move_child(_reveal_fx, 1)
 	refresh()
+
+
+func _exit_tree() -> void:
+	if ProgressionManager.currency_changed.is_connected(_refresh_header):
+		ProgressionManager.currency_changed.disconnect(_refresh_header)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
+		return
+	if _is_pulling or cine_overlay.visible:
+		get_viewport().set_input_as_handled()
+		return
+	if info_modal.visible:
+		info_modal.visible = false
+		AudioManager.play_sfx("ui_click")
+		get_viewport().set_input_as_handled()
+	elif reveal_overlay.visible:
+		reveal_overlay.visible = false
+		AudioManager.play_sfx("ui_click")
+		get_viewport().set_input_as_handled()
+	elif solo_overlay.visible:
+		solo_overlay.visible = false
+		if _last_results.size() > 1:
+			_show_summary_grid(_last_results)
+		AudioManager.play_sfx("ui_click")
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -189,23 +217,39 @@ func _refresh_banner_detail() -> void:
 
 
 func _do_pull(count: int) -> void:
+	if _is_pulling:
+		return
 	var res := GachaManager.pull(current_banner_id, count)
 	if not res.get("ok", false):
 		banner_desc.text = "⚠ " + str(res.get("error", "Erreur"))
 		return
+	_is_pulling = true
+	btn_pull_1.disabled = true
+	btn_pull_10.disabled = true
+	btn_spark.disabled = true
 	await _play_gacha_cinematic(res["results"])
 	present_results(res["results"])
+	btn_pull_1.disabled = false
+	btn_pull_10.disabled = false
+	_is_pulling = false
 	refresh()
 
 
 func _do_spark() -> void:
-	if spark_choice.selected < 0:
+	if _is_pulling or spark_choice.selected < 0:
 		return
 	var target_id := str(spark_choice.get_item_metadata(spark_choice.selected))
 	var res := GachaManager.redeem_spark(current_banner_id, target_id)
 	if res.get("ok", false):
+		_is_pulling = true
+		btn_pull_1.disabled = true
+		btn_pull_10.disabled = true
+		btn_spark.disabled = true
 		await _play_gacha_cinematic(res["results"])
 		present_results(res["results"])
+		btn_pull_1.disabled = false
+		btn_pull_10.disabled = false
+		_is_pulling = false
 		refresh()
 
 
@@ -367,7 +411,9 @@ func _open_history() -> void:
 	var lines: Array[String] = []
 	for h in hist:
 		var ch := GameData.get_character(str(h.get("char_id", "")))
-		lines.append("[b][%s][/b] %s — Bannière : %s" % [h.get("rarity", "?"), ch.get("name", h.get("char_id", "")), h.get("banner", "")])
+		var b_id: String = str(h.get("banner", ""))
+		var b_name: String = str(GachaManager.get_banner(b_id).get("name", b_id))
+		lines.append("[b][%s][/b] %s — Bannière : %s" % [h.get("rarity", "?"), ch.get("name", h.get("char_id", "")), b_name])
 	modal_text.text = "\n".join(lines) if not lines.is_empty() else "Aucun tirage enregistré pour l'instant."
 	info_modal.visible = true
 

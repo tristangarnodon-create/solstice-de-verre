@@ -8,6 +8,7 @@ var total_frames: int = 4
 
 
 func setup_vfx(vfx_type: String, pos: Vector2, col: Color, rot: float = 0.0, scl: float = 1.2) -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	global_position = pos
 	rotation = rot
 	scale = Vector2(scl, scl)

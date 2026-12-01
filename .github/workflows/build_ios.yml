@@ -9,6 +9,8 @@ on:
       - 'scenes/**'
       - 'scripts/**'
       - 'data/**'
+      - 'assets/**'
+      - 'shaders/**'
       - 'export_presets.cfg'
       - '.github/workflows/build_ios.yml'
 

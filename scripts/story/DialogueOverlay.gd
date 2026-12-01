@@ -412,7 +412,14 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or minigame_panel.visible or log_panel.visible:
+	if not visible:
+		return
+	if log_panel.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
+		log_panel.visible = false
+		AudioManager.play_sfx("ui_click")
+		get_viewport().set_input_as_handled()
+		return
+	if minigame_panel.visible or log_panel.visible:
 		return
 	if event.is_action_pressed("dodge") or event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()

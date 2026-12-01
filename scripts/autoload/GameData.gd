@@ -74,9 +74,9 @@ func _read_json(path: String) -> Dictionary:
 		push_error("GameData: fichier introuvable -> " + path)
 		return {}
 	var txt := FileAccess.get_file_as_string(path)
-	var parsed: Variant = JSON.parse_string(txt)
-	if typeof(parsed) == TYPE_DICTIONARY:
-		return parsed
+	var j := JSON.new()
+	if j.parse(txt) == OK and typeof(j.data) == TYPE_DICTIONARY:
+		return j.data
 	push_error("GameData: JSON invalide -> " + path)
 	return {}
 

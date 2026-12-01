@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V12.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V13.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -474,6 +474,36 @@ func _run_tests() -> void:
 	root.remove_child(arch_g)
 	arch_g.free()
 
+	# 13. Audits V13.0 : SlashVFX PROCESS_MODE_PAUSABLE, Historique Gacha lisible, LivingHub sans troncature
+	var vfx_inst := SlashVFX.new()
+	vfx_inst.setup_vfx("slash_arc", Vector2.ZERO, Color.WHITE)
+	if vfx_inst.process_mode != Node.PROCESS_MODE_PAUSABLE:
+		printerr("FAIL: SlashVFX doit être PROCESS_MODE_PAUSABLE")
+		failures += 1
+	vfx_inst.free()
+
+	pm.record_gacha_history("permanent_val_dorphee", "orphee", "UR")
+	var g_ui := (load("res://scenes/gacha/GachaScreen.tscn") as PackedScene).instantiate()
+	root.add_child(g_ui)
+	g_ui.call("_open_history")
+	var hist_rt := g_ui.get_node_or_null("InfoModal/VBox/Scroll/Text") as RichTextLabel
+	if hist_rt == null or not ("Écho de Val-d'Orphée" in hist_rt.text) or ("permanent_val_dorphee" in hist_rt.text) or bool(g_ui.get("_is_pulling")):
+		printerr("FAIL: GachaScreen._open_history n'affiche pas le nom lisible ou _is_pulling invalide")
+		failures += 1
+	root.remove_child(g_ui)
+	g_ui.free()
+
+	var hub_ui := (load("res://scenes/hub/LivingHub.tscn") as PackedScene).instantiate()
+	root.add_child(hub_ui)
+	var agents: Array = hub_ui.get("_npc_agents")
+	for ag_d in agents:
+		var blbl: Label = ag_d["bark"]
+		if blbl.text.ends_with("…"):
+			printerr("FAIL: pilule allié Refuge tronquée -> ", blbl.text)
+			failures += 1
+	root.remove_child(hub_ui)
+	hub_ui.free()
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -481,8 +511,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V12_QA_TESTS_PASSED")
+		print("ALL_V13_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V12_QA_FAILED: ", failures)
+		printerr("V13_QA_FAILED: ", failures)
 		quit(1)

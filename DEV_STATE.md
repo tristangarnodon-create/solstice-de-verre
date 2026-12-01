@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V12.0 Literary & Visual Perfection — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V13.0 Final Polish — TERMINÉ)
 
-> Édition **Solstice de Verre V12.0 Literary & Visual Perfection** terminée, auditée sur GPU (**18/18** captures `screens_v12/`), testée (`19/19` scènes, `ALL_V12_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V13.0 Final Polish** terminée, auditée sur GPU (**18/18** captures `screens_v13/`), testée (`19/19` scènes, `ALL_V13_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
 
-## Avancement V12.0 (Propreté Littéraire, Graphe Relations & Chorégraphie Complète)
+## Avancement V13.0 (Modales, Ergonomie Résonance, Fiabilité VFX/CI)
+- [x] **V13-1 Modales `[Échap]`/`ui_cancel`, Anti-Double-Tirage Gacha & Refuge** — Consommation propre de `ui_cancel`/`pause` avant retour Refuge sur les modales de `DistrictMap` (`LoreModal`), `GachaScreen` (`info_modal`, `reveal_overlay`, `solo_overlay`, garde `_is_pulling` et déconnexion `_exit_tree`), `LivingHub` (`shop_panel` et signaux `_exit_tree`), et `DialogueOverlay` (`log_panel`, strictement non-passable). Suppression de la troncature `.substr(0, 28) + "…"` des pilules du Refuge au profit d'un accent doré + réplique complète dans `HubNotice`, et affichage des noms français de bannières dans l'historique Gacha.
+- [x] **V13-2 Gardes Combat, Parseur `GameData` & CI iOS** — Ajout des gardes `is_queued_for_deletion()` dans `CombatProjectile` (collision & renvoi sur parade), `process_mode = PROCESS_MODE_PAUSABLE` dans `SlashVFX.setup_vfx()`, remplacement de `JSON.parse_string()` par `JSON.new()` dans `GameData._read_json()`, et ajout de `assets/**` + `shaders/**` dans `.github/workflows/build_ios.yml`.
+- [x] **V13-3 / V13-4 QA V13.0, Audit GPU 18 Captures & Livraison** — Tests V13.0 (`SlashVFX PAUSABLE`, historique Gacha lisible & `_is_pulling`, bulles `LivingHub` sans troncature ; `Scènes vérifiées V13.0: 19/19`, `ALL_V13_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur/fuite**), audit visuel **18 captures GPU** (`screens_v13/`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V12.0 (Base Complétée)
 - [x] **V12-1 Nettoyage Littéraire Intégral (`characters.json` & `affinity_and_hub.json`)** — Suppression des 68 marqueurs Markdown bruts (`**...**` / `*...*`), réécriture en phrases complètes des **24 biographies d'Affinité** autrefois tronquées (`…`), et correction du dialogue d'affinité de Séraphine (Noémi comme interlocutrice, `0` auto-dialogue `speaker == other`).
 - [x] **V12-2 Graphe Relations, Chorégraphie Boss, Spark & Pause** — Répartition équilibrée **12 / 12** sans chevauchement dans `ArchivesScreen` (`160×28 px`, hauteur `DetailLabel` étendue à `96 px`, surbrillance dorée/bleu clair et liaisons bord-à-bord), motifs uniques pour `dissonance_quai`, `pere_malachie` et `cassien_vane` dans `EnemyUnit._execute_attack()`, journalisation des échanges Spark via `ProgressionManager.record_gacha_history()` dans `GachaManager.redeem_spark()`, et réinitialisation de `Engine.time_scale` à l'ouverture de pause dans `CombatArena._toggle_pause()`.
 - [x] **V12-3 / V12-4 QA V12.0, Audit GPU 18 Captures & Livraison** — Tests V12.0 (`0` Markdown brut, `24/24` quêtes d'affinité saines, `redeem_spark` journalisé, `24` nœuds Relations sans chevauchement `>= 28 px` ; `Scènes vérifiées V12.0: 19/19`, `ALL_V12_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur/fuite**), audit visuel **18 captures GPU** (`screens_v12/` incluant `17_archives_relations.png` et `18_roster_constellations.png`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -52,7 +57,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V12.0 Literary & Visual Perfection)
-- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,56 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (106,91 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
+## Livrables Compilés Locaux (V13.0 Final Polish)
+- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,57 Mo — `WIN_SMOKE_EXIT=0`)
+- **Android** : `builds/android/SolsticeDeVerre.apk` (106,92 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
 - **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,28 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml`

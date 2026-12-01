@@ -64,6 +64,20 @@ func _ready() -> void:
 	refresh()
 
 
+func _exit_tree() -> void:
+	if ProgressionManager.state_changed.is_connected(refresh):
+		ProgressionManager.state_changed.disconnect(refresh)
+	if ProgressionManager.currency_changed.is_connected(_update_currencies):
+		ProgressionManager.currency_changed.disconnect(_update_currencies)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if shop_panel.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
+		shop_panel.visible = false
+		AudioManager.play_sfx("ui_click")
+		get_viewport().set_input_as_handled()
+
+
 func _populate_shop() -> void:
 	for c in shop_items.get_children():
 		c.queue_free()
@@ -276,10 +290,14 @@ func _process(delta: float) -> void:
 		if ag["timer"] <= 0.0:
 			ag["timer"] = randf_range(2.4, 5.0)
 			ag["dir"] = Vector2(randf_range(-1, 1), randf_range(-0.35, 0.35)).normalized() if randf() < 0.6 else Vector2.ZERO
+			ag["bark"].modulate = Color.WHITE
 			if randf() < 0.40:
 				var barks: Array = GameData.hub_barks.get(ag["char_id"], {}).get("white_hour" if white else "day", [])
 				if not barks.is_empty():
-					ag["bark"].text = str(barks[randi() % barks.size()]).substr(0, 28) + "…"
+					ag["bark"].modulate = Color("#FFE27A")
+					if _nearest_npc_id == "":
+						var ch_b := GameData.get_character(str(ag["char_id"]))
+						char_hint_lbl.text = "%s : « %s »" % [str(ch_b.get("short_name", ag["char_id"])), str(barks[randi() % barks.size()])]
 		var dvec: Vector2 = ag["dir"]
 		n.position += dvec * 28.0 * delta
 		n.position.x = clampf(n.position.x, 110.0, 1130.0)
