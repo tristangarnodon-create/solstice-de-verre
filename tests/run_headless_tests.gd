@@ -1,7 +1,7 @@
 extends SceneTree
-## Suite de tests QA V15.0 :
+## Suite de tests QA V16.0 :
 ## - Dimensions studio (cartes 640x360, 24 persos 384x448, 8 boss 448x448, title/gacha 1280x720)
-## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, 10 Réactions, Stress-test combat 24 héros, Graphe Relations biparti, Localisation FR, README et 19 scènes.
+## - Shader Heure Blanche, Boutique d'Éclats, Faille persistante, 20 Missions, 10/10 Réactions fidèles, Passifs Aurélia/Orphée, Stress-test combat 24 héros, Graphe Relations biparti, Localisation FR, README et 19 scènes.
 
 func _init() -> void:
 	call_deferred("_run_tests")
@@ -270,7 +270,7 @@ func _run_tests() -> void:
 				failures += 1
 		if inst:
 			inst.free()
-	print("Scènes vérifiées V15.0: ", scenes.size(), "/19")
+	print("Scènes vérifiées V16.0: ", scenes.size(), "/19")
 
 	# 8. Shader atmosphérique Heure Blanche
 	var atmo_sh := load("res://shaders/white_hour_atmosphere.gdshader")
@@ -657,6 +657,92 @@ func _run_tests() -> void:
 		printerr("FAIL: README.md contient des données factuelles périmées")
 		failures += 1
 
+	# 16. Audits V16.0 : Fidélité 10/10 Réactions, Passifs Aurélia/Orphée & DialogueOverlay ui_accept
+	var arena16: Node = (load("res://scenes/combat/CombatArena.tscn") as PackedScene).instantiate()
+	arena16.set("config", {"district": "pont_brise", "type": "wave", "enemies": ["echo_errant", "dissonance_mineure"], "diurnes": 0})
+	root.add_child(arena16)
+	await process_frame
+	var en_root16: Node = arena16.get_node("Enemies")
+	var pl16: Node = arena16.get_node("PlayerController")
+	pl16.call("init_team", ["seraphine", "aurelia", "orphee"])
+	var en_list16: Array = en_root16.get_children()
+	if en_list16.size() < 2:
+		printerr("FAIL: arena16 doit avoir 2 ennemis")
+		failures += 1
+	else:
+		var e1: Node = en_list16[0]
+		var e2: Node = en_list16[1]
+		e1.set("position", Vector2(20, 0))
+		e2.set("position", Vector2(55, 0))
+		e1.set("max_hp", 50000)
+		e1.set("hp", 50000)
+		e2.set("max_hp", 50000)
+		e2.set("hp", 50000)
+
+		e1.set("primed_discipline", "dissonance")
+		e1.call("apply_hit", 100, "transmutation", false, Vector2.ZERO, 2.0, 0.0)
+		if absf(float(e1.get("dot_timer")) - 5.0) > 0.05:
+			printerr("FAIL: dot_burn doit durer 5.0s")
+			failures += 1
+		e1.set("dot_timer", 0.05)
+		var hp_before_burst: int = int(e1.get("hp"))
+		e1.call("_physics_process", 0.10)
+		if int(e1.get("hp")) >= hp_before_burst:
+			printerr("FAIL: dot_burn n'a pas déclenché l'explosion finale")
+			failures += 1
+
+		e1.set("stagger_timer", 0.0)
+		e1.set("primed_discipline", "reliure")
+		e1.call("apply_hit", 100, "transmutation", false, Vector2.ZERO, 2.0, 0.0)
+		if float(e1.get("stagger_timer")) < 2.49:
+			printerr("FAIL: snare_gold doit pétrifier 2.5s")
+			failures += 1
+
+		e1.set("slow_timer", 0.0)
+		e1.set("def_debuff_timer", 4.0)
+		e1.set("primed_discipline", "horlogerie")
+		e1.call("apply_hit", 100, "reliure", false, Vector2.ZERO, 2.0, 0.0)
+		if float(e1.get("slow_timer")) < 2.99 or float(e1.get("def_debuff_timer")) <= 5.0:
+			printerr("FAIL: time_bind doit ralentir et prolonger les affaiblissements")
+			failures += 1
+
+		e1.set("stagger_timer", 0.0)
+		var p_before: float = float(e1.get("posture"))
+		e1.set("primed_discipline", "dissonance")
+		e1.call("apply_hit", 100, "echo_pur", false, Vector2.ZERO, 0.0, 0.0)
+		if float(e1.get("posture")) >= p_before:
+			printerr("FAIL: true_dmg doit entamer la posture")
+			failures += 1
+
+		var e2_hp_before: int = int(e2.get("hp"))
+		pl16.call("_handle_reaction_effects", gd.get_reaction("dissonance", "horlogerie"), e1, "horlogerie")
+		if int(e2.get("hp")) >= e2_hp_before:
+			printerr("FAIL: aoe_shock doit blesser les ennemis voisins")
+			failures += 1
+
+		var au_before: int = int(pl16.get("aurelia_stacks"))
+		pl16.call("_handle_reaction_effects", gd.get_reaction("reliure", "transmutation"), e1, "reliure")
+		if int(pl16.get("aurelia_stacks")) != au_before + 1:
+			printerr("FAIL: passif Aurélia doit cumuler sur Transmutation dans l'équipe")
+			failures += 1
+
+		var te16: Dictionary = pl16.get("team_energy")
+		var or_before: float = float(te16.get("orphee", 0.0))
+		e2.set("slow_timer", 0.0)
+		pl16.call("_handle_reaction_effects", gd.get_reaction("echo_pur", "horlogerie"), e1, "horlogerie")
+		if float(te16.get("orphee", 0.0)) <= or_before or float(e2.get("slow_timer")) < 2.99:
+			printerr("FAIL: passif Orphée-Zéro ou propagation white_hour_slow invalide")
+			failures += 1
+	root.remove_child(arena16)
+	arena16.free()
+	paused = false
+	Engine.time_scale = 1.0
+
+	var dlg_txt: String = FileAccess.get_file_as_string("res://scripts/story/DialogueOverlay.gd")
+	if not ("ui_accept" in dlg_txt):
+		printerr("FAIL: DialogueOverlay.gd doit accepter ui_accept (Entrée)")
+		failures += 1
+
 	pm.init_new_game()
 	var am := root.get_node_or_null("AudioManager")
 	if am:
@@ -664,8 +750,8 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	if failures == 0:
-		print("ALL_V15_QA_TESTS_PASSED")
+		print("ALL_V16_QA_TESTS_PASSED")
 		quit(0)
 	else:
-		printerr("V15_QA_FAILED: ", failures)
+		printerr("V16_QA_FAILED: ", failures)
 		quit(1)

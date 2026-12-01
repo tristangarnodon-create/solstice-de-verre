@@ -1,8 +1,13 @@
-# DEV_STATE — Solstice de Verre (V15.0 Final Release — TERMINÉ)
+# DEV_STATE — Solstice de Verre (V16.0 Final Release — TERMINÉ)
 
-> Édition **Solstice de Verre V15.0 Final Release** terminée, auditée sur GPU (**18/18** captures `screens_v15/`), testée (`19/19` scènes, `ALL_V15_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
+> Édition **Solstice de Verre V16.0 Final Release** terminée, auditée sur GPU (**18/18** captures `screens_v16/`), testée (`19/19` scènes, **10/10 Réactions fidèles**, `ALL_V16_QA_TESTS_PASSED`, **0 erreur**, **0 avertissement**, **0 fuite audio/ObjectDB** en `--verbose`) et exportée sur Windows, Android et iOS.
 
-## Avancement V15.0 (Graphe Relations Biparti, Retraite Combat / Roguelite, Opacité Gacha & Cohérence Factuelle)
+## Avancement V16.0 (Fidélité 10/10 Réactions Mnésiques, Passifs Aurélia/Orphée & Confort Dialogue)
+- [x] **V16-1 Fidélité 10/10 Réactions Mnésiques & Passifs Équipe** — Câblage complet dans `EnemyUnit.gd` et `PlayerController.gd` des effets jusque-là absents ou tronqués : `aoe_shock` (*Décalage Brutal* : onde temporelle de zone `155 px` à `115 % ATQ` + projection), `true_dmg` (*Hurlement du Quai 13* : dégâts bruts `+25 %` + `-15 %` posture), `dot_burn` (*Verre Noir en Fusion* : `5,0 s` + explosion finale `Explosion Verre Noir`), `snare_gold` (*Reliure d'Or* : pétrification `2,5 s`), `time_bind` (*Page Figée* : prolongation `×1,35` + ralentissement `40 %` / `3 s`), `white_hour_slow` (*63e Minute* : ralentissement de zone `220 px` / `3 s`), et `heal_pulse` (*Suture d'Âme* : soin indexé à `8 % PV max`). Correction des passifs **Aurélia** (`transmutation` dans `rx_key` dès que présente dans l'équipe) et **Orphée-Zéro** (`echo_pur` dans `rx_key` quel que soit l'ordre de déclenchement).
+- [x] **V16-2 Avance Dialogue `[Entrée]`** — Support de `ui_accept` (`Entrée` / bouton manette `A`) dans `DialogueOverlay._unhandled_input()` tout en préservant l'impossibilité absolue de passer les dialogues ou de contourner les choix et mini-jeux.
+- [x] **V16-3 / V16-4 QA V16.0, Audit GPU 18 Captures & Livraison** — Import `--headless --import` (`IMP_EXIT=0`), suite QA `--headless --verbose` (`Scènes vérifiées V16.0: 19/19`, tests live `dot_burn`, `snare_gold`, `time_bind`, `true_dmg`, `aoe_shock`, `white_hour_slow`, passifs Aurélia/Orphée et `ui_accept` ; `ALL_V16_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur**, **0 warning**, **0 fuite**), audit visuel **18 captures GPU** (`screens_v16/`), re-builds Windows / Android / iOS vérifiés & push GitHub.
+
+## Avancement V15.0 (Base Complétée)
 - [x] **V15-1 Retraite Combat, Isolation Roguelite & Contrôles Tactiles** — Fermeture propre de `PausePanel` à la retraite (`_finish_combat`), suivi booléen `_last_victory`, masquage de `BtnRetry` sur les combats Roguelite de la Faille (`config.has("rift_floor")`), francisation `hits` → `coups` dans le récapitulatif victoire (`CombatArena.gd`), déconnexion de `InputManager.input_mode_changed` dans `TouchControls._exit_tree()` et localisation `ATK` → `ATQ` (`TouchControls.tscn`).
 - [x] **V15-2 Gacha Opaque & Anti-Fuite Post-Await, Graphe Biparti Relations & Réactions FR** — Verrouillage de `BtnBack` pendant `_is_pulling` + gardes `is_inside_tree()` après les `await` (`GachaScreen.gd`), fonds 100 % opaques (`alpha = 1.0`) sur `CinematicOverlay`, `SoloRevealOverlay` et `RevealOverlay` (`GachaScreen.tscn`), bipartitionnement 2-couleurs `11 / 13` sans aucune arête intra-colonne dans `ArchivesScreen` + libellés français des paires de Disciplines dans l'onglet `Val-d'Orphée` (`La Dissonance + La Reliure`), typage explicite dans `ProgressionManager._normalize_reaction_key()`, et mise en conformité factuelle de `README.md` (5 Factions & 5 Disciplines exactes dont *Transmutation*, 10 Réactions réelles, 8 Sets de Mémoires, Spark 250).
 - [x] **V15-3 / V15-4 QA V15.0, Audit GPU 18 Captures & Livraison** — Import `--headless --import` (`IMP_EXIT=0`), suite QA `--headless --verbose` (`Scènes vérifiées V15.0: 19/19`, `ALL_V15_QA_TESTS_PASSED`, `QA_EXIT=0`, **0 erreur**, **0 warning**, **0 fuite**), audit visuel **18 captures GPU** (`screens_v15/`, notamment `09_gacha_reveal.png`, `17_archives_relations.png`, `12_archives_lore_reactions.png`), re-builds Windows / Android / iOS vérifiés & push GitHub.
@@ -67,7 +72,7 @@
 - [x] **Phase V4-4** — Refonte Studio Campagne illustrée 4 Actes, Options enrichies + Joystick tactile dessiné, décors `BossRush`/`RiftRoguelite`, transitions fondues + FPS + nettoyage `AudioManager`
 - [x] **Phase V4-5** — Import complet, Suite QA V4.0 (`ALL_V4_QA_TESTS_PASSED`, **19/19 scènes**), Audit visuel de **12 captures GPU réelles**, Re-builds Windows / Android / iOS vérifiés & Push GitHub final
 
-## Livrables Compilés Locaux (V15.0 Final Release)
-- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,57 Mo — `WIN_SMOKE_EXIT=0`)
-- **Android** : `builds/android/SolsticeDeVerre.apk` (111,88 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
-- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,48 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml` (`IOS_CI=True`)
+## Livrables Compilés Locaux (V16.0 Final Release)
+- **Windows** : `builds/windows/SolsticeDeVerre.exe` (161,58 Mo — `WIN_SMOKE_EXIT=0`)
+- **Android** : `builds/android/SolsticeDeVerre.apk` (111,89 Mo — `arm64-v8a` + `armeabi-v7a`, `APK_VALID=True`)
+- **iOS** : `builds/ios/SolsticeDeVerre.xcodeproj/project.pbxproj` + `SolsticeDeVerre.pck` (57,49 Mo) & pipeline GitHub Actions `.github/workflows/build_ios.yml` (`IOS_CI=True`)

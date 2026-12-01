@@ -540,7 +540,7 @@ func _fire_projectile(dir: Vector2, skill_mult: float, spd: float, pierce: int, 
 	get_parent().add_child(proj)
 
 
-func _handle_reaction_effects(rx: Dictionary, body: Node2D, disc: String) -> void:
+func _handle_reaction_effects(rx: Dictionary, body: Node2D, _disc: String) -> void:
 	var rx_key: String = str(rx.get("key", rx.get("name", "")))
 	ProgressionManager.record_reaction_discovered(rx_key)
 	reaction_triggered.emit(rx, body.global_position)
@@ -549,15 +549,15 @@ func _handle_reaction_effects(rx: Dictionary, body: Node2D, disc: String) -> voi
 	var cid := get_active_id()
 	var st := get_active_stats()
 	var active_sets: Dictionary = st.get("active_sets", {})
-	if cid == "aurelia":
+	if "aurelia" in team_ids and ("transmutation" in rx_key):
 		aurelia_stacks = mini(3, aurelia_stacks + 1)
 	if "seraphine" in team_ids and ("reliure" in rx_key):
 		seraphine_atk_buff = 8.0
-	if "orphee" in team_ids and disc == "echo_pur":
+	if "orphee" in team_ids and ("echo_pur" in rx_key):
 		_add_energy_all(8.0)
 	var eff_name: String = str(rx.get("effect", ""))
 	if eff_name == "heal_pulse":
-		_heal_team(90)
+		_heal_team(maxi(90, int(float(team_max_hp.get(cid, 1200)) * 0.08)))
 	elif eff_name == "energy_refund":
 		_add_energy_all(15.0)
 		for k in skill_cooldowns.keys():
@@ -565,6 +565,20 @@ func _handle_reaction_effects(rx: Dictionary, body: Node2D, disc: String) -> voi
 	elif eff_name == "shield_team":
 		_grant_shield(int(float(team_max_hp.get(cid, 1000)) * 0.14))
 		reaction_atk_buff = 8.0
+	elif eff_name == "aoe_shock":
+		var shock_dmg := int(float(st["atk"]) * 1.15 * (1.0 + float(st.get("reaction_bonus", 0.0))))
+		for other in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(other) and not other.is_queued_for_deletion() and body.global_position.distance_to(other.global_position) <= 155.0:
+				if other.has_method("_apply_raw_damage"):
+					other._apply_raw_damage(shock_dmg, true, "Onde Temporelle", Color(rx.get("color", "#B888FF")))
+				if other is CharacterBody2D:
+					var push_dir: Vector2 = (other.global_position - body.global_position).normalized()
+					if push_dir != Vector2.ZERO:
+						(other as CharacterBody2D).velocity = push_dir * (85.0 if bool(other.get("is_boss")) else 220.0)
+	elif eff_name == "white_hour_slow":
+		for other in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(other) and not other.is_queued_for_deletion() and body.global_position.distance_to(other.global_position) <= 220.0:
+				other.set("slow_timer", maxf(float(other.get("slow_timer")), 3.0))
 	var debuff_dur := 7.2 if ("malachie" in team_ids) else 6.0
 	if int(active_sets.get("set_fil_argent", 0)) >= 4 and ("reliure" in rx_key) and body.has_method("apply_def_debuff"):
 		body.apply_def_debuff(debuff_dur)

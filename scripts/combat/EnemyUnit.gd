@@ -35,6 +35,7 @@ var prime_timer: float = 0.0
 var dot_timer: float = 0.0
 var dot_dmg: int = 0
 var def_debuff_timer: float = 0.0
+var slow_timer: float = 0.0
 
 var atk_cooldown: float = 1.6
 var windup_timer: float = 0.0
@@ -113,12 +114,19 @@ func _physics_process(delta: float) -> void:
 			disc_badge.visible = false
 
 	if dot_timer > 0.0:
-		dot_timer -= delta
-		if int(dot_timer * 2.0) != int((dot_timer + delta) * 2.0):
+		var prev_dot: float = dot_timer
+		dot_timer = maxf(0.0, dot_timer - delta)
+		if int(dot_timer * 2.0) != int(prev_dot * 2.0) and dot_timer > 0.0:
 			_apply_raw_damage(dot_dmg, false, "Brûlure", Color("#FF7844"))
+		if dot_timer <= 0.0 and hp > 0 and dot_dmg > 0:
+			var burst_dmg: int = dot_dmg * 2
+			dot_dmg = 0
+			_apply_raw_damage(burst_dmg, true, "Explosion Verre Noir", Color("#FF7844"))
 
 	if def_debuff_timer > 0.0:
 		def_debuff_timer = maxf(0.0, def_debuff_timer - delta)
+	if slow_timer > 0.0:
+		slow_timer = maxf(0.0, slow_timer - delta)
 
 	if stagger_timer > 0.0:
 		stagger_timer -= delta
@@ -185,11 +193,12 @@ func _physics_process(delta: float) -> void:
 			AudioManager.play_sfx("boss_telegraph")
 		return
 
+	var eff_speed: float = move_speed * (0.60 if slow_timer > 0.0 else 1.0)
 	if behavior == "ranged_turret" and dist < 130.0:
-		velocity = -to_target.normalized() * move_speed * 0.7
+		velocity = -to_target.normalized() * eff_speed * 0.7
 		_update_anim(delta, 1)
 	elif dist > attack_range * 0.85:
-		velocity = to_target.normalized() * move_speed
+		velocity = to_target.normalized() * eff_speed
 		_update_anim(delta, 1)
 	else:
 		velocity = Vector2.ZERO
@@ -270,6 +279,8 @@ func extend_debuffs(mult: float = 1.20) -> void:
 		stagger_timer *= mult
 	if def_debuff_timer > 0.0:
 		def_debuff_timer *= mult
+	if slow_timer > 0.0:
+		slow_timer *= mult
 
 
 func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, posture_dmg: float = 8.0, rx_dmg_bonus: float = 0.0) -> Dictionary:
@@ -294,18 +305,32 @@ func apply_hit(raw_dmg: int, disc: String, is_crit: bool, knockback: Vector2, po
 		primed_discipline = ""
 		disc_badge.visible = false
 		if not reaction_res.is_empty():
+			var eff_id: String = str(reaction_res.get("effect", ""))
 			var rx_dmg := int(float(raw_dmg) * float(reaction_res.get("mult", 1.5)) * (1.0 + rx_dmg_bonus))
-			_apply_raw_damage(rx_dmg, true, reaction_res["name"], Color(reaction_res["color"]))
-			if reaction_res.get("effect", "") == "dot_burn":
-				dot_timer = 4.0
+			if eff_id == "true_dmg":
+				rx_dmg = int(float(rx_dmg) * 1.25)
+				if stagger_timer <= 0.0:
+					posture = maxf(0.0, posture - max_posture * 0.15)
+				_apply_raw_damage(rx_dmg, true, "%s (Brut)" % str(reaction_res["name"]), Color(reaction_res["color"]))
+			else:
+				_apply_raw_damage(rx_dmg, true, reaction_res["name"], Color(reaction_res["color"]))
+			if eff_id == "dot_burn":
+				dot_timer = 5.0
 				dot_dmg = maxi(20, int(raw_dmg * 0.35))
-			elif reaction_res.get("effect", "") == "burst_shatter":
+			elif eff_id == "burst_shatter":
 				if stagger_timer <= 0.0:
 					posture = maxf(0.0, posture - max_posture * 0.35)
 					if posture <= 0.0:
 						stagger_from_parry()
-			elif reaction_res.get("effect", "") in ["snare_gold", "white_hour_slow", "time_bind"]:
-				stagger_timer = maxf(stagger_timer, 1.4)
+			elif eff_id == "snare_gold":
+				stagger_timer = maxf(stagger_timer, 2.5)
+			elif eff_id == "time_bind":
+				extend_debuffs(1.35)
+				slow_timer = maxf(slow_timer, 3.0)
+			elif eff_id == "white_hour_slow":
+				slow_timer = maxf(slow_timer, 3.0)
+			elif eff_id == "aoe_shock":
+				velocity = knockback * (0.55 if is_boss else 1.8)
 
 	_apply_raw_damage(raw_dmg, is_crit, "", Color.WHITE)
 	return reaction_res
